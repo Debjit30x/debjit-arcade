@@ -110,6 +110,41 @@ function generateMonochromeSvgCover(title, genre) {
 `;
 }
 
+function safeJsonLd(obj) {
+  return JSON.stringify(obj, null, 2).replace(/<\//g, '<\\/');
+}
+
+function parseProTips(raw) {
+  return String(raw || '')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^[\s\-*•\d.)]+/, '').trim())
+    .filter(Boolean);
+}
+
+function parseFaqs(raw) {
+  return String(raw || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const idx = line.indexOf('|');
+      if (idx === -1) return null;
+      const question = line.slice(0, idx).trim();
+      const answer = line.slice(idx + 1).trim();
+      if (!question || !answer) return null;
+      return { question, answer };
+    })
+    .filter(Boolean);
+}
+
+function formatFaqsForTextarea(faqs) {
+  if (!Array.isArray(faqs)) return '';
+  return faqs
+    .filter((f) => f && f.question && f.answer)
+    .map((f) => `${f.question} | ${f.answer}`)
+    .join('\n');
+}
+
 function generatePlayerPageHtml(game, siteUrl = SITE_URL) {
   const base = String(siteUrl || SITE_URL).replace(/\/+$/, '');
   const slug = game.slug;
@@ -120,6 +155,67 @@ function generatePlayerPageHtml(game, siteUrl = SITE_URL) {
   const safeDesc = escapeHtml(game.description || `Play ${game.title} instantly in your browser on ZeroFrame — 100% ad-free.`);
   const safeDesktop = escapeHtml(game.controls?.desktop || 'Keyboard and mouse controls.');
   const safeMobile = escapeHtml(game.controls?.mobile || 'Touch and drag controls.');
+
+  const longParagraphs = String(game.longDescription || game.description || '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const proTips = Array.isArray(game.proTips) ? game.proTips.filter(Boolean) : [];
+  const faqs = Array.isArray(game.faqs) ? game.faqs.filter((f) => f && f.question && f.answer) : [];
+
+  const faqJsonLd = faqs.length
+    ? `\n    <script type="application/ld+json">\n${safeJsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer
+          }
+        }))
+      })}\n    </script>`
+    : '';
+
+  const tipsSectionHtml = proTips.length
+    ? `
+        <section class="article-panel" aria-label="${safeTitle} Pro Tips">
+          <p class="article-kicker">Strategy &amp; Mastery</p>
+          <h2 class="article-heading">${safeTitle} Pro Tips</h2>
+          <ol class="tips-grid">
+${proTips
+  .map(
+    (tip, idx) => `            <li class="tip-card">
+              <span class="tip-num">${String(idx + 1).padStart(2, '0')}</span>
+              <p class="tip-text">${escapeHtml(tip)}</p>
+            </li>`
+  )
+  .join('\n')}
+          </ol>
+        </section>`
+    : '';
+
+  const faqSectionHtml = faqs.length
+    ? `
+        <section class="article-panel" aria-label="${safeTitle} FAQ">
+          <p class="article-kicker">Common Questions</p>
+          <h2 class="article-heading">${safeTitle} FAQ</h2>
+          <div class="faq-list">
+${faqs
+  .map(
+    (item) => `            <details class="faq-item" open>
+              <summary class="faq-question">${escapeHtml(item.question)}</summary>
+              <div class="faq-answer">
+                <p>${escapeHtml(item.answer)}</p>
+              </div>
+            </details>`
+  )
+  .join('\n')}
+          </div>
+        </section>`
+    : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -143,7 +239,7 @@ function generatePlayerPageHtml(game, siteUrl = SITE_URL) {
     <link rel="canonical" href="${escapeHtml(pageUrl)}" />
     <title>${safeTitle} — Play Free on ZeroFrame</title>
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-    <link rel="stylesheet" href="../../assets/css/style.css" />
+    <link rel="stylesheet" href="../../assets/css/style.css" />${faqJsonLd}
   </head>
   <body class="player-page">
     <script>
@@ -178,7 +274,8 @@ function generatePlayerPageHtml(game, siteUrl = SITE_URL) {
           <span class="brand-text">ZEROFRAME</span>
         </a>
         <nav class="header-nav" aria-label="Primary Navigation">
-          <a class="header-nav-link" href="../../">All Games</a>
+          <a class="header-nav-link" href="../../">Games</a>
+          <a class="header-nav-link" href="../../faq/">FAQ</a>
           <a class="header-nav-link" href="../../about/">About</a>
           <a class="header-nav-link" href="../../contact/">Contact</a>
         </nav>
@@ -263,6 +360,26 @@ function generatePlayerPageHtml(game, siteUrl = SITE_URL) {
         </div>
         <div id="switcher-strip" class="switcher-strip"></div>
       </section>
+
+      <article class="game-article" aria-label="${safeTitle} Guide and FAQ">
+        <section class="article-panel">
+          <p class="article-kicker">Game Overview // ${safeGenre}</p>
+          <h2 class="article-heading">About ${safeTitle}</h2>
+          <div class="article-copy">
+${longParagraphs.map((p) => `            <p>${escapeHtml(p)}</p>`).join('\n')}
+          </div>
+          <div class="article-controls-row">
+            <div class="drawer-card">
+              <p class="drawer-label">Desktop Controls</p>
+              <p class="drawer-text">${safeDesktop}</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Mobile Controls</p>
+              <p class="drawer-text">${safeMobile}</p>
+            </div>
+          </div>
+        </section>${tipsSectionHtml}${faqSectionHtml}
+      </article>
     </main>
 
     <footer class="site-footer">
@@ -273,6 +390,8 @@ function generatePlayerPageHtml(game, siteUrl = SITE_URL) {
         </div>
         <nav class="footer-nav" aria-label="Footer Links">
           <a href="../../about/">About</a>
+          <a href="../../faq/">FAQ</a>
+          <a href="../../updates/">Updates</a>
           <a href="../../privacy-policy/">Privacy Policy</a>
           <a href="../../terms/">Terms</a>
           <a href="../../contact/">Contact</a>
@@ -291,6 +410,8 @@ function generateSitemapXml(games, siteUrl = SITE_URL) {
   const lastmod = new Date().toISOString().slice(0, 10);
   const staticUrls = [
     { loc: `${base}/`, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${base}/faq/`, changefreq: 'monthly', priority: '0.7' },
+    { loc: `${base}/updates/`, changefreq: 'weekly', priority: '0.7' },
     { loc: `${base}/about/`, changefreq: 'monthly', priority: '0.6' },
     { loc: `${base}/privacy-policy/`, changefreq: 'yearly', priority: '0.4' },
     { loc: `${base}/terms/`, changefreq: 'yearly', priority: '0.4' },
@@ -735,6 +856,9 @@ async function handlePublishSubmit(e) {
   const genre = $('up-genre').value;
   const tagsRaw = $('up-tags').value.trim();
   const description = $('up-desc').value.trim();
+  const longDescription = $('up-long-desc').value.trim() || description;
+  const proTips = parseProTips($('up-tips').value);
+  const faqs = parseFaqs($('up-faqs').value);
   const desktopControls = $('up-desktop').value.trim();
   const mobileControls = $('up-mobile').value.trim();
   const featured = $('up-featured').checked;
@@ -797,6 +921,9 @@ async function handlePublishSubmit(e) {
       genre,
       tags,
       description,
+      longDescription,
+      proTips,
+      faqs,
       controls: {
         desktop: desktopControls,
         mobile: mobileControls
@@ -938,6 +1065,9 @@ function openEditModal(game) {
   $('ed-tags').value = Array.isArray(game.tags) ? game.tags.join(', ') : '';
   $('ed-order').value = game.order ?? 1;
   $('ed-desc').value = game.description || '';
+  $('ed-long-desc').value = game.longDescription || game.description || '';
+  $('ed-tips').value = Array.isArray(game.proTips) ? game.proTips.join('\n') : '';
+  $('ed-faqs').value = formatFaqsForTextarea(game.faqs);
   $('ed-desktop').value = game.controls?.desktop || '';
   $('ed-mobile').value = game.controls?.mobile || '';
   $('ed-cover').value = '';
@@ -1243,6 +1373,9 @@ function init() {
             tags,
             order: Number($('ed-order').value) || g.order || 1,
             description: $('ed-desc').value.trim(),
+            longDescription: $('ed-long-desc').value.trim() || $('ed-desc').value.trim(),
+            proTips: parseProTips($('ed-tips').value),
+            faqs: parseFaqs($('ed-faqs').value),
             controls: {
               desktop: $('ed-desktop').value.trim(),
               mobile: $('ed-mobile').value.trim()

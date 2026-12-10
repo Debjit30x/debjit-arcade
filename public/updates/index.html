@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="site-base" content="../" />
+    <meta
+      name="description"
+      content="ZeroFrame Studio Devlog & Patch Notes — release notes, new browser game launches, WebGL performance updates, and portal improvements."
+    />
+    <meta name="theme-color" content="#09090B" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ZeroFrame" />
+    <meta property="og:title" content="Updates & Devlog — ZeroFrame" />
+    <meta
+      property="og:description"
+      content="Follow ZeroFrame game launches, patch notes, and browser engine engineering updates."
+    />
+    <meta property="og:url" content="https://zeroframeplay.pages.dev/updates/" />
+    <link rel="canonical" href="https://zeroframeplay.pages.dev/updates/" />
+    <title>Updates &amp; Devlog — ZeroFrame</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../" aria-label="ZeroFrame Home">
+          <img class="brand-logo" src="../assets/logo.svg" alt="" width="34" height="34" />
+          <span class="brand-text">ZEROFRAME</span>
+        </a>
+        <nav class="header-nav" aria-label="Primary Navigation">
+          <a class="header-nav-link" href="../">Games</a>
+          <a class="header-nav-link" href="../faq/">FAQ</a>
+          <a class="header-nav-link" href="../about/">About</a>
+          <a class="header-nav-link" href="../contact/">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-hero">
+        <div class="container">
+          <p class="page-kicker">Studio Devlog &amp; Patch Notes</p>
+          <h1 class="page-title">Updates &amp; Releases</h1>
+          <p class="page-lead">
+            Release notes for original ZeroFrame 3D HTML5 games, shader optimizations, viewport engineering, and portal milestones.
+          </p>
+        </div>
+      </section>
+
+      <section class="devlog-section">
+        <div class="container">
+          <div class="devlog-list">
+            <article class="devlog-entry">
+              <div class="devlog-head">
+                <div>
+                  <span class="badge badge-solid">Release v1.0</span>
+                  <h2 class="devlog-title">ZeroFrame Launch — Five Original 3D WebGL Titles</h2>
+                </div>
+                <time class="devlog-date" datetime="2026-12-10">DECEMBER 10, 2026</time>
+              </div>
+              <div class="devlog-body">
+                <p>
+                  ZeroFrame officially launches on the open web with five original, shader-optimized 3D browser titles spanning Arcade, Strategy, Runner, Rhythm, and Puzzle genres.
+                  Every launch title ships as a compact standalone WebGL build with zero third-party ad networks, full local save persistence, and responsive touch and keyboard controls.
+                </p>
+
+                <div class="release-grid">
+                  <div class="release-card">
+                    <div class="release-card-top">
+                      <h3>Bus Rush 3D</h3>
+                      <span class="genre-pill">Arcade</span>
+                    </div>
+                    <p>
+                      50 handcrafted sky-highway stages featuring boarding stops, cross-traffic weaving, near-miss coin combos, and 6 unlockable open-top bus styles in the Bus Garage.
+                    </p>
+                    <div class="release-card-foot">
+                      <a class="btn btn-ghost btn-sm" href="../play/bus-rush-3d/">▶ Play Bus Rush 3D</a>
+                    </div>
+                  </div>
+
+                  <div class="release-card">
+                    <div class="release-card-top">
+                      <h3>Crownhold</h3>
+                      <span class="genre-pill">Strategy</span>
+                    </div>
+                    <p>
+                      60 tactical 3D territory-enclosure campaign battles where linking blue castle towers into closed loops triggers golden shockwaves that capture enemy strongholds inside.
+                    </p>
+                    <div class="release-card-foot">
+                      <a class="btn btn-ghost btn-sm" href="../play/crownhold/">▶ Play Crownhold</a>
+                    </div>
+                  </div>
+
+                  <div class="release-card">
+                    <div class="release-card-top">
+                      <h3>Glacier Rush 3D</h3>
+                      <span class="genre-pill">Runner</span>
+                    </div>
+                    <p>
+                      Endless downhill alpine sledding across shifting mountain biomes with ramp launches, 360-degree mid-air spin boosts, Coin Magnets, Nitro Overdrive, and unlockable sleds.
+                    </p>
+                    <div class="release-card-foot">
+                      <a class="btn btn-ghost btn-sm" href="../play/glacier-rush-3d/">▶ Play Glacier Rush 3D</a>
+                    </div>
+                  </div>
+
+                  <div class="release-card">
+                    <div class="release-card-top">
+                      <h3>Mochi Cat Dance</h3>
+                      <span class="genre-pill">Rhythm</span>
+                    </div>
+                    <p>
+                      30 rhythm stages plus Endless Beat mode on a cozy 3D desk stage with four-lane gesture choreography, Fever 2x coin multipliers, and 6 unlockable 3D wardrobe accessories.
+                    </p>
+                    <div class="release-card-foot">
+                      <a class="btn btn-ghost btn-sm" href="../play/mochi-cat-dance/">▶ Play Mochi Cat Dance</a>
+                    </div>
+                  </div>
+
+                  <div class="release-card">
+                    <div class="release-card-top">
+                      <h3>Magnetic Nut &amp; Bolt Trail</h3>
+                      <span class="genre-pill">Puzzle</span>
+                    </div>
+                    <p>
+                      120 workshop-track levels guiding a growing magnetic chain of metallic nuts through multiplier, polarity, and size gates to thread giant finish-line bolts for torque bonuses.
+                    </p>
+                    <div class="release-card-foot">
+                      <a class="btn btn-ghost btn-sm" href="../play/magnetic-nut-bolt-trail/">▶ Play Magnetic Nut &amp; Bolt Trail</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="devlog-entry">
+              <div class="devlog-head">
+                <div>
+                  <span class="badge">Platform Engineering</span>
+                  <h2 class="devlog-title">Dark Obsidian Portal &amp; Auto-Detecting Theater Player</h2>
+                </div>
+                <time class="devlog-date" datetime="2026-12-10">DECEMBER 10, 2026</time>
+              </div>
+              <div class="devlog-body">
+                <p>
+                  Alongside the initial catalog, we engineered a zero-framework static web portal designed for instant first-frame load times and distraction-free gameplay across desktop monitors and mobile phones.
+                </p>
+                <ul class="changelog-list">
+                  <li><strong>Automatic Aspect-Ratio Detection:</strong> Desktop and landscape screens receive a centered 16:9 dark cinema frame with immediate keyboard focus; portrait phones launch directly into full-bleed 100dvw × 100dvh play with scroll lock.</li>
+                  <li><strong>Dedicated Game Routes &amp; Guides:</strong> Every title ships on its own canonical <code>/play/&lt;slug&gt;/</code> route complete with controls reference, Pro Tips, and game-specific FAQs.</li>
+                  <li><strong>Three.js Shader Pruning:</strong> Unused PBR, WebXR, and cube-map shader modules are stripped at build time so every 3D game downloads in roughly ~130 KB gzipped.</li>
+                  <li><strong>Zero-Ad Static Delivery:</strong> All assets are served over Cloudflare Pages edge caching with zero third-party ad SDKs or tracking cookies.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="footer-title">ZEROFRAME</span>
+          <span class="footer-note">Original instant-play browser games · 100% ad-free</span>
+        </div>
+        <nav class="footer-nav" aria-label="Footer Links">
+          <a href="../about/">About</a>
+          <a href="../faq/">FAQ</a>
+          <a href="./">Updates</a>
+          <a href="../privacy-policy/">Privacy Policy</a>
+          <a href="../terms/">Terms</a>
+          <a href="../contact/">Contact</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

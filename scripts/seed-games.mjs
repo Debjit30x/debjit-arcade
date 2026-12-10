@@ -6,9 +6,10 @@
  * (`base: './'`) with any CrazyGames SDK script tags stripped out, copies builds
  * into `public/games/<slug>/`, copies `store-assets/cover-16x9.png` into
  * `public/assets/covers/<slug>.png` (or generates a dark monochrome SVG cover
- * fallback), generates dedicated SEO player pages at `public/play/<slug>/index.html`,
- * vendors `jszip.min.js` into the private ops vault, and outputs
- * `public/data/games.json`, `public/sitemap.xml`, and `public/robots.txt`.
+ * fallback), generates rich SEO player pages at `public/play/<slug>/index.html`
+ * (including longDescription, Pro Tips, Game FAQs, and FAQPage JSON-LD), vendors
+ * `jszip.min.js` into the private ops vault, and outputs `public/data/games.json`,
+ * `public/sitemap.xml`, and `public/robots.txt`.
  */
 
 import fs from 'node:fs';
@@ -40,6 +41,32 @@ const GAME_SOURCES = [
     fallbackTitle: 'Bus Rush 3D',
     fallbackDescription:
       'Drive an open-top passenger bus across elevated sky highways, board commuters, dodge cross-traffic, and reach the arrival plaza.',
+    longDescription:
+      'Bus Rush 3D puts you in the driver seat of an open-top passenger shuttle racing along elevated sky-highway courses suspended high above the clouds. Each stage challenges you to manage throttle, braking, and snappy lane changes as you pull into bustling roadside stops to load waiting commuters before weaving safely past cross-traffic intersections, construction barriers, and speeding oncoming vehicles.\n\nAcross 50 handcrafted levels, the route architecture escalates from wide sunlit sky ramps to tighter multi-lane overpasses with staggered bus stops and faster traffic patterns. Threading close past moving cars triggers high-reward near-miss coin combos, while delivering your entire passenger crowd cleanly to the arrival plaza earns maximum star ratings.\n\nCoins earned from clean runs, passenger bonuses, and near-miss streaks can be spent inside the Bus Garage to unlock 6 custom procedural 3D bus styles. Every drive saves automatically in your browser so you can pick up your campaign on desktop or mobile at any time without downloads.',
+    proTips: [
+      'Ease off the gas slightly before tight cross-traffic intersections—a controlled half-second brake saves your full passenger crowd and preserves your arrival bonus.',
+      'Line up cleanly with roadside bus stop zones ahead of time so waiting commuters board smoothly without clipping the guardrails.',
+      'Aim for controlled near-misses alongside slower cars on wide straightaways to stack bonus coins faster for the Bus Garage.',
+      'Tap the horn (H on desktop) as a quick audio cue while approaching busy merges, and practice feathering W/S rather than holding full throttle through blind curves.'
+    ],
+    faqs: [
+      {
+        question: 'How many levels and unlockable buses are in Bus Rush 3D?',
+        answer: 'Bus Rush 3D includes 50 handcrafted sky-highway levels and 6 procedural custom bus styles that you can unlock in the Bus Garage using coins earned during runs.'
+      },
+      {
+        question: 'What are the best controls for steering in Bus Rush 3D?',
+        answer: 'On desktop, hold W or Up Arrow for gas, S or Down Arrow to brake, and use A/D, Left/Right Arrows, or horizontal mouse dragging to change lanes. On mobile, hold the on-screen Gas and Brake pedals while dragging left or right to steer.'
+      },
+      {
+        question: 'How do near-miss bonuses work?',
+        answer: 'Passing closely beside moving traffic without colliding awards near-miss coin bonuses that stack onto your stage completion payout at the arrival plaza.'
+      },
+      {
+        question: 'Can I replay earlier levels in Bus Rush 3D?',
+        answer: 'Yes. Open the Levels selector from the title or pause menu at any time to revisit completed stages, farm extra coins, or improve your star rating.'
+      }
+    ],
     fallbackControls: {
       desktop: 'W / Up Arrow to accelerate, S / Down Arrow to brake, A / D or Left / Right Arrows (or drag) to steer, H to honk, P / Esc to pause.',
       mobile: 'Hold Gas and Brake pedals for speed and drag left or right to switch lanes.'
@@ -55,6 +82,32 @@ const GAME_SOURCES = [
     fallbackTitle: 'Crownhold',
     fallbackDescription:
       'Command royal legions in a tactical 3D territory enclosure game. Link castle towers, close triangular loops, and seize rival strongholds.',
+    longDescription:
+      'Crownhold is a tactical 3D real-time territory strategy game built around supply-line geometry and decisive geometric encirclement. You command the blue royal faction across miniature medieval battlefields dotted with neutral forts and rival Red and Gold strongholds. Dragging from one of your towers to another establishes a live troop lane that continuously dispatches marching soldiers to reinforce allies or besiege enemy garrisons.\n\nWhat elevates Crownhold beyond classic tower-capture games is its signature enclosure mechanic: whenever your connected blue supply lanes form a closed triangular or polygonal loop, a golden enclosure shockwave erupts across the interior, instantly seizing neutral and enemy towers trapped inside your perimeter. Balancing frontline defense while assembling flanking loops turns tight stalemates into sweeping victories.\n\nSpanning 60 progressively tougher campaign battles, Crownhold rewards rapid threat reading and clean lane pruning. Swipe directly across any of your own supply lines to sever it instantly, redirecting garrisons to defend exposed castles or complete a game-winning encirclement.',
+    proTips: [
+      'Expand toward low-garrison neutral towers in the first three seconds of a battle to establish a wider triangle anchor before Red or Gold factions fortify the center.',
+      'Watch for opportunities to close a three-tower loop around an entrenched enemy castle—an enclosure shockwave captures heavily fortified interiors far faster than a frontal siege.',
+      'Swipe across redundant supply lanes to sever them immediately so your rear towers stop leaking troops and rebuild defensive garrison counts.',
+      'On multi-faction maps, let Red and Gold drain each other along one flank while you silently close a wide enclosure loop around the weakened winner.'
+    ],
+    faqs: [
+      {
+        question: 'How does the territory enclosure shockwave work in Crownhold?',
+        answer: 'Connect your blue castle towers with supply lanes so they form a closed triangular or multi-sided loop. Closing the perimeter triggers a golden enclosure shockwave that automatically flips towers caught inside the enclosed area.'
+      },
+      {
+        question: 'How do I cancel or redirect a troop supply lane?',
+        answer: 'Swipe directly across any active blue supply lane using your mouse or finger to cut it cleanly. The source tower immediately stops sending troops along that path and begins regenerating its garrison.'
+      },
+      {
+        question: 'How many campaign battles are included in Crownhold?',
+        answer: 'Crownhold features 60 handcrafted tactical campaign battles introducing neutral forts, choke points, and rival Red and Gold AI factions.'
+      },
+      {
+        question: 'Does Crownhold save my campaign progress automatically?',
+        answer: 'Yes. Completed battles and campaign unlocks are saved locally in your browser storage automatically after each victory.'
+      }
+    ],
     fallbackControls: {
       desktop: 'Click and drag between towers to send troops, close loops to capture territory, swipe across a lane to cut it, R to restart, Esc to pause.',
       mobile: 'Touch and drag between towers to deploy supply lanes, close loops to enclose territory, and swipe across your lane to sever it.'
@@ -70,6 +123,32 @@ const GAME_SOURCES = [
     fallbackTitle: 'Glacier Rush 3D',
     fallbackDescription:
       'Carve down alpine peaks at full speed, dodge pines and boulders, launch off snow ramps, and hold mid-air spins for landing boosts.',
+    longDescription:
+      'Glacier Rush 3D drops you onto steep, sunlit alpine mountainsides for an endless high-speed downhill sledding run. Carve left and right through dense evergreen groves, jagged granite boulders, and icy chutes as your sled accelerates across dynamically shifting mountain biomes from crisp Alpine Day slopes to twilight ridges.\n\nSpeed and style go hand in hand on every descent. Hitting wooden and snow-packed launch ramps sends your sled soaring above hazards; holding Left Click, Spacebar, or touching the screen while airborne spins your sled through full 360-degree aerial rotations. Releasing right before touchdown aligns your runners for a clean landing turbo boost that surges your speed gauge forward while racking up extra distance.\n\nAlong the slopes, scoop up gleaming coin lines along with Coin Magnet and Nitro Overdrive powerups that pull nearby currency into your path or blast straight down the peak at maximum velocity. Spend accumulated coins in the Sled Garage to unlock new sled designs with distinct silhouettes and chase new personal best distances.',
+    proTips: [
+      'Release your spin input just before your sled touches the snow—landing misaligned slows your momentum, whereas a clean release triggers a huge turbo boost.',
+      'Prioritize Coin Magnet powerups early in a run so you can stay on the safest obstacle-free carving line while still sweeping coins across adjacent lanes.',
+      'Aim straight up the center of snow ramps to get maximum hang time, giving yourself room to complete a clean 360-degree spin safely.',
+      'Look further down the mountain rather than directly at your sled runners so you can weave around dense pine clusters before high-speed Nitro bursts kick in.'
+    ],
+    faqs: [
+      {
+        question: 'How do you perform 360-degree mid-air spins and landing boosts?',
+        answer: 'Launch off a snow ramp, then press and hold Left Click, Spacebar, or touch the screen while airborne to spin. Release right before landing to nail a clean touchdown and activate a turbo speed boost.'
+      },
+      {
+        question: 'What powerups appear during runs in Glacier Rush 3D?',
+        answer: 'You can collect Coin Magnets, which pull nearby coins toward your sled for several seconds, and Nitro Overdrive, which rockets you downhill at peak speed.'
+      },
+      {
+        question: 'What can I unlock with coins in the Sled Garage?',
+        answer: 'Coins collected across all runs are banked permanently in your browser and can be spent in the Sled Garage to unlock new custom sled models.'
+      },
+      {
+        question: 'Does Glacier Rush 3D work in portrait mode on phones?',
+        answer: 'Yes. On mobile devices, ZeroFrame automatically expands Glacier Rush 3D to a full-bleed portrait viewport so drag steering and hold-to-spin controls feel effortless.'
+      }
+    ],
     fallbackControls: {
       desktop: 'Move mouse or press A / D or Left / Right Arrows to steer; hold Left Click or Spacebar mid-air to spin and release before landing.',
       mobile: 'Drag left or right to carve down the mountain and press and hold while airborne to spin before releasing for a boost.'
@@ -85,6 +164,32 @@ const GAME_SOURCES = [
     fallbackTitle: 'Mochi Cat Dance',
     fallbackDescription:
       'Tap four rhythm lanes on the beat with an expressive 3D chibi cat, stack Fever multipliers, and unlock playful wardrobe accessories.',
+    longDescription:
+      'Mochi Cat Dance brings cozy desk-stage choreography and crisp four-lane rhythm gameplay together in a charming 3D musical arcade experience. Watch your adorable chibi cat react in real time with paw waves, joyful hops, and expressive spins as you tap each falling beat marker right when it crosses the target rings.\n\nPrecision timing is rewarded at every measure. Stringing together Perfect and Great hits builds your streak counter, rains down payday coins and lucky envelopes, and charges the Fever gauge. Once Fever activates, every note earns 2x coin multipliers and lights up the desk stage with celebratory motion across 30 structured tempo stages plus an Endless Beat mode for high-score chasers.\n\nAll earned payday coins can be spent in the 3D Wardrobe to unlock and equip 6 playful accessories for your dancer. With crisp synthesized audio and instant touch or keyboard response, Mochi Cat Dance plays smoothly on laptops, desktop keyboards, and mobile touchscreens alike.',
+    proTips: [
+      'Focus your eyes slightly above the target rings rather than at the very top of the lane so your hands lock onto the exact beat cadence.',
+      'Protect your streak during slower opening measures to trigger Fever Mode early—activating Fever during dense choruses dramatically increases payday coin yields.',
+      'On desktop, rest your fingers on A, S, D, and Spacebar (or the four Arrow Keys) so each of the four gesture lanes has a dedicated finger with zero travel time.',
+      'Use Endless Beat mode once you master the tempo patterns to build huge coin payouts quickly and unlock all 6 Wardrobe accessories.'
+    ],
+    faqs: [
+      {
+        question: 'Which keys control the four beat lanes on desktop?',
+        answer: 'You can press A, S, D, and W or Spacebar—or use the four Arrow Keys—in time with the incoming markers. Press P or Esc at any time to pause.'
+      },
+      {
+        question: 'How does Fever Mode work in Mochi Cat Dance?',
+        answer: 'Hitting consecutive Perfect and Great notes fills your Fever gauge. When full, Fever Mode activates automatically, awarding 2x coin multipliers while you maintain your rhythm.'
+      },
+      {
+        question: 'How many stages and game modes are included?',
+        answer: 'Mochi Cat Dance features 30 progressively faster rhythm stages ranging from relaxed warm-up tempos to energetic beats, plus an Endless Beat mode where you can cash out accumulated coins.'
+      },
+      {
+        question: 'How do I customize my cat dancer?',
+        answer: 'Open the Wardrobe menu from the title, pause, or stage-clear screen to spend earned payday coins on 6 unlockable 3D accessories.'
+      }
+    ],
     fallbackControls: {
       desktop: 'Press A, S, D, W / Spacebar (or Arrow Keys) on the beat; press P or Esc to pause.',
       mobile: 'Tap the four bottom beat pads in time with incoming markers to chain Perfect combos.'
@@ -100,6 +205,32 @@ const GAME_SOURCES = [
     fallbackTitle: 'Magnetic Nut & Bolt Trail',
     fallbackDescription:
       'Steer a magnetic chain of metallic nuts through multiplier and polarity gates, dodge workshop hazards, and thread giant bolts for torque bonuses.',
+    longDescription:
+      'Magnetic Nut & Bolt Trail blends tactile workshop physics with split-second arithmetic puzzle choices across 120 suspended mechanical tracks. You guide a gleaming, magnetized chain of metallic hex nuts hurtling down elevated steel runways lined with multiplier gates, size calibrators, and magnetic polarity changers.\n\nEvery gate forces an instant decision: weigh additive versus multiplicative gates, calibrate your nut gauge cleanly, and weave your trailing metal links around whirling circular saw blades and heavy workshop crushers that can shear precious nuts off your stack. Keeping your magnetic chain intact requires smooth lateral control—sweeping too sharply can swing the tail end into a hazard even if the lead nut clears it.\n\nSurvive to the end of the workshop course and your remaining stack launches into the finale, spinning rapidly onto giant threaded bolts to rack up massive torque bonuses and coin rewards across 120 escalating stages.',
+    proTips: [
+      'Always read paired gates two segments ahead: a small addition gate before a x2 multiplier gate yields a far larger nut chain than taking the multiplier first.',
+      'Make smooth, early steering adjustments around spinning saw blades—abrupt last-second swerves can whip the back half of a long magnetic chain into the blade.',
+      'Pay attention to polarity and size calibrator gates so your stack stays matched for maximum threading bonuses on the giant finish-line bolts.',
+      'If a narrow hazard corridor looks risky, staying centered with a slightly smaller intact chain beats losing half your stack to a workshop crusher.'
+    ],
+    faqs: [
+      {
+        question: 'How many levels are in Magnetic Nut & Bolt Trail?',
+        answer: 'Magnetic Nut & Bolt Trail includes 120 workshop levels featuring escalating gate combinations, saw blades, crushers, and multi-bolt torque finales.'
+      },
+      {
+        question: 'How do I steer the magnetic chain accurately?',
+        answer: 'Click and drag horizontally with your mouse or use A/D or Left/Right Arrow keys on desktop. On mobile, touch and drag smoothly anywhere across the screen.'
+      },
+      {
+        question: 'How do torque bonuses at the end of a level work?',
+        answer: 'At the finish line, every metallic nut remaining in your magnetic chain threads onto giant workshop bolts, multiplying your final score and coin reward based on stack length and calibration.'
+      },
+      {
+        question: 'Can I mute audio or pause mid-run?',
+        answer: 'Yes. Press M on desktop to toggle sound effects or press P / Esc to pause your run at any point.'
+      }
+    ],
     fallbackControls: {
       desktop: 'Click and drag horizontally or use A / D or Left / Right Arrows to steer; P / Esc to pause, M to mute.',
       mobile: 'Touch and drag left or right anywhere on screen to steer through gates and avoid hazards.'
@@ -155,6 +286,10 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function safeJsonLd(obj) {
+  return JSON.stringify(obj, null, 2).replace(/<\//g, '<\\/');
+}
+
 function generateMonochromeSvgCover(title, genre, index) {
   const num = String(index).padStart(2, '0');
   const safeTitle = escapeXml(title.toUpperCase());
@@ -182,6 +317,67 @@ function generatePlayerPageHtml(game) {
   const safeDesktop = escapeHtml(game.controls?.desktop || 'Keyboard and mouse controls.');
   const safeMobile = escapeHtml(game.controls?.mobile || 'Touch and drag controls.');
 
+  const longParagraphs = String(game.longDescription || game.description || '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const proTips = Array.isArray(game.proTips) ? game.proTips.filter(Boolean) : [];
+  const faqs = Array.isArray(game.faqs) ? game.faqs.filter((f) => f && f.question && f.answer) : [];
+
+  const faqJsonLd = faqs.length
+    ? `\n    <script type="application/ld+json">\n${safeJsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer
+          }
+        }))
+      })}\n    </script>`
+    : '';
+
+  const tipsSectionHtml = proTips.length
+    ? `
+        <section class="article-panel" aria-label="${safeTitle} Pro Tips">
+          <p class="article-kicker">Strategy &amp; Mastery</p>
+          <h2 class="article-heading">${safeTitle} Pro Tips</h2>
+          <ol class="tips-grid">
+${proTips
+  .map(
+    (tip, idx) => `            <li class="tip-card">
+              <span class="tip-num">${String(idx + 1).padStart(2, '0')}</span>
+              <p class="tip-text">${escapeHtml(tip)}</p>
+            </li>`
+  )
+  .join('\n')}
+          </ol>
+        </section>`
+    : '';
+
+  const faqSectionHtml = faqs.length
+    ? `
+        <section class="article-panel" aria-label="${safeTitle} FAQ">
+          <p class="article-kicker">Common Questions</p>
+          <h2 class="article-heading">${safeTitle} FAQ</h2>
+          <div class="faq-list">
+${faqs
+  .map(
+    (item) => `            <details class="faq-item" open>
+              <summary class="faq-question">${escapeHtml(item.question)}</summary>
+              <div class="faq-answer">
+                <p>${escapeHtml(item.answer)}</p>
+              </div>
+            </details>`
+  )
+  .join('\n')}
+          </div>
+        </section>`
+    : '';
+
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -204,7 +400,7 @@ function generatePlayerPageHtml(game) {
     <link rel="canonical" href="${escapeHtml(pageUrl)}" />
     <title>${safeTitle} — Play Free on ZeroFrame</title>
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-    <link rel="stylesheet" href="../../assets/css/style.css" />
+    <link rel="stylesheet" href="../../assets/css/style.css" />${faqJsonLd}
   </head>
   <body class="player-page">
     <script>
@@ -239,7 +435,8 @@ function generatePlayerPageHtml(game) {
           <span class="brand-text">ZEROFRAME</span>
         </a>
         <nav class="header-nav" aria-label="Primary Navigation">
-          <a class="header-nav-link" href="../../">All Games</a>
+          <a class="header-nav-link" href="../../">Games</a>
+          <a class="header-nav-link" href="../../faq/">FAQ</a>
           <a class="header-nav-link" href="../../about/">About</a>
           <a class="header-nav-link" href="../../contact/">Contact</a>
         </nav>
@@ -324,6 +521,26 @@ function generatePlayerPageHtml(game) {
         </div>
         <div id="switcher-strip" class="switcher-strip"></div>
       </section>
+
+      <article class="game-article" aria-label="${safeTitle} Guide and FAQ">
+        <section class="article-panel">
+          <p class="article-kicker">Game Overview // ${safeGenre}</p>
+          <h2 class="article-heading">About ${safeTitle}</h2>
+          <div class="article-copy">
+${longParagraphs.map((p) => `            <p>${escapeHtml(p)}</p>`).join('\n')}
+          </div>
+          <div class="article-controls-row">
+            <div class="drawer-card">
+              <p class="drawer-label">Desktop Controls</p>
+              <p class="drawer-text">${safeDesktop}</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Mobile Controls</p>
+              <p class="drawer-text">${safeMobile}</p>
+            </div>
+          </div>
+        </section>${tipsSectionHtml}${faqSectionHtml}
+      </article>
     </main>
 
     <footer class="site-footer">
@@ -334,6 +551,8 @@ function generatePlayerPageHtml(game) {
         </div>
         <nav class="footer-nav" aria-label="Footer Links">
           <a href="../../about/">About</a>
+          <a href="../../faq/">FAQ</a>
+          <a href="../../updates/">Updates</a>
           <a href="../../privacy-policy/">Privacy Policy</a>
           <a href="../../terms/">Terms</a>
           <a href="../../contact/">Contact</a>
@@ -374,6 +593,9 @@ function readMetadata(gameDir, spec) {
   return {
     title: raw.title || spec.fallbackTitle,
     description: raw.description || spec.fallbackDescription,
+    longDescription: raw.longDescription || spec.longDescription || raw.description || spec.fallbackDescription,
+    proTips: Array.isArray(raw.proTips) && raw.proTips.length > 0 ? raw.proTips : spec.proTips || [],
+    faqs: Array.isArray(raw.faqs) && raw.faqs.length > 0 ? raw.faqs : spec.faqs || [],
     tags,
     controls: {
       desktop: raw.controls?.desktop || spec.fallbackControls.desktop,
@@ -385,6 +607,8 @@ function readMetadata(gameDir, spec) {
 function generateSitemapXml(games, lastmod) {
   const staticUrls = [
     { loc: `${SITE_URL}/`, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${SITE_URL}/faq/`, changefreq: 'monthly', priority: '0.7' },
+    { loc: `${SITE_URL}/updates/`, changefreq: 'weekly', priority: '0.7' },
     { loc: `${SITE_URL}/about/`, changefreq: 'monthly', priority: '0.6' },
     { loc: `${SITE_URL}/privacy-policy/`, changefreq: 'yearly', priority: '0.4' },
     { loc: `${SITE_URL}/terms/`, changefreq: 'yearly', priority: '0.4' },
@@ -496,6 +720,9 @@ function main() {
       genre: spec.genre,
       tags: meta.tags,
       description: meta.description,
+      longDescription: meta.longDescription,
+      proTips: meta.proTips,
+      faqs: meta.faqs,
       controls: meta.controls,
       cover: coverRelPath,
       path: `games/${spec.slug}/index.html`,
@@ -506,11 +733,10 @@ function main() {
       order: spec.order
     };
 
-    // Generate dedicated static SEO player page at public/play/<slug>/index.html
     const playSlugDir = path.join(PLAY_OUT_DIR, spec.slug);
     ensureDir(playSlugDir);
     fs.writeFileSync(path.join(playSlugDir, 'index.html'), generatePlayerPageHtml(record), 'utf8');
-    console.log(`[PLAY]  Generated public/play/${spec.slug}/index.html`);
+    console.log(`[PLAY]  Generated enriched SEO page public/play/${spec.slug}/index.html`);
 
     gamesCatalog.push(record);
   }
@@ -539,7 +765,7 @@ function main() {
 
   vendorJsZip();
 
-  console.log('\n=== ZeroFrame seed complete: all 5 games & SEO player pages ready ===');
+  console.log('\n=== ZeroFrame seed complete: all 5 games, SEO guides & FAQs ready ===');
 }
 
 main();

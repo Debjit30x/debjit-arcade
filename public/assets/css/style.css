@@ -156,8 +156,8 @@ main {
 
 .header-search {
   position: relative;
-  flex: 1 1 280px;
-  max-width: 420px;
+  flex: 1 1 240px;
+  max-width: 380px;
   margin-left: auto;
 }
 
@@ -199,6 +199,10 @@ main {
   align-items: center;
   gap: 6px;
   margin-left: auto;
+}
+
+.header-inner .header-search + .header-nav {
+  margin-left: 8px;
 }
 
 .header-nav-link {
@@ -840,7 +844,8 @@ body.player-page[data-device-mode='mobile'] .site-header,
 body.player-page[data-device-mode='mobile'] .site-footer,
 body.player-page[data-device-mode='mobile'] .theater-bar,
 body.player-page[data-device-mode='mobile'] .controls-drawer,
-body.player-page[data-device-mode='mobile'] .switcher-section {
+body.player-page[data-device-mode='mobile'] .switcher-section,
+body.player-page[data-device-mode='mobile'] .game-article {
   display: none !important;
 }
 
@@ -1054,6 +1059,291 @@ body.player-page[data-device-mode='mobile'] .mobile-floating-bar {
 }
 
 /* ==========================================================================
+   ENRICHED GAME GUIDE, PRO TIPS, FAQ & STUDIO DEVLOG SECTIONS
+   ========================================================================== */
+
+.game-article {
+  width: min(94vw, 1520px);
+  margin: 36px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.article-panel {
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: clamp(22px, 3vw, 34px);
+}
+
+.article-kicker {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.article-heading {
+  margin: 0 0 16px;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+
+.article-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.article-copy p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: #D4D4D8;
+  max-width: 82ch;
+}
+
+.article-controls-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tip-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg);
+}
+
+.tip-num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.tip-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #D4D4D8;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faq-item {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.faq-item[open] {
+  border-color: var(--border-strong);
+}
+
+.faq-question {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--white);
+  user-select: none;
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question::after {
+  content: '+';
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.faq-item[open] .faq-question::after {
+  content: '−';
+  color: var(--white);
+}
+
+.faq-answer {
+  padding: 0 20px 18px;
+  border-top: 1px solid var(--border-color);
+}
+
+.faq-answer p {
+  margin: 14px 0 0;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: #D4D4D8;
+  max-width: 78ch;
+}
+
+.faq-answer a {
+  color: var(--white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Studio Devlog / Updates */
+.devlog-section {
+  padding-block: 36px 72px;
+}
+
+.devlog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.devlog-entry {
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.devlog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 20px 26px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.devlog-title {
+  margin: 4px 0 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  color: var(--white);
+}
+
+.devlog-date {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.devlog-body {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.devlog-body > p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: #D4D4D8;
+  max-width: 78ch;
+}
+
+.release-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.release-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg);
+}
+
+.release-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.release-card h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--white);
+}
+
+.release-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.release-card-foot {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.changelog-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.changelog-list li {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #D4D4D8;
+}
+
+.changelog-list strong {
+  color: var(--white);
+}
+
+/* ==========================================================================
    MINIMAL DARK FOOTER (ZERO ADMIN LINKS)
    ========================================================================== */
 
@@ -1159,5 +1449,11 @@ body.player-page[data-device-mode='mobile'] .mobile-floating-bar {
 
   .switcher-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .article-controls-row,
+  .tips-grid,
+  .release-grid {
+    grid-template-columns: 1fr;
   }
 }

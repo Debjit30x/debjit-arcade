@@ -180,8 +180,23 @@
                   </div>
 
                   <div class="field field-full">
-                    <label for="up-desc">Description *</label>
-                    <textarea id="up-desc" rows="3" placeholder="Concise summary displayed in the hero banner and player info drawer." required></textarea>
+                    <label for="up-desc">Short Description *</label>
+                    <textarea id="up-desc" rows="2" placeholder="Concise summary displayed in the hero banner and meta description." required></textarea>
+                  </div>
+
+                  <div class="field field-full">
+                    <label for="up-long-desc">Detailed Game Guide / Overview (separate paragraphs with blank lines)</label>
+                    <textarea id="up-long-desc" rows="4" placeholder="Write 2–3 paragraphs covering gameplay loop, progression, and highlights for the dedicated /play/<slug>/ SEO guide."></textarea>
+                  </div>
+
+                  <div class="field">
+                    <label for="up-tips">Pro Tips (one tip per line)</label>
+                    <textarea id="up-tips" rows="4" placeholder="Time your boosts before wide turns.&#10;Collect magnets early to build coins safely.&#10;Use keyboard shortcuts for instant retries."></textarea>
+                  </div>
+
+                  <div class="field">
+                    <label for="up-faqs">Game FAQs (Question | Answer per line)</label>
+                    <textarea id="up-faqs" rows="4" placeholder="How many levels are included? | Over 50 handcrafted stages.&#10;Does progress save? | Yes, automatically in local browser storage."></textarea>
                   </div>
 
                   <div class="field">
@@ -333,8 +348,20 @@
               <input id="ed-order" type="number" min="1" step="1" />
             </div>
             <div class="field field-full">
-              <label for="ed-desc">Description *</label>
-              <textarea id="ed-desc" rows="3" required></textarea>
+              <label for="ed-desc">Short Description *</label>
+              <textarea id="ed-desc" rows="2" required></textarea>
+            </div>
+            <div class="field field-full">
+              <label for="ed-long-desc">Detailed Game Guide / Overview (blank line between paragraphs)</label>
+              <textarea id="ed-long-desc" rows="4"></textarea>
+            </div>
+            <div class="field">
+              <label for="ed-tips">Pro Tips (one tip per line)</label>
+              <textarea id="ed-tips" rows="4"></textarea>
+            </div>
+            <div class="field">
+              <label for="ed-faqs">Game FAQs (Question | Answer per line)</label>
+              <textarea id="ed-faqs" rows="4"></textarea>
             </div>
             <div class="field">
               <label for="ed-desktop">Desktop Controls *</label>
