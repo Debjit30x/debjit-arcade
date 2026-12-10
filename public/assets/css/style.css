@@ -415,6 +415,7 @@ main {
   justify-content: space-between;
   background: var(--black);
   color: var(--white);
+  min-width: 0;
 }
 
 .hero-cover-link {
@@ -466,7 +467,8 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
+  flex-wrap: wrap;
   padding: 10px 16px;
   border-top: var(--border-inv);
   font-family: var(--font-mono);
@@ -1264,9 +1266,15 @@ main {
     border-bottom: var(--border);
   }
 
+  .hero-actions .btn {
+    white-space: normal;
+    text-align: center;
+  }
+
   .filter-bar {
     overflow-x: auto;
     flex-wrap: nowrap;
+    max-width: 100%;
     border-bottom: var(--border);
   }
 
