@@ -1,9 +1,9 @@
 {
-  "name": "debjit-arcade",
+  "name": "zeroframe",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Ad-free monochrome editorial web gaming portal with GitHub-backed client-side Admin CMS",
+  "description": "ZeroFrame — Ad-free dark obsidian browser gaming portal with clean SEO game routes and GitHub-backed ops vault",
   "scripts": {
     "seed": "node scripts/seed-games.mjs",
     "dev": "node scripts/dev-server.mjs"

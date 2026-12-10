@@ -1,5 +1,5 @@
 /**
- * Shared portal helpers for Debjit Arcade
+ * Shared portal helpers for ZeroFrame
  */
 
 export const GENRES = ['All', 'Arcade', 'Strategy', 'Runner', 'Rhythm', 'Puzzle'];
@@ -34,26 +34,13 @@ export async function loadCatalog() {
   games.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
   return {
     site: payload.site || {
-      name: 'DEBJIT ARCADE',
-      tagline: 'INDEPENDENT WEB GAMES // ZERO ADS',
-      url: 'https://debjit-arcade.pages.dev'
+      name: 'ZEROFRAME',
+      tagline: 'INSTANT BROWSER GAMES // ZERO ADS',
+      url: 'https://zeroframeplay.pages.dev'
     },
     genres: Array.isArray(payload.genres) && payload.genres.length ? payload.genres : GENRES,
     games
   };
-}
-
-export function initNavToggle() {
-  const toggle = document.getElementById('nav-toggle');
-  const nav = document.getElementById('primary-nav');
-  if (!toggle || !nav) return;
-
-  toggle.addEventListener('click', () => {
-    const expanded = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!expanded));
-    nav.classList.toggle('is-open', !expanded);
-    toggle.textContent = !expanded ? 'CLOSE' : 'MENU';
-  });
 }
 
 export function formatIndex(idx) {

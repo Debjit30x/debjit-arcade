@@ -33,7 +33,7 @@ function renderHero(games) {
   }
 
   const featured = games.find((g) => g.featured) || games[0];
-  const playHref = `./play/?game=${encodeURIComponent(featured.slug)}`;
+  const playHref = `./play/${encodeURIComponent(featured.slug)}/`;
   const coverSrc = resolveSitePath(featured.cover);
 
   container.innerHTML = `
@@ -140,7 +140,7 @@ function renderGrid() {
 
   grid.innerHTML = filtered
     .map((game) => {
-      const playHref = `./play/?game=${encodeURIComponent(game.slug)}`;
+      const playHref = `./play/${encodeURIComponent(game.slug)}/`;
       const coverSrc = resolveSitePath(game.cover);
 
       return `

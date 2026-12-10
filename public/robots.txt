@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://debjit-arcade.pages.dev/sitemap.xml
+Sitemap: https://zeroframeplay.pages.dev/sitemap.xml

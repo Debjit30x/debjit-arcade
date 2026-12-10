@@ -1,12 +1,14 @@
 /**
- * Debjit Arcade — 100% Client-Side GitHub-Backed Studio Ops Vault
+ * ZeroFrame — 100% Client-Side GitHub-Backed Studio Ops Vault
  *
  * Uses vendored JSZip (`window.JSZip`) and GitHub REST + Git Data Tree API
- * to publish, update, feature, hide, or delete games in single atomic commits.
+ * to publish, update, feature, hide, or delete games in single atomic commits
+ * (including dedicated SEO pages at public/play/<slug>/index.html and sitemap.xml).
  */
 
-const STORAGE_KEY = 'debjit_arcade_cms_config_v1';
-const SITE_URL = 'https://debjit-arcade.pages.dev';
+const STORAGE_KEY = 'zeroframe_ops_config_v1';
+const LEGACY_STORAGE_KEY = 'debjit_arcade_cms_config_v1';
+const SITE_URL = 'https://zeroframeplay.pages.dev';
 const GAMES_JSON_PATH = 'public/data/games.json';
 const SITEMAP_PATH = 'public/sitemap.xml';
 const GENRES = ['All', 'Arcade', 'Strategy', 'Runner', 'Rhythm', 'Puzzle'];
@@ -103,8 +105,184 @@ function generateMonochromeSvgCover(title, genre) {
   <text x="216" y="128" fill="#09090B" font-family="Consolas, Menlo, monospace" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="3">${safeGenre}</text>
   <text x="96" y="490" fill="#F4F4F5" font-family="Helvetica Neue, Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="-2">${safeTitle}</text>
   <line x1="96" y1="540" x2="1504" y2="540" stroke="#27272A" stroke-width="2"/>
-  <text x="96" y="610" fill="#A1A1AA" font-family="Consolas, Menlo, monospace" font-size="24" letter-spacing="4">DEBJIT ARCADE // STANDALONE WEB BUILD</text>
+  <text x="96" y="610" fill="#A1A1AA" font-family="Consolas, Menlo, monospace" font-size="24" letter-spacing="4">ZEROFRAME // STANDALONE WEB BUILD</text>
 </svg>
+`;
+}
+
+function generatePlayerPageHtml(game, siteUrl = SITE_URL) {
+  const base = String(siteUrl || SITE_URL).replace(/\/+$/, '');
+  const slug = game.slug;
+  const pageUrl = `${base}/play/${encodeURIComponent(slug)}/`;
+  const ogImage = `${base}/${String(game.cover || '').replace(/^\/+/, '')}`;
+  const safeTitle = escapeHtml(game.title);
+  const safeGenre = escapeHtml(game.genre || 'Arcade');
+  const safeDesc = escapeHtml(game.description || `Play ${game.title} instantly in your browser on ZeroFrame — 100% ad-free.`);
+  const safeDesktop = escapeHtml(game.controls?.desktop || 'Keyboard and mouse controls.');
+  const safeMobile = escapeHtml(game.controls?.mobile || 'Touch and drag controls.');
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="site-base" content="../../" />
+    <meta name="game-slug" content="${escapeHtml(slug)}" />
+    <meta name="description" content="${safeDesc}" />
+    <meta name="theme-color" content="#09090B" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ZeroFrame" />
+    <meta property="og:title" content="${safeTitle} — Play Free on ZeroFrame" />
+    <meta property="og:description" content="${safeDesc}" />
+    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
+    <meta property="og:image" content="${escapeHtml(ogImage)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${safeTitle} — Play Free on ZeroFrame" />
+    <meta name="twitter:description" content="${safeDesc}" />
+    <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
+    <link rel="canonical" href="${escapeHtml(pageUrl)}" />
+    <title>${safeTitle} — Play Free on ZeroFrame</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <link rel="stylesheet" href="../../assets/css/style.css" />
+  </head>
+  <body class="player-page">
+    <script>
+      (function () {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        var isPortrait = h > w || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
+        var isTouch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        var isMobile = isPortrait || (isTouch && w < 900);
+        document.body.dataset.deviceMode = isMobile ? 'mobile' : 'desktop';
+        document.body.dataset.orientation = isPortrait ? 'portrait' : 'landscape';
+      })();
+    </script>
+
+    <div class="mobile-floating-bar" aria-label="Mobile quick controls">
+      <a class="floating-pill" href="../../" aria-label="Back to Games">←</a>
+      <button
+        id="btn-mobile-fullscreen"
+        class="floating-pill"
+        type="button"
+        aria-label="Toggle Fullscreen"
+        title="Fullscreen"
+      >
+        ⛶
+      </button>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../../" aria-label="ZeroFrame Home">
+          <img class="brand-logo" src="../../assets/logo.svg" alt="" width="34" height="34" />
+          <span class="brand-text">ZEROFRAME</span>
+        </a>
+        <nav class="header-nav" aria-label="Primary Navigation">
+          <a class="header-nav-link" href="../../">All Games</a>
+          <a class="header-nav-link" href="../../about/">About</a>
+          <a class="header-nav-link" href="../../contact/">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="player-main">
+      <section class="cinema-shell" aria-label="Game Theater">
+        <div id="theater-stage" class="theater-stage">
+          <div id="stage-overlay" class="stage-overlay">
+            <div class="loading-bar" aria-hidden="true"></div>
+            <span id="stage-overlay-text">LOADING ${safeTitle.toUpperCase()}...</span>
+          </div>
+          <iframe
+            id="game-frame"
+            class="game-iframe"
+            title="${safeTitle} — Playable Build"
+            allow="fullscreen; autoplay; gamepad; pointer-lock"
+            allowfullscreen
+            loading="eager"
+          ></iframe>
+        </div>
+
+        <div class="theater-bar">
+          <div class="theater-bar-left">
+            <a class="btn btn-ghost btn-sm" href="../../" title="Back to catalog">← Back</a>
+            <h1 id="player-title" class="theater-title">${safeTitle}</h1>
+            <span id="player-genre" class="genre-pill">${safeGenre}</span>
+          </div>
+
+          <div class="theater-bar-right" role="toolbar" aria-label="Player Controls">
+            <button
+              id="btn-controls"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              aria-expanded="false"
+              aria-controls="controls-drawer"
+            >
+              Controls
+            </button>
+            <button
+              id="btn-reload"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              title="Reload game"
+            >
+              ↻ Reload
+            </button>
+            <button
+              id="btn-fullscreen"
+              type="button"
+              class="btn btn-primary btn-sm"
+              title="Toggle fullscreen (F)"
+            >
+              ⛶ Fullscreen
+            </button>
+          </div>
+        </div>
+
+        <div id="controls-drawer" class="controls-drawer" hidden>
+          <div class="drawer-grid">
+            <div class="drawer-card">
+              <p class="drawer-label">About</p>
+              <p id="dossier-desc" class="drawer-text">${safeDesc}</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Desktop Controls</p>
+              <p id="controls-desktop" class="drawer-text">${safeDesktop}</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Mobile Controls</p>
+              <p id="controls-mobile" class="drawer-text">${safeMobile}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="switcher-section" aria-label="More Games">
+        <div class="switcher-head">
+          <h2 class="switcher-heading">More Games</h2>
+          <a class="btn btn-ghost btn-sm" href="../../">View All</a>
+        </div>
+        <div id="switcher-strip" class="switcher-strip"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="footer-title">ZEROFRAME</span>
+          <span class="footer-note">Original instant-play browser games · 100% ad-free</span>
+        </div>
+        <nav class="footer-nav" aria-label="Footer Links">
+          <a href="../../about/">About</a>
+          <a href="../../privacy-policy/">Privacy Policy</a>
+          <a href="../../terms/">Terms</a>
+          <a href="../../contact/">Contact</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="../../assets/js/player.js"></script>
+  </body>
+</html>
 `;
 }
 
@@ -122,7 +300,7 @@ function generateSitemapXml(games, siteUrl = SITE_URL) {
   const gameUrls = games
     .filter((g) => !g.hidden)
     .map((g) => ({
-      loc: `${base}/play/?game=${encodeURIComponent(g.slug)}`,
+      loc: `${base}/play/${encodeURIComponent(g.slug)}/`,
       changefreq: 'monthly',
       priority: g.featured ? '0.9' : '0.8'
     }));
@@ -234,8 +412,8 @@ async function fetchRepoCatalog() {
     games.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
     return {
       site: parsed.site || {
-        name: 'DEBJIT ARCADE',
-        tagline: 'INDEPENDENT WEB GAMES // ZERO ADS',
+        name: 'ZEROFRAME',
+        tagline: 'INSTANT BROWSER GAMES // ZERO ADS',
         url: SITE_URL
       },
       genres: Array.isArray(parsed.genres) && parsed.genres.length ? parsed.genres : GENRES,
@@ -245,8 +423,8 @@ async function fetchRepoCatalog() {
     if (String(err.message).includes('404')) {
       return {
         site: {
-          name: 'DEBJIT ARCADE',
-          tagline: 'INDEPENDENT WEB GAMES // ZERO ADS',
+          name: 'ZEROFRAME',
+          tagline: 'INSTANT BROWSER GAMES // ZERO ADS',
           url: SITE_URL,
           updatedAt: new Date().toISOString()
         },
@@ -441,7 +619,7 @@ function saveConfigToLocalStorage() {
 
 function loadConfigFromLocalStorage() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return null;
     return JSON.parse(raw);
   } catch {
@@ -476,7 +654,7 @@ async function testAndConnect(token, repoInput, branchInput) {
     .replace(/^\/+|\/+$/g, '');
   const parts = cleanRepo.split('/');
   if (parts.length !== 2 || !parts[0] || !parts[1]) {
-    throw new Error('Repository must be formatted as owner/repo (e.g. Debjit30x/debjit-arcade).');
+    throw new Error('Repository must be formatted as owner/repo.');
   }
 
   state.token = String(token || '').trim();
@@ -518,6 +696,7 @@ async function testAndConnect(token, repoInput, branchInput) {
 function disconnect(clearStorage = false) {
   if (clearStorage) {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     state.token = '';
     if ($('cfg-token')) $('cfg-token').value = '';
   }
@@ -637,12 +816,13 @@ async function handlePublishSubmit(e) {
       games.push(record);
     }
 
+    const siteUrl = catalog.site?.url || SITE_URL;
     const updatedCatalog = {
       site: {
         ...(catalog.site || {}),
-        name: catalog.site?.name || 'DEBJIT ARCADE',
-        tagline: catalog.site?.tagline || 'INDEPENDENT WEB GAMES // ZERO ADS',
-        url: catalog.site?.url || SITE_URL,
+        name: 'ZEROFRAME',
+        tagline: 'INSTANT BROWSER GAMES // ZERO ADS',
+        url: siteUrl,
         updatedAt: new Date().toISOString()
       },
       genres: catalog.genres?.length ? catalog.genres : GENRES,
@@ -659,12 +839,16 @@ async function handlePublishSubmit(e) {
         base64: coverBase64
       },
       {
+        path: `public/play/${slug}/index.html`,
+        base64: utf8ToBase64(generatePlayerPageHtml(record, siteUrl))
+      },
+      {
         path: GAMES_JSON_PATH,
         base64: utf8ToBase64(`${JSON.stringify(updatedCatalog, null, 2)}\n`)
       },
       {
         path: SITEMAP_PATH,
-        base64: utf8ToBase64(generateSitemapXml(games, updatedCatalog.site.url))
+        base64: utf8ToBase64(generateSitemapXml(games, siteUrl))
       }
     ];
 
@@ -680,7 +864,7 @@ async function handlePublishSubmit(e) {
     renderManageList();
 
     const commitUrl = `https://github.com/${encodeURIComponent(state.owner)}/${encodeURIComponent(state.repo)}/commit/${newSha}`;
-    const playUrl = `../play/?game=${encodeURIComponent(slug)}`;
+    const playUrl = `../play/${encodeURIComponent(slug)}/`;
     appendLog(
       `[SUCCESS] Atomic commit ${newSha.slice(0, 7)} pushed! <a href="${commitUrl}" target="_blank" rel="noopener noreferrer">View Commit ↗</a> | <a href="${playUrl}" target="_blank" rel="noopener noreferrer">Open Player ↗</a>`,
       true
@@ -701,12 +885,13 @@ async function commitCatalogUpdate(nextGames, commitMessage, extraUploads = [], 
   const manageStatus = $('manage-status');
   setStatus(manageStatus, `Committing "${commitMessage}"...`, false);
 
+  const siteUrl = state.catalog?.site?.url || SITE_URL;
   const updatedCatalog = {
     site: {
       ...(state.catalog?.site || {}),
-      name: state.catalog?.site?.name || 'DEBJIT ARCADE',
-      tagline: state.catalog?.site?.tagline || 'INDEPENDENT WEB GAMES // ZERO ADS',
-      url: state.catalog?.site?.url || SITE_URL,
+      name: 'ZEROFRAME',
+      tagline: 'INSTANT BROWSER GAMES // ZERO ADS',
+      url: siteUrl,
       updatedAt: new Date().toISOString()
     },
     genres: state.catalog?.genres?.length ? state.catalog.genres : GENRES,
@@ -721,7 +906,7 @@ async function commitCatalogUpdate(nextGames, commitMessage, extraUploads = [], 
     },
     {
       path: SITEMAP_PATH,
-      base64: utf8ToBase64(generateSitemapXml(nextGames, updatedCatalog.site.url))
+      base64: utf8ToBase64(generateSitemapXml(nextGames, siteUrl))
     }
   ];
 
@@ -798,7 +983,7 @@ function renderManageList() {
             <button type="button" class="btn btn-ghost btn-sm" data-action="feature">${game.featured ? '★ Unfeature' : '☆ Feature'}</button>
             <button type="button" class="btn btn-ghost btn-sm" data-action="hide">${game.hidden ? 'Unhide' : 'Hide'}</button>
             <button type="button" class="btn btn-ghost btn-sm" data-action="edit">Edit Metadata</button>
-            <a class="btn btn-ghost btn-sm" href="../play/?game=${encodeURIComponent(game.slug)}" target="_blank" rel="noopener noreferrer">Play ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../play/${encodeURIComponent(game.slug)}/" target="_blank" rel="noopener noreferrer">Play ↗</a>
             <button type="button" class="btn btn-ghost btn-sm" data-action="delete">Delete</button>
           </div>
         </article>
@@ -843,7 +1028,7 @@ function renderManageList() {
             );
           } else if (action === 'delete') {
             const confirmed = window.confirm(
-              `Permanently delete "${target.title}" (${slug}) including public/games/${slug}/ and its cover from GitHub?`
+              `Permanently delete "${target.title}" (${slug}) including public/games/${slug}/, public/play/${slug}/, and its cover from GitHub?`
             );
             if (!confirmed) return;
             const nextGames = currentGames.filter((g) => g.slug !== slug);
@@ -851,7 +1036,7 @@ function renderManageList() {
               nextGames,
               `CMS: Delete ${target.title} (${slug})`,
               [],
-              [`public/games/${slug}/`, `public/assets/covers/${slug}.`]
+              [`public/games/${slug}/`, `public/play/${slug}/`, `public/assets/covers/${slug}.`]
             );
           }
         } catch (err) {
@@ -909,6 +1094,7 @@ function init() {
 
   $('btn-clear-cfg').addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     $('cfg-token').value = '';
     setStatus($('auth-status'), 'Cleared saved credentials from localStorage.');
   });
@@ -1020,6 +1206,7 @@ function init() {
     saveBtn.textContent = 'Committing...';
     try {
       const catalog = await fetchRepoCatalog();
+      const siteUrl = catalog.site?.url || SITE_URL;
       const extraUploads = [];
       const deletePrefixes = [];
       let newCoverRel = null;
@@ -1045,10 +1232,11 @@ function init() {
         .map((t) => t.trim())
         .filter(Boolean);
 
+      let updatedGame = null;
       const nextGames = catalog.games
         .map((g) => {
           if (g.slug !== slug) return g;
-          return {
+          updatedGame = {
             ...g,
             title: $('ed-title').value.trim() || g.title,
             genre: $('ed-genre').value || g.genre,
@@ -1061,8 +1249,16 @@ function init() {
             },
             cover: newCoverRel || g.cover
           };
+          return updatedGame;
         })
         .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+      if (updatedGame) {
+        extraUploads.push({
+          path: `public/play/${slug}/index.html`,
+          base64: utf8ToBase64(generatePlayerPageHtml(updatedGame, siteUrl))
+        });
+      }
 
       await commitCatalogUpdate(
         nextGames,

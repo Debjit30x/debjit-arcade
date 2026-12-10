@@ -14,6 +14,14 @@ const state = {
 };
 
 function getRequestedSlug() {
+  const metaSlug = document.querySelector('meta[name="game-slug"]')?.getAttribute('content')?.trim();
+  if (metaSlug) return metaSlug;
+
+  const pathMatch = window.location.pathname.match(/\/play\/([^/]+)\/?$/i);
+  if (pathMatch && pathMatch[1] && pathMatch[1] !== 'index.html') {
+    return decodeURIComponent(pathMatch[1]).trim();
+  }
+
   const params = new URLSearchParams(window.location.search);
   return (params.get('game') || '').trim();
 }
@@ -48,7 +56,7 @@ function applyViewportMode({ notifyIframe = false } = {}) {
     try {
       iframe?.contentWindow?.postMessage(
         {
-          type: 'DEBJIT_ARCADE_VIEWPORT',
+          type: 'ZEROFRAME_VIEWPORT',
           device: profile.device,
           orientation: profile.orientation,
           width: window.innerWidth,
@@ -120,7 +128,7 @@ async function toggleFullscreen() {
     }
     focusGameFrame();
   } catch {
-    // Some mobile browsers (e.g. iOS Safari) restrict programmatic fullscreen
+    // Some mobile browsers restrict programmatic fullscreen
   }
 }
 
@@ -131,7 +139,7 @@ function renderQuickSwitch() {
   strip.innerHTML = state.games
     .map((game) => {
       const isCurrent = state.current && state.current.slug === game.slug;
-      const href = `./?game=${encodeURIComponent(game.slug)}`;
+      const href = resolveSitePath(`play/${encodeURIComponent(game.slug)}/`);
       const coverSrc = resolveSitePath(game.cover);
       return `
         <a
@@ -156,17 +164,6 @@ function renderQuickSwitch() {
       `;
     })
     .join('');
-
-  strip.querySelectorAll('.switcher-card').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      const slug = link.getAttribute('data-slug');
-      if (!slug || (state.current && state.current.slug === slug)) return;
-      window.history.pushState({ slug }, '', `./?game=${encodeURIComponent(slug)}`);
-      selectGame(slug);
-    });
-  });
 }
 
 function selectGame(slug) {
@@ -186,7 +183,7 @@ function selectGame(slug) {
 
   if (!target) {
     state.current = null;
-    document.title = 'Game Not Found — Debjit Arcade';
+    document.title = 'Game Not Found — ZeroFrame';
     if (titleEl) titleEl.textContent = 'Game Not Found';
     if (genreEl) genreEl.textContent = '404';
     if (descEl) descEl.textContent = 'The requested game could not be found. Pick another title below.';
@@ -202,7 +199,7 @@ function selectGame(slug) {
   }
 
   state.current = target;
-  document.title = `${target.title} — Debjit Arcade`;
+  document.title = `${target.title} — Play Free on ZeroFrame`;
 
   if (titleEl) titleEl.textContent = target.title;
   if (genreEl) genreEl.textContent = target.genre;
@@ -228,7 +225,6 @@ function selectGame(slug) {
 async function init() {
   applyViewportMode({ notifyIframe: false });
 
-  // Dynamically re-fit iframe container on resize or orientation change without reloading
   let resizeTimer = null;
   const onViewportChange = () => {
     applyViewportMode({ notifyIframe: true });
@@ -306,21 +302,10 @@ async function init() {
     }
   });
 
-  window.addEventListener('popstate', () => {
-    selectGame(getRequestedSlug());
-  });
-
   try {
     const catalog = await loadCatalog();
     state.games = catalog.games.filter((g) => !g.hidden);
-    const requested = getRequestedSlug();
-    if (!requested && state.games.length) {
-      const initial = state.games.find((g) => g.featured) || state.games[0];
-      window.history.replaceState({ slug: initial.slug }, '', `./?game=${encodeURIComponent(initial.slug)}`);
-      selectGame(initial.slug);
-    } else {
-      selectGame(requested);
-    }
+    selectGame(getRequestedSlug());
   } catch (err) {
     const overlayText = document.getElementById('stage-overlay-text');
     if (overlay && overlayText) {

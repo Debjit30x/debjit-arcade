@@ -2,155 +2,51 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="site-base" content="../" />
-    <meta
-      name="description"
-      content="Play standalone ad-free browser games on Debjit Arcade with automatic desktop widescreen and mobile full-viewport scaling."
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#09090B" />
-    <title>Play — Debjit Arcade</title>
+    <title>Play — ZeroFrame</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/style.css" />
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #09090B;
+        color: #A1A1AA;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        display: grid;
+        place-items: center;
+      }
+      a { color: #FFFFFF; }
+    </style>
   </head>
-  <body class="player-page">
+  <body>
+    <p id="redirect-status">Redirecting to game...</p>
     <script>
-      (function () {
-        var w = window.innerWidth;
-        var h = window.innerHeight;
-        var isPortrait = h > w || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
-        var isTouch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-        var isMobile = isPortrait || (isTouch && w < 900);
-        document.body.dataset.deviceMode = isMobile ? 'mobile' : 'desktop';
-        document.body.dataset.orientation = isPortrait ? 'portrait' : 'landscape';
+      (async function () {
+        var params = new URLSearchParams(window.location.search);
+        var slug = (params.get('game') || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+        if (slug) {
+          window.location.replace('./' + encodeURIComponent(slug) + '/');
+          return;
+        }
+        try {
+          var res = await fetch('../data/games.json', { cache: 'no-store' });
+          var data = await res.json();
+          var visible = (data.games || []).filter(function (g) { return !g.hidden; });
+          var target = visible.find(function (g) { return g.featured; }) || visible[0];
+          if (target && target.slug) {
+            window.location.replace('./' + encodeURIComponent(target.slug) + '/');
+            return;
+          }
+        } catch (e) {
+          // Fallback to portal homepage
+        }
+        window.location.replace('../');
       })();
     </script>
-
-    <!-- Minimal floating corner controls for Mobile / Portrait full-viewport mode -->
-    <div class="mobile-floating-bar" aria-label="Mobile quick controls">
-      <a class="floating-pill" href="../" aria-label="Back to Games">←</a>
-      <button
-        id="btn-mobile-fullscreen"
-        class="floating-pill"
-        type="button"
-        aria-label="Toggle Fullscreen"
-        title="Fullscreen"
-      >
-        ⛶
-      </button>
-    </div>
-
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="brand" href="../" aria-label="Debjit Arcade Home">
-          <span class="brand-mark" aria-hidden="true">▶</span>
-          <span class="brand-text">DEBJIT ARCADE</span>
-        </a>
-        <nav class="header-nav" aria-label="Primary Navigation">
-          <a class="header-nav-link" href="../">All Games</a>
-          <a class="header-nav-link" href="../about/">About</a>
-          <a class="header-nav-link" href="../contact/">Contact</a>
-        </nav>
-      </div>
-    </header>
-
-    <main class="player-main">
-      <section class="cinema-shell" aria-label="Game Theater">
-        <div id="theater-stage" class="theater-stage">
-          <div id="stage-overlay" class="stage-overlay">
-            <div class="loading-bar" aria-hidden="true"></div>
-            <span id="stage-overlay-text">LOADING GAME...</span>
-          </div>
-          <iframe
-            id="game-frame"
-            class="game-iframe"
-            title="Game Viewport"
-            allow="fullscreen; autoplay; gamepad; pointer-lock"
-            allowfullscreen
-            loading="eager"
-          ></iframe>
-        </div>
-
-        <!-- Sleek Dark Bottom Control Bar (Desktop / Landscape) -->
-        <div class="theater-bar">
-          <div class="theater-bar-left">
-            <a class="btn btn-ghost btn-sm" href="../" title="Back to catalog">← Back</a>
-            <h1 id="player-title" class="theater-title">Loading...</h1>
-            <span id="player-genre" class="genre-pill">---</span>
-          </div>
-
-          <div class="theater-bar-right" role="toolbar" aria-label="Player Controls">
-            <button
-              id="btn-controls"
-              type="button"
-              class="btn btn-ghost btn-sm"
-              aria-expanded="false"
-              aria-controls="controls-drawer"
-            >
-              Controls
-            </button>
-            <button
-              id="btn-reload"
-              type="button"
-              class="btn btn-ghost btn-sm"
-              title="Reload game"
-            >
-              ↻ Reload
-            </button>
-            <button
-              id="btn-fullscreen"
-              type="button"
-              class="btn btn-primary btn-sm"
-              title="Toggle fullscreen (F)"
-            >
-              ⛶ Fullscreen
-            </button>
-          </div>
-        </div>
-
-        <!-- Collapsible Controls & Info Drawer -->
-        <div id="controls-drawer" class="controls-drawer" hidden>
-          <div class="drawer-grid">
-            <div class="drawer-card">
-              <p class="drawer-label">About</p>
-              <p id="dossier-desc" class="drawer-text">Loading description...</p>
-            </div>
-            <div class="drawer-card">
-              <p class="drawer-label">Desktop Controls</p>
-              <p id="controls-desktop" class="drawer-text">Loading desktop controls...</p>
-            </div>
-            <div class="drawer-card">
-              <p class="drawer-label">Mobile Controls</p>
-              <p id="controls-mobile" class="drawer-text">Loading mobile controls...</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="switcher-section" aria-label="More Games">
-        <div class="switcher-head">
-          <h2 class="switcher-heading">More Games</h2>
-          <a class="btn btn-ghost btn-sm" href="../">View All</a>
-        </div>
-        <div id="switcher-strip" class="switcher-strip"></div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <span class="footer-title">DEBJIT ARCADE</span>
-          <span class="footer-note">Original instant-play browser games · 100% ad-free</span>
-        </div>
-        <nav class="footer-nav" aria-label="Footer Links">
-          <a href="../about/">About</a>
-          <a href="../privacy-policy/">Privacy Policy</a>
-          <a href="../terms/">Terms</a>
-          <a href="../contact/">Contact</a>
-        </nav>
-      </div>
-    </footer>
-
-    <script type="module" src="../assets/js/player.js"></script>
+    <noscript>
+      <p><a href="../">Return to ZeroFrame Games</a></p>
+    </noscript>
   </body>
 </html>

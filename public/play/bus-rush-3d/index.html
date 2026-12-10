@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="site-base" content="../../" />
+    <meta name="game-slug" content="bus-rush-3d" />
+    <meta name="description" content="Take the wheel of an open-top passenger bus across thrilling sky highways in Bus Rush 3D. Pick up waiting commuters at bustling stops, weave through cross-traffic, pull off near-miss combos, and deliver your full crowd safely to the arrival plaza across 50 handcrafted levels. Spend earned coins in the Bus Garage to unlock 6 vibrant custom bus styles." />
+    <meta name="theme-color" content="#09090B" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ZeroFrame" />
+    <meta property="og:title" content="Bus Rush 3D — Play Free on ZeroFrame" />
+    <meta property="og:description" content="Take the wheel of an open-top passenger bus across thrilling sky highways in Bus Rush 3D. Pick up waiting commuters at bustling stops, weave through cross-traffic, pull off near-miss combos, and deliver your full crowd safely to the arrival plaza across 50 handcrafted levels. Spend earned coins in the Bus Garage to unlock 6 vibrant custom bus styles." />
+    <meta property="og:url" content="https://zeroframeplay.pages.dev/play/bus-rush-3d/" />
+    <meta property="og:image" content="https://zeroframeplay.pages.dev/assets/covers/bus-rush-3d.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bus Rush 3D — Play Free on ZeroFrame" />
+    <meta name="twitter:description" content="Take the wheel of an open-top passenger bus across thrilling sky highways in Bus Rush 3D. Pick up waiting commuters at bustling stops, weave through cross-traffic, pull off near-miss combos, and deliver your full crowd safely to the arrival plaza across 50 handcrafted levels. Spend earned coins in the Bus Garage to unlock 6 vibrant custom bus styles." />
+    <meta name="twitter:image" content="https://zeroframeplay.pages.dev/assets/covers/bus-rush-3d.png" />
+    <link rel="canonical" href="https://zeroframeplay.pages.dev/play/bus-rush-3d/" />
+    <title>Bus Rush 3D — Play Free on ZeroFrame</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <link rel="stylesheet" href="../../assets/css/style.css" />
+  </head>
+  <body class="player-page">
+    <script>
+      (function () {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        var isPortrait = h > w || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
+        var isTouch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        var isMobile = isPortrait || (isTouch && w < 900);
+        document.body.dataset.deviceMode = isMobile ? 'mobile' : 'desktop';
+        document.body.dataset.orientation = isPortrait ? 'portrait' : 'landscape';
+      })();
+    </script>
+
+    <div class="mobile-floating-bar" aria-label="Mobile quick controls">
+      <a class="floating-pill" href="../../" aria-label="Back to Games">←</a>
+      <button
+        id="btn-mobile-fullscreen"
+        class="floating-pill"
+        type="button"
+        aria-label="Toggle Fullscreen"
+        title="Fullscreen"
+      >
+        ⛶
+      </button>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../../" aria-label="ZeroFrame Home">
+          <img class="brand-logo" src="../../assets/logo.svg" alt="" width="34" height="34" />
+          <span class="brand-text">ZEROFRAME</span>
+        </a>
+        <nav class="header-nav" aria-label="Primary Navigation">
+          <a class="header-nav-link" href="../../">All Games</a>
+          <a class="header-nav-link" href="../../about/">About</a>
+          <a class="header-nav-link" href="../../contact/">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="player-main">
+      <section class="cinema-shell" aria-label="Game Theater">
+        <div id="theater-stage" class="theater-stage">
+          <div id="stage-overlay" class="stage-overlay">
+            <div class="loading-bar" aria-hidden="true"></div>
+            <span id="stage-overlay-text">LOADING BUS RUSH 3D...</span>
+          </div>
+          <iframe
+            id="game-frame"
+            class="game-iframe"
+            title="Bus Rush 3D — Playable Build"
+            allow="fullscreen; autoplay; gamepad; pointer-lock"
+            allowfullscreen
+            loading="eager"
+          ></iframe>
+        </div>
+
+        <div class="theater-bar">
+          <div class="theater-bar-left">
+            <a class="btn btn-ghost btn-sm" href="../../" title="Back to catalog">← Back</a>
+            <h1 id="player-title" class="theater-title">Bus Rush 3D</h1>
+            <span id="player-genre" class="genre-pill">Arcade</span>
+          </div>
+
+          <div class="theater-bar-right" role="toolbar" aria-label="Player Controls">
+            <button
+              id="btn-controls"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              aria-expanded="false"
+              aria-controls="controls-drawer"
+            >
+              Controls
+            </button>
+            <button
+              id="btn-reload"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              title="Reload game"
+            >
+              ↻ Reload
+            </button>
+            <button
+              id="btn-fullscreen"
+              type="button"
+              class="btn btn-primary btn-sm"
+              title="Toggle fullscreen (F)"
+            >
+              ⛶ Fullscreen
+            </button>
+          </div>
+        </div>
+
+        <div id="controls-drawer" class="controls-drawer" hidden>
+          <div class="drawer-grid">
+            <div class="drawer-card">
+              <p class="drawer-label">About</p>
+              <p id="dossier-desc" class="drawer-text">Take the wheel of an open-top passenger bus across thrilling sky highways in Bus Rush 3D. Pick up waiting commuters at bustling stops, weave through cross-traffic, pull off near-miss combos, and deliver your full crowd safely to the arrival plaza across 50 handcrafted levels. Spend earned coins in the Bus Garage to unlock 6 vibrant custom bus styles.</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Desktop Controls</p>
+              <p id="controls-desktop" class="drawer-text">Hold W or Up Arrow for gas, S or Down Arrow to brake, A/D or Left/Right Arrows (or drag) to switch lanes, H to honk, P or Esc to pause.</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Mobile Controls</p>
+              <p id="controls-mobile" class="drawer-text">Hold the Gas and Brake pedals to control speed and swipe or drag left and right on the screen to steer between lanes.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="switcher-section" aria-label="More Games">
+        <div class="switcher-head">
+          <h2 class="switcher-heading">More Games</h2>
+          <a class="btn btn-ghost btn-sm" href="../../">View All</a>
+        </div>
+        <div id="switcher-strip" class="switcher-strip"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="footer-title">ZEROFRAME</span>
+          <span class="footer-note">Original instant-play browser games · 100% ad-free</span>
+        </div>
+        <nav class="footer-nav" aria-label="Footer Links">
+          <a href="../../about/">About</a>
+          <a href="../../privacy-policy/">Privacy Policy</a>
+          <a href="../../terms/">Terms</a>
+          <a href="../../contact/">Contact</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="../../assets/js/player.js"></script>
+  </body>
+</html>

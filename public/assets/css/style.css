@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DEBJIT ARCADE — DARK ARCADE PORTAL (STARK OBSIDIAN & CARBON MONOCHROME)
+   ZEROFRAME — DARK ARCADE PORTAL (STARK OBSIDIAN & CARBON MONOCHROME)
    Palette: #09090B obsidian, #121216 carbon, #27272A hairlines, #F4F4F5 / #FFFFFF ink, #A1A1AA silver.
    Zero neon clutter. Zero ads.
    ========================================================================== */
@@ -132,33 +132,25 @@ main {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   flex-shrink: 0;
 }
 
-.brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--white);
-  color: var(--bg);
-  font-size: 0.85rem;
-  font-weight: 900;
-  line-height: 1;
-  transition: transform 0.15s ease;
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
 }
 
-.brand:hover .brand-mark {
+.brand:hover .brand-logo {
   transform: scale(1.06);
 }
 
 .brand-text {
   font-weight: 900;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
+  font-size: 1.06rem;
+  letter-spacing: 0.1em;
   color: var(--white);
 }
 
@@ -587,8 +579,8 @@ body.player-page {
 }
 
 .cinema-shell {
-  width: min(94vw, calc((100dvh - 148px) * 16 / 9));
-  max-width: 1520px;
+  width: min(94vw, calc((100dvh - 120px) * 16 / 9));
+  max-width: 1560px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
