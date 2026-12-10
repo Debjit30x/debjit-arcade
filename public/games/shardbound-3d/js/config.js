@@ -223,12 +223,12 @@ export const BLADES = [
     range: 4.1,
     comboHits: 4,
     cost: 0,
-    color: 0x6ee7b7,
-    accent: 0x34d399,
-    damascusBase: '#ecfdf5',
-    damascusStreak: '#34d399',
+    color: 0xfbbf24,
+    accent: 0xf59e0b,
+    damascusBase: '#fef3c7',
+    damascusStreak: '#d97706',
     effect: 'balanced',
-    desc: 'Fast balanced emerald Damascus katana forged on Haven Spire.'
+    desc: 'Molten-gold forged Damascus katana paired with your cyan Aether Revolver.'
   },
   {
     id: 'frostbite_nodachi',

@@ -7,12 +7,12 @@ const BASE = 'viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"
 
 export const BLADE_ICONS = {
   wind_fang_katana: `<svg ${BASE}>
-    <path d="M6 25L10.5 20.5" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M9 18L14 23" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M11.5 19.5C16.5 14.5 21.5 9 26.5 5.5C25.5 11.5 20.5 17 14 22Z" fill="url(#g_wf)" stroke="#ecfdf5" stroke-width="1.3" stroke-linejoin="round"/>
-    <path d="M6 12C9 9 13 8.5 16 10.5" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
-    <path d="M19 23C22 22 25 19.5 26 16" stroke="#6ee7b7" stroke-width="1.5" stroke-linecap="round" opacity="0.75"/>
-    <defs><linearGradient id="g_wf" x1="11" y1="22" x2="26" y2="6" gradientUnits="userSpaceOnUse"><stop stop-color="#10b981"/><stop offset="1" stop-color="#d1fae5"/></linearGradient></defs>
+    <path d="M6 25L10.5 20.5" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M9 18L14 23" stroke="#fde047" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M11.5 19.5C16.5 14.5 21.5 9 26.5 5.5C25.5 11.5 20.5 17 14 22Z" fill="url(#g_wf)" stroke="#fef9c3" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M6 12C9 9 13 8.5 16 10.5" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round" opacity="0.88"/>
+    <path d="M19 23C22 22 25 19.5 26 16" stroke="#fde047" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+    <defs><linearGradient id="g_wf" x1="11" y1="22" x2="26" y2="6" gradientUnits="userSpaceOnUse"><stop stop-color="#ea580c"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#fef08a"/></linearGradient></defs>
   </svg>`,
 
   frostbite_nodachi: `<svg ${BASE}>

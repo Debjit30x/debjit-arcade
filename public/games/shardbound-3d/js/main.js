@@ -275,29 +275,41 @@ class ShardBoundGame {
   _syncPlayerVisuals() {
     const u = this.player.rig.userData;
     const core = CORES[this.save.equippedCore] || CORES.pyro;
-    u.scarfMat.color.setHex(core.hex);
-    u.scarfMat.emissive.setHex(core.hex);
-    u.visorMat.color.setHex(core.hex);
-    u.visorMat.emissive.setHex(core.hex);
+    // Preserve iconic fiery orange-gold scarf on Pyro starter; shift richly for rolled Cores!
+    const scarfHex = this.save.equippedCore === 'pyro' ? 0xea781c : core.hex;
+    u.scarfMat.color.setHex(scarfHex);
+    u.scarfMat.emissive.setHex(scarfHex);
+    u.scarfMat.emissiveIntensity = 0.28;
+    // Keep iconic glowing golden-amber visor eyes matching the cover art (prismatic on Awakened!)
+    u.visorMat.color.setHex(this.save.awakened ? 0x7dd3fc : 0xffe484);
+    u.visorMat.emissive.setHex(this.save.awakened ? 0x38bdf8 : 0xfbbf24);
     u.halo.visible = Boolean(this.save.awakened);
 
     while (u.weaponMount.children.length) u.weaponMount.remove(u.weaponMount.children[0]);
     while (u.offhandMount.children.length) u.offhandMount.remove(u.offhandMount.children[0]);
+    while (u.backMount.children.length) u.backMount.remove(u.backMount.children[0]);
+
+    const isAwakenedBlade = this.save.bladeMasteryLv >= 50;
+    const isGoldenBlaster = this.save.blasterMasteryLv >= 50;
 
     if (this.save.equippedSlot === 1) {
-      const isAwakenedBlade = this.save.bladeMasteryLv >= 50;
+      // Cover-art dual-wield silhouette: curved molten katana in right hand + glowing cyan Aether Revolver in left!
       u.weaponMount.add(createBladeMesh(this.save.equippedBlade, isAwakenedBlade));
       if (this.save.equippedBlade === 'tempest_twin_blades') {
         u.offhandMount.add(createBladeMesh('tempest_twin_blades', isAwakenedBlade));
+      } else {
+        u.offhandMount.add(createBlasterMesh(this.save.equippedBlaster, isGoldenBlaster));
       }
     } else if (this.save.equippedSlot === 2) {
-      u.weaponMount.add(createBlasterMesh(this.save.equippedBlaster, this.save.blasterMasteryLv >= 50));
+      u.weaponMount.add(createBlasterMesh(this.save.equippedBlaster, isGoldenBlaster));
+      u.backMount.add(createBladeMesh(this.save.equippedBlade, isAwakenedBlade));
     } else {
       const orb = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.24, 0),
         new THREE.MeshStandardMaterial({ color: core.hex, emissive: core.hex, emissiveIntensity: 1.8 })
       );
       u.weaponMount.add(orb);
+      u.backMount.add(createBladeMesh(this.save.equippedBlade, isAwakenedBlade));
     }
   }
 
@@ -986,35 +998,50 @@ class ShardBoundGame {
     if (this.player.flinchTimer > 0) {
       u.upperPivot.rotation.x = -0.3;
     } else if (!this.player.grounded) {
-      u.upperPivot.rotation.x = 0.22;
-      u.leftLeg.rotation.x = -0.45;
-      u.rightLeg.rotation.x = 0.55;
+      u.upperPivot.rotation.x = 0.24;
+      u.leftLeg.rotation.x = -0.52;
+      u.rightLeg.rotation.x = 0.45;
+      u.leftKnee.rotation.x = 0.72;
+      u.rightKnee.rotation.x = 0.55;
     } else if (moving) {
       const freq = isSprinting ? 15.5 : 12.2;
-      const stride = Math.sin(this.elapsed * freq) * 0.72;
+      const phase = this.elapsed * freq;
+      const stride = Math.sin(phase) * 0.72;
       u.leftLeg.rotation.x = stride;
       u.rightLeg.rotation.x = -stride;
+      u.leftKnee.rotation.x = Math.max(0.08, -Math.cos(phase) * 0.65);
+      u.rightKnee.rotation.x = Math.max(0.08, Math.cos(phase) * 0.65);
       u.upperPivot.rotation.x = isSprinting ? 0.28 : 0.16;
-      u.bodyPivot.position.y = Math.abs(Math.cos(this.elapsed * freq)) * 0.08;
+      u.bodyPivot.position.y = Math.abs(Math.cos(phase)) * 0.08;
     } else {
+      // Heroic athletic stance matching the cover art
       u.leftLeg.rotation.x *= 0.8;
       u.rightLeg.rotation.x *= 0.8;
-      u.upperPivot.rotation.x = idleBreath;
+      u.leftKnee.rotation.x = 0.12;
+      u.rightKnee.rotation.x = 0.12;
+      u.upperPivot.rotation.x = 0.06 + idleBreath;
       u.bodyPivot.position.y = idleBreath;
     }
 
-    // Multi-segment dynamic flowing anime scarf
-    const windSpeed = moving ? (isSprinting ? 1.15 : 0.85) : 0.35;
-    u.scarfSeg1.rotation.x = windSpeed + Math.sin(this.elapsed * 7.5) * 0.18;
-    u.scarfSeg2.rotation.x = 0.25 + Math.cos(this.elapsed * 8.5 - 0.8) * 0.28;
+    // Twin forked billowing fiery orange scarf ribbons (matching cover art!)
+    const windBase = moving ? (isSprinting ? 1.3 : 0.95) : 0.55;
+    u.scarfTailA.rootSeg.rotation.set(windBase + Math.sin(this.elapsed * 7.2) * 0.18, 0.18, -0.22);
+    u.scarfTailA.midSeg.rotation.x = 0.28 + Math.cos(this.elapsed * 8.4 - 0.7) * 0.28;
+    u.scarfTailA.tipSeg.rotation.x = 0.22 + Math.sin(this.elapsed * 9.5 - 1.4) * 0.34;
+
+    u.scarfTailB.rootSeg.rotation.set(windBase * 0.9 + Math.cos(this.elapsed * 6.8 + 0.6) * 0.2, -0.22, 0.26);
+    u.scarfTailB.midSeg.rotation.x = 0.24 + Math.sin(this.elapsed * 8.0) * 0.3;
+    u.scarfTailB.tipSeg.rotation.x = 0.18 + Math.cos(this.elapsed * 9.0 - 1.1) * 0.36;
 
     // Directional Sword Swing / Parry / Blaster Aim Arm Animation
     if (this.player.parryTimer > 0) {
       u.rightArmPivot.rotation.set(-1.1, 0.45, -0.5);
+      u.rightElbow.rotation.x = -0.55;
       u.upperPivot.rotation.y = -0.35;
     } else if (this.player.swingAnim > 0) {
       this.player.swingAnim -= dt;
       const t = 1 - Math.max(0, this.player.swingAnim / 0.28);
+      u.rightElbow.rotation.x = -0.25;
       if (this.player.swingStage === 0) {
         u.upperPivot.rotation.y = (0.5 - t) * 1.4;
         u.rightArmPivot.rotation.set(-1.25, (t - 0.5) * 2.2, -0.8);
@@ -1028,16 +1055,22 @@ class ShardBoundGame {
         u.upperPivot.rotation.y = 0;
         u.rightArmPivot.rotation.set(-2.6 + t * 2.4, 0, 0);
       }
-      u.leftArmPivot.rotation.x = -0.6;
+      u.leftArmPivot.rotation.set(-0.6, 0.2, 0.25);
+      u.leftElbow.rotation.x = -0.45;
     } else if (this.save.equippedSlot === 2) {
       u.upperPivot.rotation.y = 0;
       u.rightArmPivot.rotation.set(-Math.PI * 0.48, 0, 0);
+      u.rightElbow.rotation.x = -0.15;
       u.leftArmPivot.rotation.set(-0.4, 0.3, 0);
+      u.leftElbow.rotation.x = -0.5;
     } else {
+      // Heroic cover-art dual-ready stance (katana angled low-right, cyan revolver poised left!)
       u.upperPivot.rotation.y *= 0.82;
-      const swingArm = moving ? Math.sin(this.elapsed * 12.2) * 0.52 : 0.1;
-      u.rightArmPivot.rotation.set(-swingArm, 0, 0);
-      u.leftArmPivot.rotation.set(swingArm, 0, 0);
+      const swingArm = moving ? Math.sin(this.elapsed * 12.2) * 0.45 : 0;
+      u.rightArmPivot.rotation.set(0.22 - swingArm, 0, -0.22);
+      u.rightElbow.rotation.x = -0.35;
+      u.leftArmPivot.rotation.set(-0.48 + swingArm * 0.5, 0.16, 0.22);
+      u.leftElbow.rotation.x = -0.52;
     }
 
     // 5. Update World & Combat
