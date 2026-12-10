@@ -13,6 +13,15 @@ import {
   masteryXpForLevel,
   encodeSaveCode
 } from './config.js';
+import {
+  BLADE_ICONS,
+  BLASTER_ICONS,
+  STAT_ICONS,
+  CORE_ICONS,
+  ISLAND_ICONS,
+  UI_ICONS,
+  getQuestIcon
+} from './icons.js';
 
 export class GameUI {
   constructor(actions) {
@@ -23,11 +32,23 @@ export class GameUI {
 
     this.dmgPool = [];
     this._initDamagePool();
+    this._hydrateHudIcons();
     this._bindDom();
   }
 
   _el(id) {
     return document.getElementById(id);
+  }
+
+  _hydrateHudIcons() {
+    this._el('btn-mute').innerHTML = UI_ICONS.soundOn;
+    this._el('btn-forge').innerHTML = UI_ICONS.forge;
+    this._el('btn-quests').innerHTML = UI_ICONS.quest;
+    this._el('btn-altar').innerHTML = UI_ICONS.altar;
+    this._el('btn-daily').innerHTML = `${UI_ICONS.daily}<span id="daily-dot" class="notif-dot" hidden></span>`;
+    this._el('btn-stats').innerHTML = `${UI_ICONS.stats}<span id="stat-pts-badge" class="count-badge" hidden>0</span>`;
+    this._el('btn-travel').innerHTML = UI_ICONS.travel;
+    this._el('btn-settings').innerHTML = UI_ICONS.settings;
   }
 
   _initDamagePool() {
@@ -316,13 +337,21 @@ export class GameUI {
     this._el('hud-free-rolls-val').textContent = String(save.freeRolls);
 
     const todayStr = new Date().toISOString().slice(0, 10);
-    this._el('daily-dot').hidden = save.lastDailyDate === todayStr;
+    const dailyDot = this._el('daily-dot');
+    if (dailyDot) dailyDot.hidden = save.lastDailyDate === todayStr;
 
     const ptsBadge = this._el('stat-pts-badge');
-    ptsBadge.hidden = save.statPoints <= 0;
-    ptsBadge.textContent = String(save.statPoints);
+    if (ptsBadge) {
+      ptsBadge.hidden = save.statPoints <= 0;
+      ptsBadge.textContent = String(save.statPoints);
+    }
 
-    this._el('btn-mute').textContent = save.settings.muted ? '🔇' : '🔊';
+    const muteBtn = this._el('btn-mute');
+    const desiredMuteState = save.settings.muted ? 'muted' : 'on';
+    if (muteBtn.dataset.muteState !== desiredMuteState) {
+      muteBtn.dataset.muteState = desiredMuteState;
+      muteBtn.innerHTML = save.settings.muted ? UI_ICONS.soundOff : UI_ICONS.soundOn;
+    }
 
     const raidBanner = this._el('raid-banner');
     const raidText = this._el('raid-banner-text');
@@ -465,26 +494,38 @@ export class GameUI {
   renderActiveModal() {
     if (!this.activeModal) return;
     const save = this.actions.getSave();
+    const headIcon = this._el('modal-head-icon');
     const kicker = this._el('modal-kicker');
     const title = this._el('modal-title');
     const body = this._el('modal-body');
 
     if (this.activeModal === 'quest') {
+      headIcon.innerHTML = UI_ICONS.quest;
       kicker.textContent = 'HAVEN SPIRE // BOUNTY BOARD';
       title.textContent = 'Quest Board (!)';
       body.innerHTML = QUESTS.map((q) => {
         const isDone = save.completedQuests.includes(q.id);
         const isActive = save.activeQuestId === q.id;
         const canClaim = isActive && save.questProgress >= q.targetCount;
+        const qIcon = getQuestIcon(q);
         return `
           <div class="ui-card">
-            <div class="ui-row">
-              <strong>${q.title}</strong>
-              <span class="pill-tag">${isDone ? 'Completed' : isActive ? `${Math.min(save.questProgress, q.targetCount)}/${q.targetCount}` : 'Available'}</span>
+            <div class="item-card-top">
+              <div class="icon-tile" style="background:${qIcon.bg};border-color:${qIcon.border}">
+                ${qIcon.svg}
+              </div>
+              <div class="item-card-meta">
+                <div class="ui-row">
+                  <strong>${q.title}</strong>
+                  <span class="pill-tag">${isDone ? 'Completed' : isActive ? `${Math.min(save.questProgress, q.targetCount)}/${q.targetCount}` : 'Available'}</span>
+                </div>
+                <p style="margin:0;font-size:0.78rem;color:#a1a1aa">${q.desc}</p>
+              </div>
             </div>
-            <p style="margin:0;font-size:0.8rem;color:#a1a1aa">${q.desc}</p>
             <div class="ui-row" style="margin-top:4px">
-              <span style="font-family:var(--font-mono);font-size:0.72rem;color:#fbbf24">Reward: +${q.rewardGold}G · +${q.rewardXp} XP</span>
+              <span class="reward-inline">
+                ${UI_ICONS.goldCoin} +${q.rewardGold}G &nbsp;·&nbsp; ${UI_ICONS.xpSpark} +${q.rewardXp} XP
+              </span>
               ${
                 isDone
                   ? '<span class="pill-tag">Claimed ✓</span>'
@@ -505,6 +546,7 @@ export class GameUI {
         b.addEventListener('click', () => { this.actions.claimQuest(b.getAttribute('data-qclaim')); this.renderActiveModal(); })
       );
     } else if (this.activeModal === 'altar') {
+      headIcon.innerHTML = UI_ICONS.altar;
       kicker.textContent = 'SHARD ALTAR // ELEMENTAL GACHA';
       title.textContent = 'Bound Aether Cores';
       const canRoll = save.freeRolls > 0 || save.gold >= CORE_ROLL_COST;
@@ -528,11 +570,18 @@ export class GameUI {
             const eq = save.equippedCore === c.id;
             return `
               <div class="ui-card" style="border-color:${eq ? c.color : 'var(--border)'}">
-                <div class="ui-row">
-                  <strong style="color:${c.color}">${c.name}</strong>
-                  <span class="pill-tag">${c.rarity}</span>
+                <div class="item-card-top">
+                  <div class="icon-tile" style="border-color:${c.color}66;background:${c.color}18">
+                    ${CORE_ICONS[c.id] || ''}
+                  </div>
+                  <div class="item-card-meta">
+                    <div class="ui-row">
+                      <strong style="color:${c.color}">${c.name}</strong>
+                      <span class="pill-tag">${c.rarity}</span>
+                    </div>
+                    <p style="margin:0;font-size:0.73rem;color:#a1a1aa">${c.desc}</p>
+                  </div>
                 </div>
-                <p style="margin:0;font-size:0.74rem;color:#a1a1aa">${c.desc}</p>
                 <div style="font-family:var(--font-mono);font-size:0.65rem;color:#d4d4d8">
                   Z: ${c.skills.z.name} · X: ${c.skills.x.name} · C: ${c.skills.c.name} · F: ${c.skills.f.name}
                 </div>
@@ -551,13 +600,20 @@ export class GameUI {
         </div>
 
         <div class="ui-card" style="border-color:#f59e0b">
-          <div class="ui-row">
-            <strong style="color:#fbbf24">★ Core Awakening (Lv. 100 Prestige)</strong>
-            <span class="pill-tag">${save.awakened ? 'Awakened ✓' : `Lv. ${save.level}/100`}</span>
+          <div class="item-card-top">
+            <div class="icon-tile icon-tile-sm" style="border-color:#f59e0b88;background:rgba(245,158,11,0.14)">
+              ${STAT_ICONS.mastery}
+            </div>
+            <div class="item-card-meta">
+              <div class="ui-row">
+                <strong style="color:#fbbf24">Core Awakening (Lv. 100 Prestige)</strong>
+                <span class="pill-tag">${save.awakened ? 'Awakened ✓' : `Lv. ${save.level}/100`}</span>
+              </div>
+              <p style="margin:0;font-size:0.76rem;color:#a1a1aa">
+                Unlocks at Lv. 100. Permanently grants +35% Aether Core damage &amp; a radiant orbital halo.
+              </p>
+            </div>
           </div>
-          <p style="margin:0;font-size:0.78rem;color:#a1a1aa">
-            Unlocks at Lv. 100. Permanently grants +35% Aether Core damage &amp; a radiant orbital halo.
-          </p>
           ${
             save.awakened
               ? '<span class="pill-tag">Active (+35% Core Power)</span>'
@@ -580,27 +636,44 @@ export class GameUI {
       );
       body.querySelector('#btn-awaken')?.addEventListener('click', () => { this.actions.awakenCore(); this.renderActiveModal(); });
     } else if (this.activeModal === 'armory') {
+      headIcon.innerHTML = UI_ICONS.forge;
       kicker.textContent = 'HAVEN SPIRE FORGE // SWORD MASTERY';
       title.textContent = `Forgeable Blades & Blasters (${save.gold.toLocaleString()}G)`;
       body.innerHTML = `
         <div class="ui-card" style="border-color:#34d399">
-          <strong style="color:#6ee7b7">⚔ Sword Mastery Lv. ${save.bladeMasteryLv} (${save.bladeMasteryXp}/${masteryXpForLevel(save.bladeMasteryLv)} XP)</strong>
-          <div style="font-family:var(--font-mono);font-size:0.68rem;color:#d4d4d8">
-            Lv. 1: [Z] Crescent Gale ✓ · Lv. 10: [X] Iaido Flash-Step ${save.bladeMasteryLv >= 10 ? '✓' : '🔒'} · Lv. 25: [C] Thousand-Cut Domain ${save.bladeMasteryLv >= 25 ? '✓' : '🔒'} · Lv. 50+: Awakened Blade Aura ${save.bladeMasteryLv >= 50 ? '★' : '🔒'}
+          <div class="item-card-top">
+            <div class="icon-tile icon-tile-sm" style="border-color:#34d39988;background:rgba(52,211,153,0.14)">
+              ${STAT_ICONS.mastery}
+            </div>
+            <div class="item-card-meta">
+              <strong style="color:#6ee7b7">Sword Mastery Lv. ${save.bladeMasteryLv} (${save.bladeMasteryXp}/${masteryXpForLevel(save.bladeMasteryLv)} XP)</strong>
+              <div style="font-family:var(--font-mono);font-size:0.67rem;color:#d4d4d8">
+                Lv. 1: [Z] Crescent Gale ✓ · Lv. 10: [X] Iaido Flash-Step ${save.bladeMasteryLv >= 10 ? '✓' : '🔒'} · Lv. 25: [C] Thousand-Cut Domain ${save.bladeMasteryLv >= 25 ? '✓' : '🔒'} · Lv. 50+: Awakened Blade Aura ${save.bladeMasteryLv >= 50 ? '★' : '🔒'}
+              </div>
+            </div>
           </div>
         </div>
-        <strong style="font-size:0.86rem">⚔ 5 Forgeable Damascus Blades (Unlock with Gold)</strong>
+
+        <div class="section-heading">${STAT_ICONS.blade}<span>5 Forgeable Damascus Blades (Unlock with Gold)</span></div>
         <div class="ui-grid-2">
           ${BLADES.map((w) => {
             const owned = save.unlockedBlades.includes(w.id);
             const eq = save.equippedBlade === w.id;
+            const hex = `#${w.color.toString(16).padStart(6, '0')}`;
             return `
               <div class="ui-card" style="border-color:${eq ? '#ffffff' : 'var(--border)'}">
-                <div class="ui-row">
-                  <strong style="color:#${w.color.toString(16).padStart(6, '0')}">${w.name}</strong>
-                  <span class="pill-tag">${w.damage} DMG · ${w.comboHits}-Hit</span>
+                <div class="item-card-top">
+                  <div class="icon-tile" style="border-color:${hex}66;background:${hex}16">
+                    ${BLADE_ICONS[w.id] || ''}
+                  </div>
+                  <div class="item-card-meta">
+                    <div class="ui-row">
+                      <strong style="color:${hex}">${w.name}</strong>
+                      <span class="pill-tag">${w.damage} DMG · ${w.comboHits}-Hit</span>
+                    </div>
+                    <p style="margin:0;font-size:0.73rem;color:#a1a1aa">${w.desc}</p>
+                  </div>
                 </div>
-                <p style="margin:0;font-size:0.74rem;color:#a1a1aa">${w.desc}</p>
                 <div style="margin-top:4px">
                   ${
                     eq
@@ -615,16 +688,27 @@ export class GameUI {
           }).join('')}
         </div>
 
-        <strong style="font-size:0.86rem;margin-top:6px">⌖ Secondary Aether Blasters (Mastery Lv. ${save.blasterMasteryLv})</strong>
+        <div class="section-heading" style="margin-top:6px">${STAT_ICONS.blaster}<span>Secondary Aether Blasters (Mastery Lv. ${save.blasterMasteryLv})</span></div>
         <div class="ui-grid-2">
           ${BLASTERS.map((w) => {
             const owned = save.unlockedBlasters.includes(w.id);
             const eq = save.equippedBlaster === w.id;
             const bossDone = !w.reqBoss || save.defeatedBosses.includes(w.reqBoss);
+            const hex = `#${w.color.toString(16).padStart(6, '0')}`;
             return `
               <div class="ui-card" style="border-color:${eq ? '#ffffff' : 'var(--border)'}">
-                <div class="ui-row"><strong>${w.name}</strong><span class="pill-tag">${w.damage}${w.pellets > 1 ? `x${w.pellets}` : ''} DMG</span></div>
-                <p style="margin:0;font-size:0.74rem;color:#a1a1aa">${w.desc}</p>
+                <div class="item-card-top">
+                  <div class="icon-tile" style="border-color:${hex}66;background:${hex}16">
+                    ${BLASTER_ICONS[w.id] || ''}
+                  </div>
+                  <div class="item-card-meta">
+                    <div class="ui-row">
+                      <strong>${w.name}</strong>
+                      <span class="pill-tag">${w.damage}${w.pellets > 1 ? `x${w.pellets}` : ''} DMG</span>
+                    </div>
+                    <p style="margin:0;font-size:0.73rem;color:#a1a1aa">${w.desc}</p>
+                  </div>
+                </div>
                 <div style="margin-top:4px">
                   ${
                     eq
@@ -652,47 +736,68 @@ export class GameUI {
         b.addEventListener('click', () => { this.actions.buyBlaster(b.getAttribute('data-buy-blaster')); this.renderActiveModal(); })
       );
     } else if (this.activeModal === 'stats') {
+      headIcon.innerHTML = UI_ICONS.stats;
       kicker.textContent = 'CHARACTER ATTRIBUTES // STAT RESET';
       title.textContent = `Stat Allocation (${save.statPoints} Pts)`;
       const statDefs = [
-        { key: 'blade', label: 'Blade Mastery Power', desc: '+10% melee sword & technique damage per point.' },
-        { key: 'blaster', label: 'Blaster Precision', desc: '+10% firearm & headshot damage per point.' },
-        { key: 'aether', label: 'Aether Resonance', desc: '+12% Elemental Core skill damage per point.' },
-        { key: 'vitality', label: 'Sky-Hunter Vitality', desc: '+28 Max HP & faster plaza regen per point.' }
+        { key: 'blade', label: 'Blade Mastery Power', desc: '+10% melee sword & technique damage per point.', accent: '#34d399' },
+        { key: 'blaster', label: 'Blaster Precision', desc: '+10% firearm & headshot damage per point.', accent: '#38bdf8' },
+        { key: 'aether', label: 'Aether Resonance', desc: '+12% Elemental Core skill damage per point.', accent: '#c084fc' },
+        { key: 'vitality', label: 'Sky-Hunter Vitality', desc: '+28 Max HP & faster plaza regen per point.', accent: '#f87171' }
       ];
       body.innerHTML = `
         <div class="ui-grid-2">
           ${statDefs.map((s) => `
             <div class="ui-card">
-              <div class="ui-row">
-                <strong>${s.label}</strong>
-                <span class="pill-tag">${save.stats[s.key]}</span>
+              <div class="item-card-top">
+                <div class="icon-tile" style="border-color:${s.accent}66;background:${s.accent}18">
+                  ${STAT_ICONS[s.key]}
+                </div>
+                <div class="item-card-meta">
+                  <div class="ui-row">
+                    <strong>${s.label}</strong>
+                    <span class="pill-tag" style="color:${s.accent};border-color:${s.accent}66">${save.stats[s.key]}</span>
+                  </div>
+                  <p style="margin:0;font-size:0.74rem;color:#a1a1aa">${s.desc}</p>
+                </div>
               </div>
-              <p style="margin:0;font-size:0.75rem;color:#a1a1aa">${s.desc}</p>
-              <button type="button" class="ui-btn ui-btn-primary" data-add-stat="${s.key}" ${save.statPoints > 0 ? '' : 'disabled'}>+1 Point</button>
+              <div class="stat-btn-row">
+                <button type="button" class="ui-btn ui-btn-primary" data-add-stat="${s.key}" data-add-amt="1" ${save.statPoints > 0 ? '' : 'disabled'}>+1 Point</button>
+                <button type="button" class="ui-btn" data-add-stat="${s.key}" data-add-amt="5" ${save.statPoints >= 5 ? '' : 'disabled'}>+5</button>
+              </div>
             </div>
           `).join('')}
         </div>
         <div class="ui-card">
           <div class="ui-row">
-            <div>
-              <strong>Mastery Progress</strong>
-              <div style="font-size:0.76rem;color:#a1a1aa">
-                Sword: Lv. ${save.bladeMasteryLv} (${save.bladeMasteryXp}/${masteryXpForLevel(save.bladeMasteryLv)}) ·
-                Blaster: Lv. ${save.blasterMasteryLv} (${save.blasterMasteryXp}/${masteryXpForLevel(save.blasterMasteryLv)})
+            <div class="item-card-top">
+              <div class="icon-tile icon-tile-sm" style="border-color:#f59e0b66;background:rgba(245,158,11,0.14)">
+                ${STAT_ICONS.mastery}
+              </div>
+              <div>
+                <strong>Mastery Progress</strong>
+                <div style="font-size:0.75rem;color:#a1a1aa">
+                  Sword: Lv. ${save.bladeMasteryLv} (${save.bladeMasteryXp}/${masteryXpForLevel(save.bladeMasteryLv)}) ·
+                  Blaster: Lv. ${save.blasterMasteryLv} (${save.blasterMasteryXp}/${masteryXpForLevel(save.blasterMasteryLv)})
+                </div>
               </div>
             </div>
-            <button id="btn-reset-stats" type="button" class="ui-btn" ${save.gold >= STAT_RESET_COST ? '' : 'disabled'}>
+            <button id="btn-reset-stats" type="button" class="ui-btn" style="display:inline-flex;align-items:center;gap:6px" ${save.gold >= STAT_RESET_COST ? '' : 'disabled'}>
+              <span style="width:14px;height:14px;display:inline-block">${STAT_ICONS.reset}</span>
               Reset Stats (${STAT_RESET_COST}G)
             </button>
           </div>
         </div>
       `;
       body.querySelectorAll('[data-add-stat]').forEach((b) =>
-        b.addEventListener('click', () => { this.actions.allocateStat(b.getAttribute('data-add-stat')); this.renderActiveModal(); })
+        b.addEventListener('click', () => {
+          this.actions.allocateStat(b.getAttribute('data-add-stat'), Number(b.getAttribute('data-add-amt') || 1));
+          this.renderActiveModal();
+        })
       );
       body.querySelector('#btn-reset-stats')?.addEventListener('click', () => { this.actions.resetStats(); this.renderActiveModal(); });
     } else if (this.activeModal === 'daily') {
+      headIcon.innerHTML = UI_ICONS.daily;
       kicker.textContent = '7-DAY STREAK // DAILY SUPPLY CHEST';
       title.textContent = 'Daily Login Rewards';
       const todayStr = new Date().toISOString().slice(0, 10);
@@ -708,8 +813,9 @@ export class GameUI {
             const isToday = !claimedToday && d.day === nextDay;
             return `
               <div class="daily-card ${isToday ? 'is-today' : ''} ${isClaimed ? 'is-claimed' : ''}">
+                <div class="daily-icon-wrap">${d.rolls > 0 ? STAT_ICONS.aether : UI_ICONS.chest}</div>
                 <span style="font-family:var(--font-mono);font-size:0.68rem;color:#fbbf24">DAY ${d.day}</span>
-                <strong style="font-size:0.78rem">${d.label}</strong>
+                <strong style="font-size:0.76rem">${d.label}</strong>
                 <span class="pill-tag">${isClaimed ? 'Claimed ✓' : isToday ? 'Ready!' : 'Locked'}</span>
               </div>
             `;
@@ -721,6 +827,7 @@ export class GameUI {
       `;
       body.querySelector('#btn-claim-daily')?.addEventListener('click', () => { this.actions.claimDaily(); this.renderActiveModal(); });
     } else if (this.activeModal === 'travel') {
+      headIcon.innerHTML = UI_ICONS.travel;
       kicker.textContent = 'SKY CHARTS // FAST TRAVEL';
       title.textContent = 'Floating Sky Islands & World Raid';
       const raidLive = this.actions.isRaidLive();
@@ -730,11 +837,16 @@ export class GameUI {
             const unlocked = save.level >= isl.unlockLv;
             return `
               <div class="ui-card">
-                <div class="ui-row">
-                  <strong>${isl.name}</strong>
-                  <span class="pill-tag">${isl.levelRange}</span>
+                <div class="item-card-top">
+                  <div class="icon-tile icon-tile-sm">${ISLAND_ICONS[isl.id] || ''}</div>
+                  <div class="item-card-meta">
+                    <div class="ui-row">
+                      <strong>${isl.name}</strong>
+                      <span class="pill-tag">${isl.levelRange}</span>
+                    </div>
+                    <p style="margin:0;font-size:0.73rem;color:#a1a1aa">Boss: ${isl.boss.name} (Lv. ${isl.boss.level})</p>
+                  </div>
                 </div>
-                <p style="margin:0;font-size:0.75rem;color:#a1a1aa">Boss: ${isl.boss.name} (Lv. ${isl.boss.level})</p>
                 <button type="button" class="ui-btn ${unlocked ? 'ui-btn-primary' : ''}" data-warp="${isl.id}" ${unlocked ? '' : 'disabled'}>
                   ${unlocked ? `Warp to ${isl.name}` : `Requires Lv. ${isl.unlockLv}`}
                 </button>
@@ -743,13 +855,18 @@ export class GameUI {
           }).join('')}
         </div>
         <div class="ui-card" style="border-color:#38bdf8">
-          <div class="ui-row">
-            <strong style="color:#38bdf8">${RAID_PLATFORM.name} (15-Min Raid)</strong>
-            <span class="pill-tag">${raidLive ? 'LEVIATHAN LIVE' : 'STANDBY'}</span>
+          <div class="item-card-top">
+            <div class="icon-tile icon-tile-sm" style="border-color:#38bdf866;background:rgba(56,189,248,0.14)">${ISLAND_ICONS.raid_ring}</div>
+            <div class="item-card-meta">
+              <div class="ui-row">
+                <strong style="color:#38bdf8">${RAID_PLATFORM.name} (15-Min Raid)</strong>
+                <span class="pill-tag">${raidLive ? 'LEVIATHAN LIVE' : 'STANDBY'}</span>
+              </div>
+              <p style="margin:0;font-size:0.75rem;color:#a1a1aa">
+                Every 15 minutes the Sky-Leviathan emerges above the central sky-sea, dropping bonus Gold and a +15% Damage Starlight Shard!
+              </p>
+            </div>
           </div>
-          <p style="margin:0;font-size:0.76rem;color:#a1a1aa">
-            Every 15 minutes the Sky-Leviathan emerges above the central sky-sea, dropping bonus Gold and a +15% Damage Starlight Shard!
-          </p>
           <button type="button" class="ui-btn ui-btn-primary" data-warp="raid_ring">Warp to Raid Ring</button>
         </div>
       `;
@@ -757,6 +874,7 @@ export class GameUI {
         b.addEventListener('click', () => { this.actions.warpToIsland(b.getAttribute('data-warp')); this.closeModal(); })
       );
     } else if (this.activeModal === 'settings') {
+      headIcon.innerHTML = UI_ICONS.settings;
       kicker.textContent = 'SYSTEM // PORTABLE SAVE CODE';
       title.textContent = 'Settings & Save Data';
       const saveCode = encodeSaveCode(save);

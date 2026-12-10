@@ -150,7 +150,7 @@ class ShardBoundGame {
       buyBlade: (id) => this.buyWeapon('blade', id),
       equipBlaster: (id) => { this.save.equippedBlaster = id; this._syncPlayerVisuals(); this.persist(); },
       buyBlaster: (id) => this.buyWeapon('blaster', id),
-      allocateStat: (k) => this.allocateStat(k),
+      allocateStat: (k, amt) => this.allocateStat(k, amt),
       resetStats: () => this.resetStats(),
       claimDaily: () => this.claimDaily(),
       setSensitivity: (v) => { this.save.settings.sensitivity = v; this.persist(); },
@@ -791,11 +791,12 @@ class ShardBoundGame {
     this.persist();
   }
 
-  allocateStat(key) {
-    if (this.save.statPoints <= 0) return;
-    this.save.statPoints--;
-    this.save.stats[key]++;
-    if (key === 'vitality') this.player.hp += 28;
+  allocateStat(key, amount = 1) {
+    const spend = Math.min(amount, this.save.statPoints);
+    if (spend <= 0) return;
+    this.save.statPoints -= spend;
+    this.save.stats[key] += spend;
+    if (key === 'vitality') this.player.hp += 28 * spend;
     this.persist();
   }
 
