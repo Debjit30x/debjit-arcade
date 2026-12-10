@@ -1,8 +1,6 @@
 import {
   GENRES,
   escapeHtml,
-  formatIndex,
-  initNavToggle,
   loadCatalog,
   resolveSitePath
 } from './common.js';
@@ -24,76 +22,38 @@ function renderHero(games) {
 
   if (!games.length) {
     container.innerHTML = `
-      <div class="hero-copy">
-        <div class="hero-kicker">
-          <span>FEATURED SPOTLIGHT</span>
-          <span>CATALOG EMPTY</span>
-        </div>
-        <div>
-          <h1 class="hero-title">NO GAMES PUBLISHED</h1>
-          <p class="hero-desc">Publish your first title via the Admin CMS to populate the portal.</p>
-        </div>
-      </div>
-      <div class="hero-media">
-        <div class="hero-media-bar"><span>STATUS</span><span>STANDBY</span></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-badges"><span class="badge badge-solid">Arcade</span></div>
+        <h1 class="hero-title">No Games Published Yet</h1>
+        <p class="hero-desc">Check back soon for new playable releases.</p>
       </div>
     `;
     return;
   }
 
-  const featuredIndex = Math.max(
-    0,
-    games.findIndex((g) => g.featured)
-  );
-  const game = games[featuredIndex] || games[0];
-  const playHref = `./play/?game=${encodeURIComponent(game.slug)}`;
-  const coverSrc = resolveSitePath(game.cover);
+  const featured = games.find((g) => g.featured) || games[0];
+  const playHref = `./play/?game=${encodeURIComponent(featured.slug)}`;
+  const coverSrc = resolveSitePath(featured.cover);
 
   container.innerHTML = `
-    <div class="hero-copy">
-      <div>
-        <div class="hero-kicker">
-          <span>FEATURED SPOTLIGHT // NO.${formatIndex(featuredIndex)}</span>
-          <span class="tag tag-solid">${escapeHtml(game.genre)}</span>
-        </div>
-        <h1 class="hero-title" style="margin-top: 20px;">${escapeHtml(game.title)}</h1>
-        <p class="hero-desc" style="margin-top: 16px;">${escapeHtml(game.description)}</p>
+    <img
+      class="hero-artwork"
+      src="${escapeHtml(coverSrc)}"
+      alt="${escapeHtml(featured.title)} cover artwork"
+      width="1600"
+      height="900"
+    />
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-content">
+      <div class="hero-badges">
+        <span class="badge badge-solid">Featured</span>
+        <span class="badge">${escapeHtml(featured.genre)}</span>
       </div>
-
-      <div class="hero-specs">
-        <div class="hero-spec">
-          <span class="hero-spec-label">DESKTOP CONTROLS</span>
-          <span class="hero-spec-value">${escapeHtml(game.controls?.desktop || 'Keyboard & Mouse')}</span>
-        </div>
-        <div class="hero-spec">
-          <span class="hero-spec-label">MOBILE CONTROLS</span>
-          <span class="hero-spec-value">${escapeHtml(game.controls?.mobile || 'Touch & Drag')}</span>
-        </div>
-      </div>
-
+      <h1 class="hero-title">${escapeHtml(featured.title)}</h1>
+      <p class="hero-desc">${escapeHtml(featured.description)}</p>
       <div class="hero-actions">
-        <a class="btn btn-solid" href="${playHref}">PLAY ${escapeHtml(game.title)} ▶</a>
-        <a class="btn" href="#catalog">BROWSE ALL [${String(games.length).padStart(2, '0')}]</a>
-      </div>
-    </div>
-
-    <div class="hero-media">
-      <a class="hero-cover-link" href="${playHref}" aria-label="Play ${escapeHtml(game.title)}">
-        <img
-          class="hero-cover-img"
-          src="${escapeHtml(coverSrc)}"
-          alt="${escapeHtml(game.title)} cover artwork"
-          width="1600"
-          height="900"
-        />
-        <div class="hero-cover-overlay">
-          <span class="hero-cover-badge">${escapeHtml(game.aspect || '16:9')} // WEBGL</span>
-          <span class="hero-cover-badge hero-cover-cta">LAUNCH ▶</span>
-        </div>
-      </a>
-      <div class="hero-media-bar">
-        <span>SLUG // ${escapeHtml(game.slug)}</span>
-        <span>INSTANT BROWSER BUILD // NO DOWNLOAD</span>
+        <a class="btn btn-primary" href="${playHref}">▶ PLAY NOW</a>
       </div>
     </div>
   `;
@@ -103,38 +63,26 @@ function renderFilters(visibleGames) {
   const filterBar = document.getElementById('filter-bar');
   if (!filterBar) return;
 
-  const counts = new Map();
-  counts.set('All', visibleGames.length);
-  for (const genre of state.genres) {
-    if (genre === 'All') continue;
-    counts.set(
-      genre,
-      visibleGames.filter((g) => g.genre.toLowerCase() === genre.toLowerCase()).length
-    );
-  }
-
   filterBar.innerHTML = state.genres
     .map((genre) => {
       const pressed = state.activeGenre.toLowerCase() === genre.toLowerCase();
-      const count = String(counts.get(genre) ?? 0).padStart(2, '0');
       return `
         <button
           type="button"
-          class="filter-btn"
+          class="filter-pill"
           data-genre="${escapeHtml(genre)}"
           aria-pressed="${pressed ? 'true' : 'false'}"
         >
-          <span>${escapeHtml(genre)}</span>
-          <span>[${count}]</span>
+          ${escapeHtml(genre)}
         </button>
       `;
     })
     .join('');
 
-  filterBar.querySelectorAll('.filter-btn').forEach((btn) => {
+  filterBar.querySelectorAll('.filter-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.activeGenre = btn.getAttribute('data-genre') || 'All';
-      renderFilters(getVisibleGames());
+      renderFilters(visibleGames);
       renderGrid();
     });
   });
@@ -158,7 +106,6 @@ function renderGrid() {
     const haystack = [
       game.title,
       game.genre,
-      game.description,
       ...(Array.isArray(game.tags) ? game.tags : [])
     ]
       .join(' ')
@@ -167,14 +114,14 @@ function renderGrid() {
   });
 
   if (countEl) {
-    countEl.textContent = `[${String(filtered.length).padStart(2, '0')} / ${String(visible.length).padStart(2, '0')}]`;
+    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'game' : 'games'}`;
   }
 
   if (!filtered.length) {
     grid.innerHTML = `
       <div class="empty-state">
-        <p>NO GAMES MATCH FILTER "${escapeHtml(state.activeGenre.toUpperCase())}"${q ? ` + "${escapeHtml(state.query.toUpperCase())}"` : ''}.</p>
-        <button id="reset-filters-btn" type="button" class="btn" style="margin-top: 16px;">RESET FILTERS</button>
+        <p>No games found${q ? ` for "${escapeHtml(state.query)}"` : ''}.</p>
+        <button id="reset-filters-btn" type="button" class="btn btn-ghost btn-sm" style="margin-top: 12px;">Show All Games</button>
       </div>
     `;
     const resetBtn = document.getElementById('reset-filters-btn');
@@ -193,49 +140,35 @@ function renderGrid() {
 
   grid.innerHTML = filtered
     .map((game) => {
-      const globalIdx = visible.findIndex((g) => g.slug === game.slug);
       const playHref = `./play/?game=${encodeURIComponent(game.slug)}`;
       const coverSrc = resolveSitePath(game.cover);
-      const tags = (Array.isArray(game.tags) ? game.tags : []).slice(0, 3);
 
       return `
-        <article class="game-card">
-          <div class="game-card-top">
-            <span>NO.${formatIndex(globalIdx >= 0 ? globalIdx : 0)}</span>
-            <span class="tag${game.featured ? ' tag-solid' : ''}">${escapeHtml(game.genre)}</span>
-          </div>
-          <a class="game-card-cover-link" href="${playHref}" aria-label="Play ${escapeHtml(game.title)}">
+        <a class="game-card" href="${playHref}" aria-label="Play ${escapeHtml(game.title)}">
+          <div class="game-card-media">
             <img
               class="game-card-cover"
               src="${escapeHtml(coverSrc)}"
-              alt="${escapeHtml(game.title)} 16:9 cover"
+              alt="${escapeHtml(game.title)}"
               loading="lazy"
               width="1600"
               height="900"
             />
-          </a>
-          <div class="game-card-body">
-            <h3 class="game-card-title">
-              <a href="${playHref}">${escapeHtml(game.title)}</a>
-            </h3>
-            <p class="game-card-desc">${escapeHtml(game.description)}</p>
-            <div class="game-card-tags">
-              ${tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+            <div class="game-card-overlay" aria-hidden="true">
+              <span class="play-pill">▶ PLAY</span>
             </div>
           </div>
-          <a class="game-card-play" href="${playHref}">
-            <span>PLAY</span>
-            <span aria-hidden="true">▶</span>
-          </a>
-        </article>
+          <div class="game-card-footer">
+            <h2 class="game-card-title">${escapeHtml(game.title)}</h2>
+            <span class="genre-pill">${escapeHtml(game.genre)}</span>
+          </div>
+        </a>
       `;
     })
     .join('');
 }
 
 async function init() {
-  initNavToggle();
-
   const searchInput = document.getElementById('search-input');
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
@@ -250,18 +183,13 @@ async function init() {
     state.genres = catalog.genres;
 
     const visible = getVisibleGames();
-    const topbarCount = document.getElementById('topbar-count');
-    if (topbarCount) {
-      topbarCount.textContent = `${String(visible.length).padStart(2, '0')} PLAYABLE TITLES`;
-    }
-
     renderHero(visible);
     renderFilters(visible);
     renderGrid();
   } catch (err) {
     const grid = document.getElementById('games-grid');
     if (grid) {
-      grid.innerHTML = `<div class="empty-state">ERROR LOADING CATALOG: ${escapeHtml(err.message)}</div>`;
+      grid.innerHTML = `<div class="empty-state">Unable to load games catalog: ${escapeHtml(err.message)}</div>`;
     }
   }
 }

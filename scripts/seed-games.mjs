@@ -23,7 +23,7 @@ const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const GAMES_OUT_DIR = path.join(PUBLIC_DIR, 'games');
 const COVERS_OUT_DIR = path.join(PUBLIC_DIR, 'assets', 'covers');
 const DATA_OUT_DIR = path.join(PUBLIC_DIR, 'data');
-const VENDOR_OUT_DIR = path.join(PUBLIC_DIR, 'admin', 'vendor');
+const VENDOR_OUT_DIR = path.join(PUBLIC_DIR, 'studio-ops-9x7k', 'vendor');
 
 const SITE_URL = 'https://debjit-arcade.pages.dev';
 
@@ -249,7 +249,6 @@ ${rows}
 function generateRobotsTxt() {
   return `User-agent: *
 Allow: /
-Disallow: /admin/
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
@@ -260,7 +259,7 @@ function vendorJsZip() {
   if (fs.existsSync(jszipSrc)) {
     ensureDir(VENDOR_OUT_DIR);
     fs.copyFileSync(jszipSrc, path.join(VENDOR_OUT_DIR, 'jszip.min.js'));
-    console.log('[VENDOR] Copied jszip.min.js -> public/admin/vendor/jszip.min.js');
+    console.log('[VENDOR] Copied jszip.min.js -> public/studio-ops-9x7k/vendor/jszip.min.js');
   } else {
     console.warn('[WARN] node_modules/jszip/dist/jszip.min.js not found. Run npm install first.');
   }

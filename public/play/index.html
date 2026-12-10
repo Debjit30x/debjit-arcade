@@ -2,198 +2,152 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="site-base" content="../" />
     <meta
       name="description"
-      content="Play standalone ad-free browser games in the Debjit Arcade theater player with fullscreen and desktop/mobile aspect switching."
+      content="Play standalone ad-free browser games on Debjit Arcade with automatic desktop widescreen and mobile full-viewport scaling."
     />
-    <meta name="theme-color" content="#000000" />
-    <title>PLAY — DEBJIT ARCADE</title>
+    <meta name="theme-color" content="#09090B" />
+    <title>Play — Debjit Arcade</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/style.css" />
   </head>
-  <body>
+  <body class="player-page">
+    <script>
+      (function () {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        var isPortrait = h > w || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
+        var isTouch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        var isMobile = isPortrait || (isTouch && w < 900);
+        document.body.dataset.deviceMode = isMobile ? 'mobile' : 'desktop';
+        document.body.dataset.orientation = isPortrait ? 'portrait' : 'landscape';
+      })();
+    </script>
+
+    <!-- Minimal floating corner controls for Mobile / Portrait full-viewport mode -->
+    <div class="mobile-floating-bar" aria-label="Mobile quick controls">
+      <a class="floating-pill" href="../" aria-label="Back to Games">←</a>
+      <button
+        id="btn-mobile-fullscreen"
+        class="floating-pill"
+        type="button"
+        aria-label="Toggle Fullscreen"
+        title="Fullscreen"
+      >
+        ⛶
+      </button>
+    </div>
+
     <header class="site-header">
-      <div class="topbar">
-        <div class="container topbar-inner">
-          <span>THEATER MODE // STANDALONE SANDBOX</span>
-          <div class="topbar-meta">
-            <span id="topbar-game-slug">LOADING...</span>
-            <span>ZERO ADS // TOUCH-ACTION LOCKED</span>
-          </div>
-        </div>
-      </div>
-      <div class="container">
-        <div class="nav-bar">
-          <a class="brand" href="../" aria-label="Debjit Arcade Home">
-            <span class="brand-mark" aria-hidden="true">▶</span>
-            <span>DEBJIT ARCADE</span>
-          </a>
-          <button
-            id="nav-toggle"
-            class="nav-toggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="primary-nav"
-          >
-            MENU
-          </button>
-          <nav id="primary-nav" class="nav-links" aria-label="Primary Navigation">
-            <a class="nav-link" href="../">CATALOG</a>
-            <a class="nav-link" href="../about/">ABOUT</a>
-            <a class="nav-link" href="../privacy-policy/">PRIVACY</a>
-            <a class="nav-link" href="../contact/">CONTACT</a>
-          </nav>
-        </div>
+      <div class="container header-inner">
+        <a class="brand" href="../" aria-label="Debjit Arcade Home">
+          <span class="brand-mark" aria-hidden="true">▶</span>
+          <span class="brand-text">DEBJIT ARCADE</span>
+        </a>
+        <nav class="header-nav" aria-label="Primary Navigation">
+          <a class="header-nav-link" href="../">All Games</a>
+          <a class="header-nav-link" href="../about/">About</a>
+          <a class="header-nav-link" href="../contact/">Contact</a>
+        </nav>
       </div>
     </header>
 
-    <main>
-      <section class="theater-band" aria-label="Game Player">
-        <div class="container">
-          <div class="theater-toolbar">
-            <div class="theater-title-group">
-              <a class="btn btn-inv" href="../">← CATALOG</a>
-              <h1 id="player-title" class="theater-game-title">LOADING GAME...</h1>
-              <span id="player-genre" class="tag tag-inv">---</span>
-            </div>
+    <main class="player-main">
+      <section class="cinema-shell" aria-label="Game Theater">
+        <div id="theater-stage" class="theater-stage">
+          <div id="stage-overlay" class="stage-overlay">
+            <div class="loading-bar" aria-hidden="true"></div>
+            <span id="stage-overlay-text">LOADING GAME...</span>
+          </div>
+          <iframe
+            id="game-frame"
+            class="game-iframe"
+            title="Game Viewport"
+            allow="fullscreen; autoplay; gamepad; pointer-lock"
+            allowfullscreen
+            loading="eager"
+          ></iframe>
+        </div>
 
-            <div class="theater-controls" role="toolbar" aria-label="Viewport and playback controls">
-              <button
-                id="btn-view-desktop"
-                type="button"
-                class="btn btn-inv is-active"
-                aria-pressed="true"
-                title="Switch to 16:9 desktop viewport"
-              >
-                DESKTOP 16:9
-              </button>
-              <button
-                id="btn-view-mobile"
-                type="button"
-                class="btn btn-inv"
-                aria-pressed="false"
-                title="Switch to 9:16 mobile portrait viewport"
-              >
-                MOBILE 9:16
-              </button>
-              <button
-                id="btn-reload"
-                type="button"
-                class="btn btn-inv"
-                title="Reload game build"
-              >
-                RELOAD
-              </button>
-              <button
-                id="btn-fullscreen"
-                type="button"
-                class="btn btn-inv"
-                title="Toggle fullscreen (F)"
-              >
-                FULLSCREEN
-              </button>
-            </div>
+        <!-- Sleek Dark Bottom Control Bar (Desktop / Landscape) -->
+        <div class="theater-bar">
+          <div class="theater-bar-left">
+            <a class="btn btn-ghost btn-sm" href="../" title="Back to catalog">← Back</a>
+            <h1 id="player-title" class="theater-title">Loading...</h1>
+            <span id="player-genre" class="genre-pill">---</span>
           </div>
 
-          <div id="theater-stage" class="theater-stage view-desktop">
-            <div id="stage-overlay" class="stage-overlay">
-              <span id="stage-overlay-text">INITIALIZING GAME BUILD...</span>
-            </div>
-            <iframe
-              id="game-frame"
-              class="game-iframe"
-              title="Game Viewport"
-              allow="fullscreen; autoplay; gamepad; pointer-lock"
-              allowfullscreen
-              loading="eager"
-            ></iframe>
-          </div>
-
-          <div class="stage-status-bar">
-            <span id="stage-status-left">VIEWPORT: DESKTOP 16:9</span>
-            <span>PRESS [F] FOR FULLSCREEN // ZERO EXTERNAL AD SCRIPTS</span>
+          <div class="theater-bar-right" role="toolbar" aria-label="Player Controls">
+            <button
+              id="btn-controls"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              aria-expanded="false"
+              aria-controls="controls-drawer"
+            >
+              Controls
+            </button>
+            <button
+              id="btn-reload"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              title="Reload game"
+            >
+              ↻ Reload
+            </button>
+            <button
+              id="btn-fullscreen"
+              type="button"
+              class="btn btn-primary btn-sm"
+              title="Toggle fullscreen (F)"
+            >
+              ⛶ Fullscreen
+            </button>
           </div>
         </div>
-      </section>
 
-      <section class="dossier-section" aria-label="Game Information and Controls">
-        <div class="container">
-          <div class="dossier-grid">
-            <div class="dossier-cell">
-              <h2 class="section-label">ABOUT THIS TITLE</h2>
-              <p id="dossier-desc" class="dossier-desc">Loading description...</p>
-              <div id="dossier-tags" class="game-card-tags"></div>
+        <!-- Collapsible Controls & Info Drawer -->
+        <div id="controls-drawer" class="controls-drawer" hidden>
+          <div class="drawer-grid">
+            <div class="drawer-card">
+              <p class="drawer-label">About</p>
+              <p id="dossier-desc" class="drawer-text">Loading description...</p>
             </div>
-            <div class="dossier-cell">
-              <h2 class="section-label">CONTROLS // DESKTOP &amp; MOBILE</h2>
-              <div class="controls-list">
-                <div class="control-box">
-                  <div class="control-box-head">
-                    <span>DESKTOP</span>
-                    <span>KEYBOARD / MOUSE</span>
-                  </div>
-                  <p id="controls-desktop">Loading desktop controls...</p>
-                </div>
-                <div class="control-box">
-                  <div class="control-box-head">
-                    <span>MOBILE</span>
-                    <span>TOUCH / GESTURE</span>
-                  </div>
-                  <p id="controls-mobile">Loading mobile controls...</p>
-                </div>
-              </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Desktop Controls</p>
+              <p id="controls-desktop" class="drawer-text">Loading desktop controls...</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Mobile Controls</p>
+              <p id="controls-mobile" class="drawer-text">Loading mobile controls...</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="switcher-section" aria-label="Quick Switch Games">
-        <div class="container">
-          <div class="switcher-head">
-            <h2 class="section-label" style="margin: 0; border: 0; padding: 0;">QUICK-SWITCH BAR</h2>
-            <a class="btn" href="../">ALL TITLES</a>
-          </div>
-          <div id="switcher-strip" class="switcher-strip"></div>
+      <section class="switcher-section" aria-label="More Games">
+        <div class="switcher-head">
+          <h2 class="switcher-heading">More Games</h2>
+          <a class="btn btn-ghost btn-sm" href="../">View All</a>
         </div>
+        <div id="switcher-strip" class="switcher-strip"></div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="container">
-        <div class="footer-grid">
-          <div class="footer-cell">
-            <h2 class="footer-heading">DEBJIT ARCADE</h2>
-            <p class="footer-copy">
-              Original browser-native 3D and arcade games published directly on the open web.
-              Zero ads, zero tracking, instant play across desktop and mobile.
-            </p>
-          </div>
-          <div class="footer-cell">
-            <h2 class="footer-heading">DIRECTORY</h2>
-            <ul class="footer-links">
-              <li><a href="../">ALL GAMES</a></li>
-              <li><a href="../about/">ABOUT THE STUDIO</a></li>
-              <li><a href="../contact/">CONTACT &amp; SUPPORT</a></li>
-              <li><a href="../admin/">PUBLISHER CMS</a></li>
-            </ul>
-          </div>
-          <div class="footer-cell">
-            <h2 class="footer-heading">LEGAL &amp; COMPLIANCE</h2>
-            <ul class="footer-links">
-              <li><a href="../privacy-policy/">PRIVACY POLICY</a></li>
-              <li><a href="../terms/">TERMS OF SERVICE</a></li>
-              <li><a href="../sitemap.xml">SITEMAP.XML</a></li>
-            </ul>
-          </div>
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="footer-title">DEBJIT ARCADE</span>
+          <span class="footer-note">Original instant-play browser games · 100% ad-free</span>
         </div>
-      </div>
-      <div class="footer-bottom">
-        <div class="container footer-bottom-inner">
-          <span>© 2026 DEBJIT ARCADE. ALL RIGHTS RESERVED.</span>
-          <span>PURE HTML / CSS / JS // ZERO AD SLOTS</span>
-        </div>
+        <nav class="footer-nav" aria-label="Footer Links">
+          <a href="../about/">About</a>
+          <a href="../privacy-policy/">Privacy Policy</a>
+          <a href="../terms/">Terms</a>
+          <a href="../contact/">Contact</a>
+        </nav>
       </div>
     </footer>
 

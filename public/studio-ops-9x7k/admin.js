@@ -1,5 +1,5 @@
 /**
- * Debjit Arcade — 100% Client-Side GitHub-Backed Admin CMS
+ * Debjit Arcade — 100% Client-Side GitHub-Backed Studio Ops Vault
  *
  * Uses vendored JSZip (`window.JSZip`) and GitHub REST + Git Data Tree API
  * to publish, update, feature, hide, or delete games in single atomic commits.
@@ -21,12 +21,8 @@ const state = {
   catalog: null,
   slugEditedManually: false,
   selectedCoverFile: null,
-  parsedZipFiles: [] // [{ relPath, bytes: Uint8Array, isHtml: boolean }]
+  parsedZipFiles: []
 };
-
-/* ==========================================================================
-   UTILITIES
-   ========================================================================== */
 
 function $(id) {
   return document.getElementById(id);
@@ -101,15 +97,13 @@ function generateMonochromeSvgCover(title, genre) {
   const safeGenre = escapeXml(String(genre || 'ARCADE').toUpperCase());
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
-  <rect width="1600" height="900" fill="#000000"/>
-  <rect x="48" y="48" width="1504" height="804" fill="none" stroke="#FFFFFF" stroke-width="2"/>
-  <rect x="96" y="96" width="240" height="48" fill="#FFFFFF"/>
-  <text x="216" y="128" fill="#000000" font-family="Consolas, Menlo, monospace" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="3">${safeGenre}</text>
-  <text x="96" y="490" fill="#FFFFFF" font-family="Helvetica Neue, Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="-2">${safeTitle}</text>
-  <line x1="96" y1="540" x2="1504" y2="540" stroke="#FFFFFF" stroke-width="2"/>
-  <text x="96" y="610" fill="#FFFFFF" font-family="Consolas, Menlo, monospace" font-size="24" letter-spacing="4">DEBJIT ARCADE // STANDALONE WEB EDITION // ZERO ADS</text>
-  <rect x="96" y="704" width="260" height="72" fill="#FFFFFF"/>
-  <text x="226" y="750" fill="#000000" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="700" text-anchor="middle" letter-spacing="4">PLAY NOW</text>
+  <rect width="1600" height="900" fill="#09090B"/>
+  <rect x="48" y="48" width="1504" height="804" fill="none" stroke="#27272A" stroke-width="2"/>
+  <rect x="96" y="96" width="240" height="48" rx="24" fill="#F4F4F5"/>
+  <text x="216" y="128" fill="#09090B" font-family="Consolas, Menlo, monospace" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="3">${safeGenre}</text>
+  <text x="96" y="490" fill="#F4F4F5" font-family="Helvetica Neue, Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="-2">${safeTitle}</text>
+  <line x1="96" y1="540" x2="1504" y2="540" stroke="#27272A" stroke-width="2"/>
+  <text x="96" y="610" fill="#A1A1AA" font-family="Consolas, Menlo, monospace" font-size="24" letter-spacing="4">DEBJIT ARCADE // STANDALONE WEB BUILD</text>
 </svg>
 `;
 }
@@ -275,16 +269,6 @@ async function createBlob(base64Content) {
   return blob.sha;
 }
 
-/**
- * Uploads files + optional deletions in a SINGLE atomic Git Tree API commit.
- *
- * @param {object} opts
- * @param {Array<{path: string, base64: string}>} opts.uploads
- * @param {string[]} [opts.deletePrefixes] - directory/file prefixes to remove from base tree
- * @param {string[]} [opts.deleteExactPaths] - exact repo paths to remove
- * @param {string} opts.message - commit message
- * @param {(msg: string) => void} [opts.onProgress]
- */
 async function commitAtomicTree({
   uploads = [],
   deletePrefixes = [],
@@ -318,7 +302,6 @@ async function commitAtomicTree({
     }
   }
 
-  // Upload blobs with controlled concurrency (4 at a time)
   const blobEntries = new Array(uploads.length);
   const concurrency = 4;
   let nextIdx = 0;
@@ -402,7 +385,6 @@ async function inspectZipFile(file) {
     throw new Error('ZIP archive contains no usable files.');
   }
 
-  // Strip common top-level folder if all entries share one (e.g., dist/index.html)
   const firstSegments = new Set(rawEntries.map((r) => (r.norm.includes('/') ? r.norm.split('/')[0] : '')));
   let stripPrefix = '';
   if (firstSegments.size === 1) {
@@ -474,10 +456,10 @@ function updateConnectionReadout() {
   const shortSha = state.headSha ? state.headSha.slice(0, 7) : '-------';
 
   if (badge) {
-    badge.textContent = state.token ? `CONNECTED // ${fullRepo}@${state.branch}` : 'DISCONNECTED';
+    badge.textContent = state.token ? `${fullRepo}@${state.branch}` : 'DISCONNECTED';
   }
   if (headInfo) {
-    headInfo.textContent = `${fullRepo}@${state.branch} // ${shortSha}`;
+    headInfo.textContent = `${fullRepo}@${state.branch} · ${shortSha}`;
   }
   if ($('info-repo')) $('info-repo').textContent = fullRepo;
   if ($('info-branch')) $('info-branch').textContent = state.branch;
@@ -487,7 +469,11 @@ function updateConnectionReadout() {
 
 async function testAndConnect(token, repoInput, branchInput) {
   const authStatus = $('auth-status');
-  const cleanRepo = String(repoInput || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+  const cleanRepo = String(repoInput || '')
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
   const parts = cleanRepo.split('/');
   if (parts.length !== 2 || !parts[0] || !parts[1]) {
     throw new Error('Repository must be formatted as owner/repo (e.g. Debjit30x/debjit-arcade).');
@@ -502,7 +488,7 @@ async function testAndConnect(token, repoInput, branchInput) {
     throw new Error('Please paste a GitHub Fine-Grained Personal Access Token.');
   }
 
-  setStatus(authStatus, `Testing connection to ${state.owner}/${state.repo}@${state.branch}...`, true);
+  setStatus(authStatus, `Testing connection to ${state.owner}/${state.repo}@${state.branch}...`, false);
 
   const repoData = await ghRequest(repoPrefix());
   if (repoData.permissions && repoData.permissions.push === false) {
@@ -513,7 +499,6 @@ async function testAndConnect(token, repoInput, branchInput) {
     const user = await ghRequest('/user');
     state.userLogin = user.login || '';
   } catch {
-    // Fine-grained tokens without user profile read scope still work cleanly for repo contents.
     state.userLogin = `${state.owner} (Fine-Grained PAT)`;
   }
 
@@ -541,10 +526,6 @@ function disconnect(clearStorage = false) {
   $('btn-logout').hidden = true;
   if ($('conn-badge')) $('conn-badge').textContent = 'DISCONNECTED';
 }
-
-/* ==========================================================================
-   TABS
-   ========================================================================== */
 
 function activateTab(tabName) {
   const tabs = ['upload', 'manage', 'settings'];
@@ -590,16 +571,14 @@ async function handlePublishSubmit(e) {
 
   const btn = $('btn-publish');
   btn.disabled = true;
-  btn.textContent = 'PUBLISHING TO GITHUB...';
+  btn.textContent = 'Publishing to GitHub...';
 
   try {
     appendLog(`Starting atomic publish for "${title}" (${slug})...`);
 
-    // Always pull fresh catalog from GitHub right before committing
     const catalog = await fetchRepoCatalog();
     const games = [...catalog.games];
 
-    // Prepare cover file (uploaded or auto-generated monochrome SVG fallback)
     let coverExt = 'svg';
     let coverBase64 = '';
     if (state.selectedCoverFile) {
@@ -614,7 +593,7 @@ async function handlePublishSubmit(e) {
     } else {
       coverExt = 'svg';
       coverBase64 = utf8ToBase64(generateMonochromeSvgCover(title, genre));
-      appendLog('No cover uploaded — generated stark monochrome 16:9 SVG cover.');
+      appendLog('No cover uploaded — generated dark monochrome 16:9 SVG cover.');
     }
 
     const coverRelPath = `assets/covers/${slug}.${coverExt}`;
@@ -710,7 +689,7 @@ async function handlePublishSubmit(e) {
     appendLog(`[ERROR] ${err.message}`);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'PUBLISH GAME TO GITHUB';
+    btn.textContent = 'Publish Game to GitHub';
   }
 }
 
@@ -720,7 +699,7 @@ async function handlePublishSubmit(e) {
 
 async function commitCatalogUpdate(nextGames, commitMessage, extraUploads = [], deletePrefixes = []) {
   const manageStatus = $('manage-status');
-  setStatus(manageStatus, `Committing "${commitMessage}"...`, true);
+  setStatus(manageStatus, `Committing "${commitMessage}"...`, false);
 
   const updatedCatalog = {
     site: {
@@ -759,7 +738,7 @@ async function commitCatalogUpdate(nextGames, commitMessage, extraUploads = [], 
   const commitUrl = `https://github.com/${encodeURIComponent(state.owner)}/${encodeURIComponent(state.repo)}/commit/${sha}`;
   setStatus(
     manageStatus,
-    `COMMITTED ${sha.slice(0, 7)} — ${escapeHtml(commitMessage)} (<a href="${commitUrl}" target="_blank" rel="noopener noreferrer">View Commit ↗</a>)`,
+    `Committed ${sha.slice(0, 7)} — ${escapeHtml(commitMessage)} (<a href="${commitUrl}" target="_blank" rel="noopener noreferrer">View Commit ↗</a>)`,
     true,
     true
   );
@@ -768,7 +747,7 @@ async function commitCatalogUpdate(nextGames, commitMessage, extraUploads = [], 
 function openEditModal(game) {
   $('ed-slug').value = game.slug;
   $('edit-slug-label').textContent = `SLUG // ${game.slug}`;
-  $('edit-modal-title').textContent = `EDIT ${game.title.toUpperCase()}`;
+  $('edit-modal-title').textContent = `Edit ${game.title}`;
   $('ed-title').value = game.title || '';
   $('ed-genre').value = game.genre || 'Arcade';
   $('ed-tags').value = Array.isArray(game.tags) ? game.tags.join(', ') : '';
@@ -790,7 +769,7 @@ function renderManageList() {
   const games = state.catalog?.games || [];
 
   if (countEl) {
-    countEl.textContent = String(games.length).padStart(2, '0');
+    countEl.textContent = String(games.length);
   }
   if (!list) return;
 
@@ -807,21 +786,20 @@ function renderManageList() {
           <img class="manage-thumb" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(game.title)} cover" />
           <div class="manage-info">
             <div class="manage-badges">
-              <span class="tag">NO.${String(idx + 1).padStart(2, '0')}</span>
-              <span class="tag">${escapeHtml(game.genre)}</span>
-              ${game.featured ? '<span class="tag tag-solid">FEATURED</span>' : ''}
-              ${game.hidden ? '<span class="tag tag-solid">HIDDEN</span>' : '<span class="tag">LIVE</span>'}
+              <span class="pill">${escapeHtml(game.genre)}</span>
+              ${game.featured ? '<span class="pill pill-solid">Featured</span>' : ''}
+              ${game.hidden ? '<span class="pill pill-solid">Hidden</span>' : '<span class="pill">Live</span>'}
             </div>
             <h3 class="manage-title">${escapeHtml(game.title)}</h3>
-            <p class="manage-sub">SLUG: ${escapeHtml(game.slug)} // ORDER: ${escapeHtml(game.order ?? idx + 1)} // ADDED: ${escapeHtml(game.addedAt || '—')}</p>
-            <p style="margin: 4px 0 0; font-size: 0.85rem; line-height: 1.45;">${escapeHtml(game.description)}</p>
+            <p class="manage-sub">${escapeHtml(game.slug)} · Order ${escapeHtml(game.order ?? idx + 1)} · Added ${escapeHtml(game.addedAt || '—')}</p>
+            <p class="manage-desc">${escapeHtml(game.description)}</p>
           </div>
           <div class="manage-actions">
-            <button type="button" class="btn" data-action="feature">${game.featured ? '★ UNFEATURE' : '☆ SET FEATURED'}</button>
-            <button type="button" class="btn" data-action="hide">${game.hidden ? 'UNHIDE GAME' : 'HIDE GAME'}</button>
-            <button type="button" class="btn" data-action="edit">EDIT METADATA</button>
-            <a class="btn" href="../play/?game=${encodeURIComponent(game.slug)}" target="_blank" rel="noopener noreferrer">PLAY ↗</a>
-            <button type="button" class="btn" data-action="delete">DELETE FROM REPO</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="feature">${game.featured ? '★ Unfeature' : '☆ Feature'}</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="hide">${game.hidden ? 'Unhide' : 'Hide'}</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="edit">Edit Metadata</button>
+            <a class="btn btn-ghost btn-sm" href="../play/?game=${encodeURIComponent(game.slug)}" target="_blank" rel="noopener noreferrer">Play ↗</a>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="delete">Delete</button>
           </div>
         </article>
       `;
@@ -886,10 +864,6 @@ function renderManageList() {
   });
 }
 
-/* ==========================================================================
-   DROPZONES & EVENT WIRING
-   ========================================================================== */
-
 function setupDropzone(zoneEl, inputEl, onFile) {
   if (!zoneEl || !inputEl) return;
 
@@ -919,7 +893,6 @@ function setupDropzone(zoneEl, inputEl, onFile) {
 }
 
 function init() {
-  // Restore saved config
   const saved = loadConfigFromLocalStorage();
   if (saved) {
     if (saved.token) $('cfg-token').value = saved.token;
@@ -931,7 +904,7 @@ function init() {
     const input = $('cfg-token');
     const isHidden = input.type === 'password';
     input.type = isHidden ? 'text' : 'password';
-    $('btn-toggle-token').textContent = isHidden ? 'HIDE' : 'SHOW';
+    $('btn-toggle-token').textContent = isHidden ? 'Hide' : 'Show';
   });
 
   $('btn-clear-cfg').addEventListener('click', () => {
@@ -977,7 +950,6 @@ function init() {
     }
   });
 
-  // Auto-slug from title
   $('up-title').addEventListener('input', (e) => {
     if (!state.slugEditedManually) {
       $('up-slug').value = slugify(e.target.value);
@@ -987,10 +959,9 @@ function init() {
     state.slugEditedManually = Boolean($('up-slug').value.trim());
   });
 
-  // Cover upload
   setupDropzone($('cover-dropzone'), $('up-cover'), (file) => {
     state.selectedCoverFile = file;
-    $('cover-status').textContent = `SELECTED: ${file.name} (${formatBytes(file.size)})`;
+    $('cover-status').textContent = `Selected: ${file.name} (${formatBytes(file.size)})`;
     const reader = new FileReader();
     reader.onload = () => {
       $('cover-preview').src = reader.result;
@@ -999,29 +970,28 @@ function init() {
     reader.readAsDataURL(file);
   });
 
-  // ZIP upload
   setupDropzone($('zip-dropzone'), $('up-zip'), async (file) => {
-    $('zip-status').textContent = `INSPECTING ${file.name}...`;
+    $('zip-status').textContent = `Inspecting ${file.name}...`;
     $('zip-summary').hidden = true;
     state.parsedZipFiles = [];
     try {
       const result = await inspectZipFile(file);
       state.parsedZipFiles = result.files;
-      $('zip-status').textContent = `READY: ${file.name} (${result.files.length} FILES)`;
+      $('zip-status').textContent = `Ready: ${file.name} (${result.files.length} files)`;
       const previewList = result.files
         .slice(0, 8)
         .map((f) => `  - ${f.relPath} (${formatBytes(f.bytes.byteLength)})`)
         .join('\n');
       const more = result.files.length > 8 ? `\n  ... +${result.files.length - 8} more files` : '';
       $('zip-summary').textContent =
-        `EXTRACTED: ${result.files.length} files (${formatBytes(result.totalBytes)})\n` +
-        `ROOT STRIPPED: ${result.stripPrefix || '(none)'}\n` +
-        `INDEX.HTML: VERIFIED (SDK-CLEAN)\n` +
+        `Extracted: ${result.files.length} files (${formatBytes(result.totalBytes)})\n` +
+        `Root stripped: ${result.stripPrefix || '(none)'}\n` +
+        `index.html: Verified (SDK-clean)\n` +
         `${previewList}${more}`;
       $('zip-summary').hidden = false;
     } catch (err) {
-      $('zip-status').textContent = `INVALID ZIP — CLICK TO TRY AGAIN`;
-      $('zip-summary').textContent = `ERROR: ${err.message}`;
+      $('zip-status').textContent = 'Invalid ZIP — click to try again';
+      $('zip-summary').textContent = `Error: ${err.message}`;
       $('zip-summary').hidden = false;
     }
   });
@@ -1033,14 +1003,13 @@ function init() {
     state.slugEditedManually = false;
     state.selectedCoverFile = null;
     state.parsedZipFiles = [];
-    $('cover-status').textContent = 'DROP 16:9 COVER HERE OR CLICK TO BROWSE';
+    $('cover-status').textContent = 'Drop 16:9 cover image here or click to browse';
     $('cover-preview-wrap').hidden = true;
-    $('zip-status').textContent = 'DROP .ZIP GAME BUILD HERE OR CLICK TO BROWSE';
+    $('zip-status').textContent = 'Drop .ZIP build here or click to browse';
     $('zip-summary').hidden = true;
     clearLog();
   });
 
-  // Edit modal
   $('btn-close-edit').addEventListener('click', closeEditModal);
   $('btn-cancel-edit').addEventListener('click', closeEditModal);
   $('edit-form').addEventListener('submit', async (e) => {
@@ -1048,7 +1017,7 @@ function init() {
     const slug = $('ed-slug').value;
     const saveBtn = $('btn-save-edit');
     saveBtn.disabled = true;
-    saveBtn.textContent = 'COMMITTING...';
+    saveBtn.textContent = 'Committing...';
     try {
       const catalog = await fetchRepoCatalog();
       const extraUploads = [];
@@ -1106,14 +1075,13 @@ function init() {
       setStatus($('manage-status'), `EDIT ERROR: ${err.message}`, true);
     } finally {
       saveBtn.disabled = false;
-      saveBtn.textContent = 'COMMIT CHANGES TO GITHUB';
+      saveBtn.textContent = 'Commit Changes';
     }
   });
 
-  // Auto-reconnect if credentials are already saved
   if (saved?.token && saved?.repo) {
     testAndConnect(saved.token, saved.repo, saved.branch || 'main').catch((err) => {
-      setStatus($('auth-status'), `SAVED SESSION EXPIRED: ${err.message}`, true);
+      setStatus($('auth-status'), `Saved session expired: ${err.message}`, true);
     });
   }
 }

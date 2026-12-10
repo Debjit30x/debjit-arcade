@@ -4,6 +4,12 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: fullscreen=(self), gamepad=(self), autoplay=(self)
 
+/studio-ops-9x7k/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
 /data/*
   Cache-Control: public, max-age=0, must-revalidate
 

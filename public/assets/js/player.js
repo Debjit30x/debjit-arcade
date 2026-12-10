@@ -1,6 +1,5 @@
 import {
   escapeHtml,
-  initNavToggle,
   loadCatalog,
   resolveSitePath
 } from './common.js';
@@ -8,7 +7,10 @@ import {
 const state = {
   games: [],
   current: null,
-  viewMode: window.innerWidth <= 760 ? 'mobile' : 'desktop'
+  profile: {
+    device: 'desktop',
+    orientation: 'landscape'
+  }
 };
 
 function getRequestedSlug() {
@@ -16,39 +18,84 @@ function getRequestedSlug() {
   return (params.get('game') || '').trim();
 }
 
-function setViewMode(mode) {
-  state.viewMode = mode === 'mobile' ? 'mobile' : 'desktop';
-  const stage = document.getElementById('theater-stage');
-  const btnDesktop = document.getElementById('btn-view-desktop');
-  const btnMobile = document.getElementById('btn-view-mobile');
-  const statusLeft = document.getElementById('stage-status-left');
+function detectDeviceProfile() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const portraitMedia =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(orientation: portrait)').matches;
+  const isPortrait = h > w || portraitMedia;
+  const coarsePointer =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  const isTouchPrimary = (navigator.maxTouchPoints || 0) > 0 || coarsePointer;
+  const isMobile = isPortrait || (isTouchPrimary && w < 900);
 
-  if (stage) {
-    stage.classList.toggle('view-desktop', state.viewMode === 'desktop');
-    stage.classList.toggle('view-mobile', state.viewMode === 'mobile');
-  }
-  if (btnDesktop) {
-    const active = state.viewMode === 'desktop';
-    btnDesktop.classList.toggle('is-active', active);
-    btnDesktop.setAttribute('aria-pressed', String(active));
-  }
-  if (btnMobile) {
-    const active = state.viewMode === 'mobile';
-    btnMobile.classList.toggle('is-active', active);
-    btnMobile.setAttribute('aria-pressed', String(active));
-  }
-  if (statusLeft) {
-    statusLeft.textContent =
-      state.viewMode === 'mobile' ? 'VIEWPORT: MOBILE 9:16' : 'VIEWPORT: DESKTOP 16:9';
+  return {
+    device: isMobile ? 'mobile' : 'desktop',
+    orientation: isPortrait ? 'portrait' : 'landscape'
+  };
+}
+
+function applyViewportMode({ notifyIframe = false } = {}) {
+  const profile = detectDeviceProfile();
+  state.profile = profile;
+  document.body.dataset.deviceMode = profile.device;
+  document.body.dataset.orientation = profile.orientation;
+
+  if (notifyIframe) {
+    const iframe = document.getElementById('game-frame');
+    try {
+      iframe?.contentWindow?.postMessage(
+        {
+          type: 'DEBJIT_ARCADE_VIEWPORT',
+          device: profile.device,
+          orientation: profile.orientation,
+          width: window.innerWidth,
+          height: window.innerHeight
+        },
+        '*'
+      );
+    } catch {
+      // Ignore cross-frame timing errors before load completes
+    }
   }
 }
 
-function updateFullscreenButton() {
-  const btn = document.getElementById('btn-fullscreen');
-  if (!btn) return;
+function buildIframeSrc(gamePath, extraParams = {}) {
+  const base = resolveSitePath(gamePath);
+  const sep = base.includes('?') ? '&' : '?';
+  const params = new URLSearchParams({
+    device: state.profile.device,
+    orientation: state.profile.orientation,
+    ...extraParams
+  });
+  return `${base}${sep}${params.toString()}`;
+}
+
+function focusGameFrame() {
+  const iframe = document.getElementById('game-frame');
+  if (!iframe) return;
+  try {
+    iframe.focus();
+    iframe.contentWindow?.focus?.();
+  } catch {
+    // Ignore browser focus restrictions
+  }
+}
+
+function updateFullscreenButtons() {
   const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-  btn.textContent = isFs ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
-  btn.classList.toggle('is-active', isFs);
+  const desktopBtn = document.getElementById('btn-fullscreen');
+  const mobileBtn = document.getElementById('btn-mobile-fullscreen');
+
+  if (desktopBtn) {
+    desktopBtn.textContent = isFs ? '✕ Exit Fullscreen' : '⛶ Fullscreen';
+  }
+  if (mobileBtn) {
+    mobileBtn.textContent = isFs ? '✕' : '⛶';
+    mobileBtn.setAttribute('aria-label', isFs ? 'Exit Fullscreen' : 'Enter Fullscreen');
+  }
 }
 
 async function toggleFullscreen() {
@@ -68,11 +115,12 @@ async function toggleFullscreen() {
       await stage.requestFullscreen();
     } else if (stage.webkitRequestFullscreen) {
       stage.webkitRequestFullscreen();
-    } else if (iframe && iframe.requestFullscreen) {
+    } else if (iframe?.requestFullscreen) {
       await iframe.requestFullscreen();
     }
+    focusGameFrame();
   } catch {
-    // Some embedded mobile browsers restrict programmatic fullscreen.
+    // Some mobile browsers (e.g. iOS Safari) restrict programmatic fullscreen
   }
 }
 
@@ -87,7 +135,7 @@ function renderQuickSwitch() {
       const coverSrc = resolveSitePath(game.cover);
       return `
         <a
-          class="switcher-item${isCurrent ? ' is-active' : ''}"
+          class="switcher-card${isCurrent ? ' is-active' : ''}"
           href="${href}"
           data-slug="${escapeHtml(game.slug)}"
           aria-current="${isCurrent ? 'true' : 'false'}"
@@ -95,28 +143,27 @@ function renderQuickSwitch() {
           <img
             class="switcher-thumb"
             src="${escapeHtml(coverSrc)}"
-            alt="${escapeHtml(game.title)} thumbnail"
+            alt="${escapeHtml(game.title)}"
             loading="lazy"
             width="640"
             height="360"
           />
           <div class="switcher-meta">
-            <span class="switcher-genre">${isCurrent ? 'PLAYING // ' : ''}${escapeHtml(game.genre)}</span>
             <span class="switcher-title">${escapeHtml(game.title)}</span>
+            <span class="switcher-status">${isCurrent ? 'Playing' : escapeHtml(game.genre)}</span>
           </div>
         </a>
       `;
     })
     .join('');
 
-  strip.querySelectorAll('.switcher-item').forEach((link) => {
+  strip.querySelectorAll('.switcher-card').forEach((link) => {
     link.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       const slug = link.getAttribute('data-slug');
       if (!slug || (state.current && state.current.slug === slug)) return;
-      const nextUrl = `./?game=${encodeURIComponent(slug)}`;
-      window.history.pushState({ slug }, '', nextUrl);
+      window.history.pushState({ slug }, '', `./?game=${encodeURIComponent(slug)}`);
       selectGame(slug);
     });
   });
@@ -130,9 +177,7 @@ function selectGame(slug) {
 
   const titleEl = document.getElementById('player-title');
   const genreEl = document.getElementById('player-genre');
-  const slugEl = document.getElementById('topbar-game-slug');
   const descEl = document.getElementById('dossier-desc');
-  const tagsEl = document.getElementById('dossier-tags');
   const desktopEl = document.getElementById('controls-desktop');
   const mobileEl = document.getElementById('controls-mobile');
   const overlay = document.getElementById('stage-overlay');
@@ -141,38 +186,27 @@ function selectGame(slug) {
 
   if (!target) {
     state.current = null;
-    document.title = 'GAME NOT FOUND — DEBJIT ARCADE';
-    if (titleEl) titleEl.textContent = 'GAME NOT FOUND';
+    document.title = 'Game Not Found — Debjit Arcade';
+    if (titleEl) titleEl.textContent = 'Game Not Found';
     if (genreEl) genreEl.textContent = '404';
-    if (slugEl) slugEl.textContent = `UNKNOWN SLUG: ${slug || 'NONE'}`;
-    if (descEl) descEl.textContent = 'The requested game slug could not be found in the catalog. Pick a title from the quick-switch bar below.';
-    if (tagsEl) tagsEl.innerHTML = '';
+    if (descEl) descEl.textContent = 'The requested game could not be found. Pick another title below.';
     if (desktopEl) desktopEl.textContent = '—';
     if (mobileEl) mobileEl.textContent = '—';
     if (iframe) iframe.src = 'about:blank';
     if (overlay && overlayText) {
       overlay.hidden = false;
-      overlayText.textContent = `TITLE "${slug}" NOT FOUND. SELECT A GAME BELOW.`;
+      overlayText.textContent = `GAME "${slug}" NOT FOUND`;
     }
     renderQuickSwitch();
     return;
   }
 
   state.current = target;
-  document.title = `${target.title.toUpperCase()} — DEBJIT ARCADE`;
+  document.title = `${target.title} — Debjit Arcade`;
 
   if (titleEl) titleEl.textContent = target.title;
   if (genreEl) genreEl.textContent = target.genre;
-  if (slugEl) slugEl.textContent = `BUILD // ${target.slug}`;
   if (descEl) descEl.textContent = target.description || '';
-  if (tagsEl) {
-    const tags = Array.isArray(target.tags) ? target.tags : [];
-    tagsEl.innerHTML = [
-      `<span class="tag tag-solid">${escapeHtml(target.genre)}</span>`,
-      ...tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`),
-      `<span class="tag">ZERO ADS</span>`
-    ].join('');
-  }
   if (desktopEl) desktopEl.textContent = target.controls?.desktop || 'Keyboard and mouse controls.';
   if (mobileEl) mobileEl.textContent = target.controls?.mobile || 'Touch and drag controls.';
 
@@ -181,17 +215,28 @@ function selectGame(slug) {
     overlayText.textContent = `LOADING ${target.title.toUpperCase()}...`;
   }
 
+  applyViewportMode({ notifyIframe: false });
+
   if (iframe) {
     iframe.title = `${target.title} — Playable Build`;
-    iframe.src = resolveSitePath(target.path);
+    iframe.src = buildIframeSrc(target.path);
   }
 
   renderQuickSwitch();
 }
 
 async function init() {
-  initNavToggle();
-  setViewMode(state.viewMode);
+  applyViewportMode({ notifyIframe: false });
+
+  // Dynamically re-fit iframe container on resize or orientation change without reloading
+  let resizeTimer = null;
+  const onViewportChange = () => {
+    applyViewportMode({ notifyIframe: true });
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => applyViewportMode({ notifyIframe: true }), 120);
+  };
+  window.addEventListener('resize', onViewportChange, { passive: true });
+  window.addEventListener('orientationchange', onViewportChange, { passive: true });
 
   const iframe = document.getElementById('game-frame');
   const overlay = document.getElementById('stage-overlay');
@@ -200,33 +245,52 @@ async function init() {
     iframe.addEventListener('load', () => {
       if (state.current && iframe.src && !iframe.src.endsWith('about:blank')) {
         overlay.hidden = true;
-        try {
-          iframe.focus();
-        } catch {
-          // ignore
+        if (state.profile.device === 'desktop') {
+          focusGameFrame();
+          setTimeout(focusGameFrame, 80);
         }
       }
     });
   }
 
-  const btnDesktop = document.getElementById('btn-view-desktop');
-  const btnMobile = document.getElementById('btn-view-mobile');
-  const btnReload = document.getElementById('btn-reload');
-  const btnFullscreen = document.getElementById('btn-fullscreen');
+  const btnControls = document.getElementById('btn-controls');
+  const drawer = document.getElementById('controls-drawer');
+  if (btnControls && drawer) {
+    btnControls.addEventListener('click', () => {
+      const open = drawer.hidden;
+      drawer.hidden = !open;
+      btnControls.setAttribute('aria-expanded', String(open));
+      btnControls.textContent = open ? 'Hide Controls' : 'Controls';
+    });
+  }
 
-  if (btnDesktop) btnDesktop.addEventListener('click', () => setViewMode('desktop'));
-  if (btnMobile) btnMobile.addEventListener('click', () => setViewMode('mobile'));
+  const btnReload = document.getElementById('btn-reload');
   if (btnReload) {
     btnReload.addEventListener('click', () => {
       if (!state.current || !iframe) return;
       if (overlay) overlay.hidden = false;
-      iframe.src = `${resolveSitePath(state.current.path)}?r=${Date.now()}`;
+      iframe.src = buildIframeSrc(state.current.path, { r: String(Date.now()) });
     });
   }
-  if (btnFullscreen) btnFullscreen.addEventListener('click', toggleFullscreen);
 
-  document.addEventListener('fullscreenchange', updateFullscreenButton);
-  document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  const btnMobileFullscreen = document.getElementById('btn-mobile-fullscreen');
+  const canFullscreen = Boolean(
+    document.fullscreenEnabled || document.webkitFullscreenEnabled
+  );
+  if (btnFullscreen) {
+    btnFullscreen.addEventListener('click', toggleFullscreen);
+  }
+  if (btnMobileFullscreen) {
+    if (!canFullscreen) {
+      btnMobileFullscreen.hidden = true;
+    } else {
+      btnMobileFullscreen.addEventListener('click', toggleFullscreen);
+    }
+  }
+
+  document.addEventListener('fullscreenchange', updateFullscreenButtons);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
 
   window.addEventListener('keydown', (e) => {
     if (

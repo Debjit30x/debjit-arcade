@@ -4,34 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="site-base" content="../" />
-    <meta name="theme-color" content="#000000" />
-    <title>ADMIN CMS — DEBJIT ARCADE</title>
+    <meta name="theme-color" content="#09090B" />
+    <title>Studio Ops — Debjit Arcade</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="stylesheet" href="../assets/css/style.css" />
     <link rel="stylesheet" href="./admin.css" />
   </head>
   <body>
     <header class="site-header">
-      <div class="topbar">
-        <div class="container topbar-inner">
-          <span>PUBLISHER CMS // CLIENT-SIDE GITHUB GIT TREE API</span>
-          <div class="topbar-meta">
-            <span id="conn-badge">DISCONNECTED</span>
-            <span>NO SERVER // ZERO ADS</span>
-          </div>
-        </div>
-      </div>
-      <div class="container">
-        <div class="nav-bar">
-          <a class="brand" href="../" aria-label="Back to Debjit Arcade">
-            <span class="brand-mark" aria-hidden="true">■</span>
-            <span>DEBJIT ARCADE // CMS</span>
-          </a>
-          <nav class="nav-links" aria-label="Admin Navigation" style="display: flex;">
-            <a class="nav-link" href="../">← VIEW PORTAL</a>
-            <button id="btn-logout" class="nav-link nav-btn" type="button" hidden>DISCONNECT</button>
-          </nav>
+      <div class="container header-inner">
+        <a class="brand" href="../" aria-label="Back to Debjit Arcade">
+          <span class="brand-mark" aria-hidden="true">■</span>
+          <span class="brand-text">DEBJIT ARCADE</span>
+          <span class="vault-badge">OPS VAULT</span>
+        </a>
+        <div class="header-actions">
+          <span id="conn-badge" class="status-pill">DISCONNECTED</span>
+          <a class="btn btn-ghost btn-sm" href="../">← Portal</a>
+          <button id="btn-logout" class="btn btn-ghost btn-sm" type="button" hidden>Disconnect</button>
         </div>
       </div>
     </header>
@@ -42,22 +34,22 @@
         <section id="auth-section" class="cms-panel" aria-label="GitHub Authentication">
           <div class="cms-panel-head">
             <div>
-              <p class="cms-kicker">STEP 01 // REPOSITORY CONNECTION</p>
-              <h1 class="cms-title">CONNECT GITHUB REPOSITORY</h1>
+              <p class="cms-kicker">AUTHENTICATION // GITHUB GIT TREE API</p>
+              <h1 class="cms-title">Connect Repository</h1>
             </div>
-            <span class="tag">FINE-GRAINED PAT // CONTENTS: READ &amp; WRITE</span>
+            <span class="pill">Contents: Read &amp; Write</span>
           </div>
 
           <div class="cms-panel-body">
             <p class="cms-lead">
-              Your Personal Access Token is stored strictly in this browser's <code>localStorage</code> and sent only to
-              <code>api.github.com</code> over HTTPS. Every publish, edit, or deletion commits atomically via the Git Tree API.
+              Your Fine-Grained Personal Access Token is stored strictly in this browser's <code>localStorage</code> and sent only to
+              <code>api.github.com</code> over HTTPS. Every publish, edit, or deletion commits atomically to GitHub and triggers Cloudflare Pages automatically.
             </p>
 
             <form id="auth-form" class="cms-form" novalidate>
               <div class="field-grid">
                 <div class="field field-full">
-                  <label for="cfg-token">GITHUB FINE-GRAINED PERSONAL ACCESS TOKEN</label>
+                  <label for="cfg-token">GitHub Fine-Grained Personal Access Token</label>
                   <div class="input-with-btn">
                     <input
                       id="cfg-token"
@@ -68,12 +60,12 @@
                       spellcheck="false"
                       required
                     />
-                    <button id="btn-toggle-token" type="button" class="btn">SHOW</button>
+                    <button id="btn-toggle-token" type="button" class="btn btn-ghost">Show</button>
                   </div>
                 </div>
 
                 <div class="field">
-                  <label for="cfg-repo">REPOSITORY (OWNER/REPO)</label>
+                  <label for="cfg-repo">Repository (owner/repo)</label>
                   <input
                     id="cfg-repo"
                     name="repo"
@@ -85,7 +77,7 @@
                 </div>
 
                 <div class="field">
-                  <label for="cfg-branch">BRANCH</label>
+                  <label for="cfg-branch">Branch</label>
                   <input
                     id="cfg-branch"
                     name="branch"
@@ -100,8 +92,8 @@
               <div id="auth-status" class="status-box" role="status" aria-live="polite" hidden></div>
 
               <div class="cms-actions">
-                <button id="btn-test-conn" type="submit" class="btn btn-solid">TEST CONNECTION &amp; ENTER CMS</button>
-                <button id="btn-clear-cfg" type="button" class="btn">CLEAR SAVED CREDENTIALS</button>
+                <button id="btn-test-conn" type="submit" class="btn btn-primary">Test Connection &amp; Enter Vault</button>
+                <button id="btn-clear-cfg" type="button" class="btn btn-ghost">Clear Saved Token</button>
               </div>
             </form>
           </div>
@@ -110,7 +102,7 @@
         <!-- CMS WORKSPACE -->
         <section id="workspace-section" hidden>
           <div class="workspace-bar">
-            <div class="tab-bar" role="tablist" aria-label="CMS Sections">
+            <div class="tab-bar" role="tablist" aria-label="Vault Sections">
               <button
                 id="tab-btn-upload"
                 class="tab-btn is-active"
@@ -119,7 +111,7 @@
                 aria-selected="true"
                 aria-controls="tab-upload"
               >
-                01 // UPLOAD &amp; PUBLISH GAME
+                Upload &amp; Publish
               </button>
               <button
                 id="tab-btn-manage"
@@ -129,7 +121,7 @@
                 aria-selected="false"
                 aria-controls="tab-manage"
               >
-                02 // MANAGE CATALOG [<span id="manage-count">00</span>]
+                Manage Catalog (<span id="manage-count">0</span>)
               </button>
               <button
                 id="tab-btn-settings"
@@ -139,12 +131,12 @@
                 aria-selected="false"
                 aria-controls="tab-settings"
               >
-                03 // CONNECTION
+                Connection
               </button>
             </div>
             <div class="workspace-meta">
-              <span id="repo-head-info">---</span>
-              <button id="btn-refresh-repo" type="button" class="btn">REFRESH REPO</button>
+              <span id="repo-head-info" class="mono-muted">---</span>
+              <button id="btn-refresh-repo" type="button" class="btn btn-ghost btn-sm">Refresh Repo</button>
             </div>
           </div>
 
@@ -153,26 +145,26 @@
             <div class="cms-panel-head">
               <div>
                 <p class="cms-kicker">SINGLE ATOMIC GIT TREE COMMIT</p>
-                <h2 class="cms-title">PUBLISH NEW GAME BUILD</h2>
+                <h2 class="cms-title">Publish Game Build</h2>
               </div>
-              <span class="tag">EXTRACTS ZIP CLIENT-SIDE WITH JSZIP</span>
+              <span class="pill">Client-Side JSZip</span>
             </div>
 
             <div class="cms-panel-body">
               <form id="upload-form" class="cms-form" novalidate>
                 <div class="field-grid">
                   <div class="field">
-                    <label for="up-title">GAME TITLE *</label>
-                    <input id="up-title" type="text" placeholder="e.g. Neon Drift Zero" required />
+                    <label for="up-title">Game Title *</label>
+                    <input id="up-title" type="text" placeholder="e.g. Apex Drift 3D" required />
                   </div>
 
                   <div class="field">
-                    <label for="up-slug">URL SLUG (AUTO-GENERATED) *</label>
-                    <input id="up-slug" type="text" placeholder="neon-drift-zero" pattern="[a-z0-9-]+" required />
+                    <label for="up-slug">URL Slug (auto-generated) *</label>
+                    <input id="up-slug" type="text" placeholder="apex-drift-3d" pattern="[a-z0-9-]+" required />
                   </div>
 
                   <div class="field">
-                    <label for="up-genre">GENRE *</label>
+                    <label for="up-genre">Genre *</label>
                     <select id="up-genre" required>
                       <option value="Arcade">Arcade</option>
                       <option value="Strategy">Strategy</option>
@@ -183,29 +175,29 @@
                   </div>
 
                   <div class="field">
-                    <label for="up-tags">TAGS (COMMA-SEPARATED)</label>
+                    <label for="up-tags">Tags (comma-separated)</label>
                     <input id="up-tags" type="text" placeholder="3D, Arcade, WebGL" />
                   </div>
 
                   <div class="field field-full">
-                    <label for="up-desc">DESCRIPTION *</label>
-                    <textarea id="up-desc" rows="3" placeholder="Concise editorial description shown on the catalog card and player dossier." required></textarea>
+                    <label for="up-desc">Description *</label>
+                    <textarea id="up-desc" rows="3" placeholder="Concise summary displayed in the hero banner and player info drawer." required></textarea>
                   </div>
 
                   <div class="field">
-                    <label for="up-desktop">DESKTOP CONTROLS *</label>
+                    <label for="up-desktop">Desktop Controls *</label>
                     <textarea id="up-desktop" rows="2" placeholder="WASD / Arrow keys to move, Space to jump, P to pause." required></textarea>
                   </div>
 
                   <div class="field">
-                    <label for="up-mobile">MOBILE CONTROLS *</label>
+                    <label for="up-mobile">Mobile Controls *</label>
                     <textarea id="up-mobile" rows="2" placeholder="Drag left or right to steer and tap to boost." required></textarea>
                   </div>
 
                   <div class="field field-full">
                     <label class="checkbox-row">
                       <input id="up-featured" type="checkbox" />
-                      <span>SET AS HOMEPAGE FEATURED SPOTLIGHT</span>
+                      <span>Set as Homepage Hero Spotlight</span>
                     </label>
                   </div>
                 </div>
@@ -214,12 +206,12 @@
                   <!-- COVER DROPZONE -->
                   <div class="dropzone" id="cover-dropzone">
                     <div class="dropzone-head">
-                      <span>16:9 COVER IMAGE (PNG / JPG / WEBP / SVG)</span>
-                      <span class="tag">OPTIONAL — AUTO SVG FALLBACK</span>
+                      <span>16:9 Cover Artwork (PNG / JPG / WEBP / SVG)</span>
+                      <span class="pill">Optional</span>
                     </div>
                     <input id="up-cover" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr-only" />
                     <label for="up-cover" class="dropzone-trigger">
-                      <span id="cover-status">DROP 16:9 COVER HERE OR CLICK TO BROWSE</span>
+                      <span id="cover-status">Drop 16:9 cover image here or click to browse</span>
                     </label>
                     <div id="cover-preview-wrap" class="cover-preview-wrap" hidden>
                       <img id="cover-preview" alt="Cover preview" />
@@ -229,12 +221,12 @@
                   <!-- ZIP BUILD DROPZONE -->
                   <div class="dropzone" id="zip-dropzone">
                     <div class="dropzone-head">
-                      <span>GAME BUILD .ZIP (INDEX.HTML + ASSETS) *</span>
-                      <span class="tag tag-solid">REQUIRED</span>
+                      <span>Game Build .ZIP (index.html + assets) *</span>
+                      <span class="pill pill-solid">Required</span>
                     </div>
                     <input id="up-zip" type="file" accept=".zip,application/zip,application/x-zip-compressed" class="sr-only" />
                     <label for="up-zip" class="dropzone-trigger">
-                      <span id="zip-status">DROP .ZIP GAME BUILD HERE OR CLICK TO BROWSE</span>
+                      <span id="zip-status">Drop .ZIP build here or click to browse</span>
                     </label>
                     <div id="zip-summary" class="zip-summary" hidden></div>
                   </div>
@@ -243,8 +235,8 @@
                 <div id="publish-log" class="log-box" aria-live="polite" hidden></div>
 
                 <div class="cms-actions">
-                  <button id="btn-publish" type="submit" class="btn btn-solid">PUBLISH GAME TO GITHUB</button>
-                  <button id="btn-reset-upload" type="button" class="btn">RESET FORM</button>
+                  <button id="btn-publish" type="submit" class="btn btn-primary">Publish Game to GitHub</button>
+                  <button id="btn-reset-upload" type="button" class="btn btn-ghost">Reset Form</button>
                 </div>
               </form>
             </div>
@@ -254,10 +246,10 @@
           <div id="tab-manage" class="cms-panel" role="tabpanel" aria-labelledby="tab-btn-manage" hidden>
             <div class="cms-panel-head">
               <div>
-                <p class="cms-kicker">LIVE REPOSITORY CATALOG (PUBLIC/DATA/GAMES.JSON)</p>
-                <h2 class="cms-title">MANAGE PUBLISHED GAMES</h2>
+                <p class="cms-kicker">LIVE CATALOG (PUBLIC/DATA/GAMES.JSON)</p>
+                <h2 class="cms-title">Manage Published Games</h2>
               </div>
-              <span class="tag">CHANGES COMMIT DIRECTLY TO MAIN</span>
+              <span class="pill">Auto-Deploys on Commit</span>
             </div>
 
             <div class="cms-panel-body">
@@ -271,33 +263,33 @@
             <div class="cms-panel-head">
               <div>
                 <p class="cms-kicker">ACTIVE SESSION</p>
-                <h2 class="cms-title">REPOSITORY &amp; TOKEN DETAILS</h2>
+                <h2 class="cms-title">Repository &amp; Token Status</h2>
               </div>
             </div>
             <div class="cms-panel-body">
               <table class="spec-table" style="margin-top: 0;">
                 <tbody>
                   <tr>
-                    <th>REPOSITORY</th>
+                    <th>Repository</th>
                     <td id="info-repo">—</td>
                   </tr>
                   <tr>
-                    <th>BRANCH</th>
+                    <th>Branch</th>
                     <td id="info-branch">—</td>
                   </tr>
                   <tr>
-                    <th>AUTHENTICATED USER</th>
+                    <th>Authenticated As</th>
                     <td id="info-user">—</td>
                   </tr>
                   <tr>
-                    <th>LATEST HEAD SHA</th>
+                    <th>Latest HEAD SHA</th>
                     <td id="info-sha">—</td>
                   </tr>
                 </tbody>
               </table>
               <div class="cms-actions" style="margin-top: 20px;">
-                <button id="btn-switch-conn" type="button" class="btn">CHANGE TOKEN / REPO</button>
-                <button id="btn-disconnect-2" type="button" class="btn btn-solid">CLEAR TOKEN &amp; DISCONNECT</button>
+                <button id="btn-switch-conn" type="button" class="btn btn-ghost">Change Token / Repo</button>
+                <button id="btn-disconnect-2" type="button" class="btn btn-primary">Clear Token &amp; Disconnect</button>
               </div>
             </div>
           </div>
@@ -311,19 +303,19 @@
         <div class="cms-panel-head">
           <div>
             <p class="cms-kicker" id="edit-slug-label">EDIT METADATA</p>
-            <h2 class="cms-title" id="edit-modal-title">EDIT GAME</h2>
+            <h2 class="cms-title" id="edit-modal-title">Edit Game</h2>
           </div>
-          <button id="btn-close-edit" type="button" class="btn">CLOSE ✕</button>
+          <button id="btn-close-edit" type="button" class="btn btn-ghost btn-sm">Close ✕</button>
         </div>
         <form id="edit-form" class="cms-panel-body cms-form">
           <input id="ed-slug" type="hidden" />
           <div class="field-grid">
             <div class="field">
-              <label for="ed-title">TITLE *</label>
+              <label for="ed-title">Title *</label>
               <input id="ed-title" type="text" required />
             </div>
             <div class="field">
-              <label for="ed-genre">GENRE *</label>
+              <label for="ed-genre">Genre *</label>
               <select id="ed-genre" required>
                 <option value="Arcade">Arcade</option>
                 <option value="Strategy">Strategy</option>
@@ -333,33 +325,33 @@
               </select>
             </div>
             <div class="field">
-              <label for="ed-tags">TAGS (COMMA-SEPARATED)</label>
+              <label for="ed-tags">Tags (comma-separated)</label>
               <input id="ed-tags" type="text" />
             </div>
             <div class="field">
-              <label for="ed-order">SORT ORDER</label>
+              <label for="ed-order">Sort Order</label>
               <input id="ed-order" type="number" min="1" step="1" />
             </div>
             <div class="field field-full">
-              <label for="ed-desc">DESCRIPTION *</label>
+              <label for="ed-desc">Description *</label>
               <textarea id="ed-desc" rows="3" required></textarea>
             </div>
             <div class="field">
-              <label for="ed-desktop">DESKTOP CONTROLS *</label>
+              <label for="ed-desktop">Desktop Controls *</label>
               <textarea id="ed-desktop" rows="2" required></textarea>
             </div>
             <div class="field">
-              <label for="ed-mobile">MOBILE CONTROLS *</label>
+              <label for="ed-mobile">Mobile Controls *</label>
               <textarea id="ed-mobile" rows="2" required></textarea>
             </div>
             <div class="field field-full">
-              <label for="ed-cover">REPLACE 16:9 COVER IMAGE (OPTIONAL)</label>
+              <label for="ed-cover">Replace 16:9 Cover Image (optional)</label>
               <input id="ed-cover" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
             </div>
           </div>
           <div class="cms-actions">
-            <button id="btn-save-edit" type="submit" class="btn btn-solid">COMMIT CHANGES TO GITHUB</button>
-            <button id="btn-cancel-edit" type="button" class="btn">CANCEL</button>
+            <button id="btn-save-edit" type="submit" class="btn btn-primary">Commit Changes</button>
+            <button id="btn-cancel-edit" type="button" class="btn btn-ghost">Cancel</button>
           </div>
         </form>
       </div>
