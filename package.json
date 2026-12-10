@@ -1,0 +1,14 @@
+{
+  "name": "debjit-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ad-free monochrome editorial web gaming portal with GitHub-backed client-side Admin CMS",
+  "scripts": {
+    "seed": "node scripts/seed-games.mjs",
+    "dev": "node scripts/dev-server.mjs"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1"
+  }
+}

@@ -1,0 +1,1121 @@
+/**
+ * Debjit Arcade — 100% Client-Side GitHub-Backed Admin CMS
+ *
+ * Uses vendored JSZip (`window.JSZip`) and GitHub REST + Git Data Tree API
+ * to publish, update, feature, hide, or delete games in single atomic commits.
+ */
+
+const STORAGE_KEY = 'debjit_arcade_cms_config_v1';
+const SITE_URL = 'https://debjit-arcade.pages.dev';
+const GAMES_JSON_PATH = 'public/data/games.json';
+const SITEMAP_PATH = 'public/sitemap.xml';
+const GENRES = ['All', 'Arcade', 'Strategy', 'Runner', 'Rhythm', 'Puzzle'];
+
+const state = {
+  token: '',
+  owner: 'Debjit30x',
+  repo: 'debjit-arcade',
+  branch: 'main',
+  userLogin: '',
+  headSha: '',
+  catalog: null,
+  slugEditedManually: false,
+  selectedCoverFile: null,
+  parsedZipFiles: [] // [{ relPath, bytes: Uint8Array, isHtml: boolean }]
+};
+
+/* ==========================================================================
+   UTILITIES
+   ========================================================================== */
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeXml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function slugify(text) {
+  return String(text || '')
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-');
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function bytesToBase64(uint8) {
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < uint8.length; i += chunkSize) {
+    const slice = uint8.subarray(i, i + chunkSize);
+    binary += String.fromCharCode.apply(null, slice);
+  }
+  return btoa(binary);
+}
+
+function utf8ToBase64(str) {
+  return bytesToBase64(new TextEncoder().encode(str));
+}
+
+function base64ToUtf8(b64) {
+  const clean = String(b64 || '').replace(/\s+/g, '');
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+function stripExternalSdkTags(html) {
+  return html
+    .replace(/<script\b[^>]*\bsrc\s*=\s*["'][^"']*(?:crazygames|poki|gamedistribution|googlesyndication|doubleclick|adservice)[^"']*["'][^>]*>\s*<\/script>\s*/gi, '')
+    .replace(/<script\b[^>]*>[\s\S]*?(?:sdk\.crazygames\.com|crazygames-sdk)[\s\S]*?<\/script>\s*/gi, '');
+}
+
+function generateMonochromeSvgCover(title, genre) {
+  const safeTitle = escapeXml(String(title || 'UNTITLED').toUpperCase());
+  const safeGenre = escapeXml(String(genre || 'ARCADE').toUpperCase());
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <rect width="1600" height="900" fill="#000000"/>
+  <rect x="48" y="48" width="1504" height="804" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="96" y="96" width="240" height="48" fill="#FFFFFF"/>
+  <text x="216" y="128" fill="#000000" font-family="Consolas, Menlo, monospace" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="3">${safeGenre}</text>
+  <text x="96" y="490" fill="#FFFFFF" font-family="Helvetica Neue, Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="-2">${safeTitle}</text>
+  <line x1="96" y1="540" x2="1504" y2="540" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="96" y="610" fill="#FFFFFF" font-family="Consolas, Menlo, monospace" font-size="24" letter-spacing="4">DEBJIT ARCADE // STANDALONE WEB EDITION // ZERO ADS</text>
+  <rect x="96" y="704" width="260" height="72" fill="#FFFFFF"/>
+  <text x="226" y="750" fill="#000000" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="700" text-anchor="middle" letter-spacing="4">PLAY NOW</text>
+</svg>
+`;
+}
+
+function generateSitemapXml(games, siteUrl = SITE_URL) {
+  const base = String(siteUrl || SITE_URL).replace(/\/+$/, '');
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const staticUrls = [
+    { loc: `${base}/`, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${base}/about/`, changefreq: 'monthly', priority: '0.6' },
+    { loc: `${base}/privacy-policy/`, changefreq: 'yearly', priority: '0.4' },
+    { loc: `${base}/terms/`, changefreq: 'yearly', priority: '0.4' },
+    { loc: `${base}/contact/`, changefreq: 'monthly', priority: '0.5' }
+  ];
+
+  const gameUrls = games
+    .filter((g) => !g.hidden)
+    .map((g) => ({
+      loc: `${base}/play/?game=${encodeURIComponent(g.slug)}`,
+      changefreq: 'monthly',
+      priority: g.featured ? '0.9' : '0.8'
+    }));
+
+  const rows = [...staticUrls, ...gameUrls]
+    .map(
+      (u) => `  <url>
+    <loc>${escapeXml(u.loc)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`
+    )
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${rows}
+</urlset>
+`;
+}
+
+function setStatus(el, text, inverted = false, allowHtml = false) {
+  if (!el) return;
+  el.hidden = !text;
+  el.classList.toggle('is-inverted', Boolean(inverted));
+  if (allowHtml) {
+    el.innerHTML = text;
+  } else {
+    el.textContent = text;
+  }
+}
+
+function appendLog(line, allowHtml = false) {
+  const box = $('publish-log');
+  if (!box) return;
+  box.hidden = false;
+  const div = document.createElement('div');
+  if (allowHtml) {
+    div.innerHTML = line;
+  } else {
+    div.textContent = line;
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearLog() {
+  const box = $('publish-log');
+  if (!box) return;
+  box.innerHTML = '';
+  box.hidden = true;
+}
+
+/* ==========================================================================
+   GITHUB API CLIENT (REST + ATOMIC GIT TREE API)
+   ========================================================================== */
+
+async function ghRequest(endpoint, { method = 'GET', body = null } = {}) {
+  const res = await fetch(`https://api.github.com${endpoint}`, {
+    method,
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${state.token}`,
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(body ? { 'Content-Type': 'application/json' } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+
+  if (!res.ok) {
+    const msg = json?.message || text || `HTTP ${res.status}`;
+    throw new Error(`GitHub API ${res.status}: ${msg}`);
+  }
+  return json;
+}
+
+function repoPrefix() {
+  return `/repos/${encodeURIComponent(state.owner)}/${encodeURIComponent(state.repo)}`;
+}
+
+async function fetchBranchHead() {
+  const ref = await ghRequest(`${repoPrefix()}/git/ref/heads/${encodeURIComponent(state.branch)}`);
+  const commitSha = ref.object.sha;
+  const commit = await ghRequest(`${repoPrefix()}/git/commits/${commitSha}`);
+  state.headSha = commitSha;
+  return {
+    commitSha,
+    baseTreeSha: commit.tree.sha
+  };
+}
+
+async function fetchRepoCatalog() {
+  try {
+    const file = await ghRequest(
+      `${repoPrefix()}/contents/${GAMES_JSON_PATH}?ref=${encodeURIComponent(state.branch)}`
+    );
+    const decoded = base64ToUtf8(file.content);
+    const parsed = JSON.parse(decoded);
+    const games = Array.isArray(parsed.games) ? parsed.games : [];
+    games.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    return {
+      site: parsed.site || {
+        name: 'DEBJIT ARCADE',
+        tagline: 'INDEPENDENT WEB GAMES // ZERO ADS',
+        url: SITE_URL
+      },
+      genres: Array.isArray(parsed.genres) && parsed.genres.length ? parsed.genres : GENRES,
+      games
+    };
+  } catch (err) {
+    if (String(err.message).includes('404')) {
+      return {
+        site: {
+          name: 'DEBJIT ARCADE',
+          tagline: 'INDEPENDENT WEB GAMES // ZERO ADS',
+          url: SITE_URL,
+          updatedAt: new Date().toISOString()
+        },
+        genres: GENRES,
+        games: []
+      };
+    }
+    throw err;
+  }
+}
+
+async function createBlob(base64Content) {
+  const blob = await ghRequest(`${repoPrefix()}/git/blobs`, {
+    method: 'POST',
+    body: {
+      content: base64Content,
+      encoding: 'base64'
+    }
+  });
+  return blob.sha;
+}
+
+/**
+ * Uploads files + optional deletions in a SINGLE atomic Git Tree API commit.
+ *
+ * @param {object} opts
+ * @param {Array<{path: string, base64: string}>} opts.uploads
+ * @param {string[]} [opts.deletePrefixes] - directory/file prefixes to remove from base tree
+ * @param {string[]} [opts.deleteExactPaths] - exact repo paths to remove
+ * @param {string} opts.message - commit message
+ * @param {(msg: string) => void} [opts.onProgress]
+ */
+async function commitAtomicTree({
+  uploads = [],
+  deletePrefixes = [],
+  deleteExactPaths = [],
+  message,
+  onProgress = () => {}
+}) {
+  onProgress(`Resolving branch HEAD (${state.owner}/${state.repo}@${state.branch})...`);
+  const { commitSha, baseTreeSha } = await fetchBranchHead();
+
+  const uploadPathSet = new Set(uploads.map((u) => u.path));
+  const deleteEntries = [];
+
+  if (deletePrefixes.length || deleteExactPaths.length) {
+    onProgress('Scanning repository tree for replaced/deleted paths...');
+    const treeData = await ghRequest(`${repoPrefix()}/git/trees/${baseTreeSha}?recursive=1`);
+    const exactSet = new Set(deleteExactPaths);
+
+    for (const item of treeData.tree || []) {
+      if (item.type !== 'blob') continue;
+      if (uploadPathSet.has(item.path)) continue;
+      const matchesPrefix = deletePrefixes.some((p) => item.path.startsWith(p));
+      if (matchesPrefix || exactSet.has(item.path)) {
+        deleteEntries.push({
+          path: item.path,
+          mode: '100644',
+          type: 'blob',
+          sha: null
+        });
+      }
+    }
+  }
+
+  // Upload blobs with controlled concurrency (4 at a time)
+  const blobEntries = new Array(uploads.length);
+  const concurrency = 4;
+  let nextIdx = 0;
+  let doneCount = 0;
+
+  async function worker() {
+    while (nextIdx < uploads.length) {
+      const idx = nextIdx++;
+      const file = uploads[idx];
+      const sha = await createBlob(file.base64);
+      blobEntries[idx] = {
+        path: file.path,
+        mode: '100644',
+        type: 'blob',
+        sha
+      };
+      doneCount++;
+      onProgress(`[${doneCount}/${uploads.length}] Uploaded blob -> ${file.path}`);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(concurrency, Math.max(1, uploads.length)) }, () =>
+    worker()
+  );
+  await Promise.all(workers);
+
+  const treeEntries = [...deleteEntries, ...blobEntries];
+  onProgress(`Creating atomic Git Tree (${treeEntries.length} tree entries)...`);
+  const newTree = await ghRequest(`${repoPrefix()}/git/trees`, {
+    method: 'POST',
+    body: {
+      base_tree: baseTreeSha,
+      tree: treeEntries
+    }
+  });
+
+  onProgress('Creating commit object...');
+  const newCommit = await ghRequest(`${repoPrefix()}/git/commits`, {
+    method: 'POST',
+    body: {
+      message,
+      tree: newTree.sha,
+      parents: [commitSha]
+    }
+  });
+
+  onProgress(`Updating ref heads/${state.branch} -> ${newCommit.sha.slice(0, 7)}...`);
+  await ghRequest(`${repoPrefix()}/git/refs/heads/${encodeURIComponent(state.branch)}`, {
+    method: 'PATCH',
+    body: {
+      sha: newCommit.sha,
+      force: false
+    }
+  });
+
+  state.headSha = newCommit.sha;
+  return newCommit.sha;
+}
+
+/* ==========================================================================
+   ZIP PARSING (JSZIP CLIENT-SIDE)
+   ========================================================================== */
+
+async function inspectZipFile(file) {
+  if (!window.JSZip) {
+    throw new Error('Bundled JSZip library failed to load.');
+  }
+  const zip = await window.JSZip.loadAsync(file);
+  const rawEntries = [];
+
+  zip.forEach((relativePath, entry) => {
+    if (entry.dir) return;
+    const norm = relativePath.replace(/\\/g, '/').replace(/^\/+/, '');
+    if (!norm || norm.startsWith('__MACOSX/') || norm.includes('/__MACOSX/')) return;
+    const baseName = norm.split('/').pop() || '';
+    if (baseName === '.DS_Store' || baseName === 'Thumbs.db') return;
+    rawEntries.push({ norm, entry });
+  });
+
+  if (!rawEntries.length) {
+    throw new Error('ZIP archive contains no usable files.');
+  }
+
+  // Strip common top-level folder if all entries share one (e.g., dist/index.html)
+  const firstSegments = new Set(rawEntries.map((r) => (r.norm.includes('/') ? r.norm.split('/')[0] : '')));
+  let stripPrefix = '';
+  if (firstSegments.size === 1) {
+    const onlySeg = [...firstSegments][0];
+    if (onlySeg) {
+      stripPrefix = `${onlySeg}/`;
+    }
+  }
+
+  const parsed = [];
+  let totalBytes = 0;
+  let hasIndexHtml = false;
+
+  for (const item of rawEntries) {
+    const relPath = stripPrefix && item.norm.startsWith(stripPrefix)
+      ? item.norm.slice(stripPrefix.length)
+      : item.norm;
+    if (!relPath) continue;
+
+    let bytes = await item.entry.async('uint8array');
+    const isIndex = relPath.toLowerCase() === 'index.html';
+    if (isIndex) {
+      hasIndexHtml = true;
+      const html = new TextDecoder().decode(bytes);
+      const cleaned = stripExternalSdkTags(html);
+      bytes = new TextEncoder().encode(cleaned);
+    }
+
+    totalBytes += bytes.byteLength;
+    parsed.push({ relPath, bytes, isIndex });
+  }
+
+  if (!hasIndexHtml) {
+    throw new Error('ZIP archive must contain an index.html at its root (or inside a single top-level folder).');
+  }
+
+  return { files: parsed, totalBytes, stripPrefix };
+}
+
+/* ==========================================================================
+   AUTH & SESSION FLOW
+   ========================================================================== */
+
+function saveConfigToLocalStorage() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      token: state.token,
+      repo: `${state.owner}/${state.repo}`,
+      branch: state.branch
+    })
+  );
+}
+
+function loadConfigFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function updateConnectionReadout() {
+  const badge = $('conn-badge');
+  const headInfo = $('repo-head-info');
+  const fullRepo = `${state.owner}/${state.repo}`;
+  const shortSha = state.headSha ? state.headSha.slice(0, 7) : '-------';
+
+  if (badge) {
+    badge.textContent = state.token ? `CONNECTED // ${fullRepo}@${state.branch}` : 'DISCONNECTED';
+  }
+  if (headInfo) {
+    headInfo.textContent = `${fullRepo}@${state.branch} // ${shortSha}`;
+  }
+  if ($('info-repo')) $('info-repo').textContent = fullRepo;
+  if ($('info-branch')) $('info-branch').textContent = state.branch;
+  if ($('info-user')) $('info-user').textContent = state.userLogin || 'Token Authenticated';
+  if ($('info-sha')) $('info-sha').textContent = state.headSha || '—';
+}
+
+async function testAndConnect(token, repoInput, branchInput) {
+  const authStatus = $('auth-status');
+  const cleanRepo = String(repoInput || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+  const parts = cleanRepo.split('/');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) {
+    throw new Error('Repository must be formatted as owner/repo (e.g. Debjit30x/debjit-arcade).');
+  }
+
+  state.token = String(token || '').trim();
+  state.owner = parts[0];
+  state.repo = parts[1];
+  state.branch = String(branchInput || 'main').trim() || 'main';
+
+  if (!state.token) {
+    throw new Error('Please paste a GitHub Fine-Grained Personal Access Token.');
+  }
+
+  setStatus(authStatus, `Testing connection to ${state.owner}/${state.repo}@${state.branch}...`, true);
+
+  const repoData = await ghRequest(repoPrefix());
+  if (repoData.permissions && repoData.permissions.push === false) {
+    throw new Error('Token can read this repo, but lacks Contents: Read and write permission.');
+  }
+
+  try {
+    const user = await ghRequest('/user');
+    state.userLogin = user.login || '';
+  } catch {
+    // Fine-grained tokens without user profile read scope still work cleanly for repo contents.
+    state.userLogin = `${state.owner} (Fine-Grained PAT)`;
+  }
+
+  await fetchBranchHead();
+  state.catalog = await fetchRepoCatalog();
+
+  saveConfigToLocalStorage();
+  updateConnectionReadout();
+  renderManageList();
+
+  $('auth-section').hidden = true;
+  $('workspace-section').hidden = false;
+  $('btn-logout').hidden = false;
+  setStatus(authStatus, '');
+}
+
+function disconnect(clearStorage = false) {
+  if (clearStorage) {
+    localStorage.removeItem(STORAGE_KEY);
+    state.token = '';
+    if ($('cfg-token')) $('cfg-token').value = '';
+  }
+  $('workspace-section').hidden = true;
+  $('auth-section').hidden = false;
+  $('btn-logout').hidden = true;
+  if ($('conn-badge')) $('conn-badge').textContent = 'DISCONNECTED';
+}
+
+/* ==========================================================================
+   TABS
+   ========================================================================== */
+
+function activateTab(tabName) {
+  const tabs = ['upload', 'manage', 'settings'];
+  for (const name of tabs) {
+    const active = name === tabName;
+    const btn = $(`tab-btn-${name}`);
+    const panel = $(`tab-${name}`);
+    if (btn) {
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    }
+    if (panel) {
+      panel.hidden = !active;
+    }
+  }
+}
+
+/* ==========================================================================
+   UPLOAD & PUBLISH HANDLER
+   ========================================================================== */
+
+async function handlePublishSubmit(e) {
+  e.preventDefault();
+  clearLog();
+
+  const title = $('up-title').value.trim();
+  const slug = slugify($('up-slug').value.trim() || title);
+  const genre = $('up-genre').value;
+  const tagsRaw = $('up-tags').value.trim();
+  const description = $('up-desc').value.trim();
+  const desktopControls = $('up-desktop').value.trim();
+  const mobileControls = $('up-mobile').value.trim();
+  const featured = $('up-featured').checked;
+
+  if (!title || !slug || !description || !desktopControls || !mobileControls) {
+    appendLog('[ERROR] Please fill in all required metadata fields (*).');
+    return;
+  }
+  if (!state.parsedZipFiles.length) {
+    appendLog('[ERROR] Please select a valid .zip game build containing index.html.');
+    return;
+  }
+
+  const btn = $('btn-publish');
+  btn.disabled = true;
+  btn.textContent = 'PUBLISHING TO GITHUB...';
+
+  try {
+    appendLog(`Starting atomic publish for "${title}" (${slug})...`);
+
+    // Always pull fresh catalog from GitHub right before committing
+    const catalog = await fetchRepoCatalog();
+    const games = [...catalog.games];
+
+    // Prepare cover file (uploaded or auto-generated monochrome SVG fallback)
+    let coverExt = 'svg';
+    let coverBase64 = '';
+    if (state.selectedCoverFile) {
+      const f = state.selectedCoverFile;
+      const mime = (f.type || '').toLowerCase();
+      if (mime.includes('png') || f.name.toLowerCase().endsWith('.png')) coverExt = 'png';
+      else if (mime.includes('jpeg') || mime.includes('jpg') || /\.jpe?g$/i.test(f.name)) coverExt = 'jpg';
+      else if (mime.includes('webp') || f.name.toLowerCase().endsWith('.webp')) coverExt = 'webp';
+      else coverExt = 'svg';
+      const buf = new Uint8Array(await f.arrayBuffer());
+      coverBase64 = bytesToBase64(buf);
+    } else {
+      coverExt = 'svg';
+      coverBase64 = utf8ToBase64(generateMonochromeSvgCover(title, genre));
+      appendLog('No cover uploaded — generated stark monochrome 16:9 SVG cover.');
+    }
+
+    const coverRelPath = `assets/covers/${slug}.${coverExt}`;
+    const gameIndexRelPath = `games/${slug}/index.html`;
+    const today = new Date().toISOString().slice(0, 10);
+
+    const tags = tagsRaw
+      ? tagsRaw.split(',').map((t) => t.trim()).filter(Boolean)
+      : [genre, 'HTML5'];
+
+    if (featured) {
+      for (const g of games) g.featured = false;
+    }
+
+    const existingIdx = games.findIndex((g) => g.slug === slug);
+    const maxOrder = games.reduce((m, g) => Math.max(m, Number(g.order) || 0), 0);
+
+    const record = {
+      id: slug,
+      slug,
+      title,
+      genre,
+      tags,
+      description,
+      controls: {
+        desktop: desktopControls,
+        mobile: mobileControls
+      },
+      cover: coverRelPath,
+      path: gameIndexRelPath,
+      aspect: '16:9',
+      featured,
+      hidden: false,
+      addedAt: existingIdx >= 0 ? games[existingIdx].addedAt || today : today,
+      order: existingIdx >= 0 ? games[existingIdx].order || maxOrder + 1 : maxOrder + 1
+    };
+
+    if (existingIdx >= 0) {
+      games[existingIdx] = record;
+    } else {
+      games.push(record);
+    }
+
+    const updatedCatalog = {
+      site: {
+        ...(catalog.site || {}),
+        name: catalog.site?.name || 'DEBJIT ARCADE',
+        tagline: catalog.site?.tagline || 'INDEPENDENT WEB GAMES // ZERO ADS',
+        url: catalog.site?.url || SITE_URL,
+        updatedAt: new Date().toISOString()
+      },
+      genres: catalog.genres?.length ? catalog.genres : GENRES,
+      games
+    };
+
+    const uploads = [
+      ...state.parsedZipFiles.map((f) => ({
+        path: `public/games/${slug}/${f.relPath}`,
+        base64: bytesToBase64(f.bytes)
+      })),
+      {
+        path: `public/${coverRelPath}`,
+        base64: coverBase64
+      },
+      {
+        path: GAMES_JSON_PATH,
+        base64: utf8ToBase64(`${JSON.stringify(updatedCatalog, null, 2)}\n`)
+      },
+      {
+        path: SITEMAP_PATH,
+        base64: utf8ToBase64(generateSitemapXml(games, updatedCatalog.site.url))
+      }
+    ];
+
+    const newSha = await commitAtomicTree({
+      uploads,
+      deletePrefixes: [`public/games/${slug}/`, `public/assets/covers/${slug}.`],
+      message: `CMS: Publish ${title} (${slug})`,
+      onProgress: (msg) => appendLog(msg)
+    });
+
+    state.catalog = updatedCatalog;
+    updateConnectionReadout();
+    renderManageList();
+
+    const commitUrl = `https://github.com/${encodeURIComponent(state.owner)}/${encodeURIComponent(state.repo)}/commit/${newSha}`;
+    const playUrl = `../play/?game=${encodeURIComponent(slug)}`;
+    appendLog(
+      `[SUCCESS] Atomic commit ${newSha.slice(0, 7)} pushed! <a href="${commitUrl}" target="_blank" rel="noopener noreferrer">View Commit ↗</a> | <a href="${playUrl}" target="_blank" rel="noopener noreferrer">Open Player ↗</a>`,
+      true
+    );
+  } catch (err) {
+    appendLog(`[ERROR] ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'PUBLISH GAME TO GITHUB';
+  }
+}
+
+/* ==========================================================================
+   MANAGE TAB ACTIONS
+   ========================================================================== */
+
+async function commitCatalogUpdate(nextGames, commitMessage, extraUploads = [], deletePrefixes = []) {
+  const manageStatus = $('manage-status');
+  setStatus(manageStatus, `Committing "${commitMessage}"...`, true);
+
+  const updatedCatalog = {
+    site: {
+      ...(state.catalog?.site || {}),
+      name: state.catalog?.site?.name || 'DEBJIT ARCADE',
+      tagline: state.catalog?.site?.tagline || 'INDEPENDENT WEB GAMES // ZERO ADS',
+      url: state.catalog?.site?.url || SITE_URL,
+      updatedAt: new Date().toISOString()
+    },
+    genres: state.catalog?.genres?.length ? state.catalog.genres : GENRES,
+    games: nextGames
+  };
+
+  const uploads = [
+    ...extraUploads,
+    {
+      path: GAMES_JSON_PATH,
+      base64: utf8ToBase64(`${JSON.stringify(updatedCatalog, null, 2)}\n`)
+    },
+    {
+      path: SITEMAP_PATH,
+      base64: utf8ToBase64(generateSitemapXml(nextGames, updatedCatalog.site.url))
+    }
+  ];
+
+  const sha = await commitAtomicTree({
+    uploads,
+    deletePrefixes,
+    message: commitMessage
+  });
+
+  state.catalog = updatedCatalog;
+  updateConnectionReadout();
+  renderManageList();
+
+  const commitUrl = `https://github.com/${encodeURIComponent(state.owner)}/${encodeURIComponent(state.repo)}/commit/${sha}`;
+  setStatus(
+    manageStatus,
+    `COMMITTED ${sha.slice(0, 7)} — ${escapeHtml(commitMessage)} (<a href="${commitUrl}" target="_blank" rel="noopener noreferrer">View Commit ↗</a>)`,
+    true,
+    true
+  );
+}
+
+function openEditModal(game) {
+  $('ed-slug').value = game.slug;
+  $('edit-slug-label').textContent = `SLUG // ${game.slug}`;
+  $('edit-modal-title').textContent = `EDIT ${game.title.toUpperCase()}`;
+  $('ed-title').value = game.title || '';
+  $('ed-genre').value = game.genre || 'Arcade';
+  $('ed-tags').value = Array.isArray(game.tags) ? game.tags.join(', ') : '';
+  $('ed-order').value = game.order ?? 1;
+  $('ed-desc').value = game.description || '';
+  $('ed-desktop').value = game.controls?.desktop || '';
+  $('ed-mobile').value = game.controls?.mobile || '';
+  $('ed-cover').value = '';
+  $('edit-modal').hidden = false;
+}
+
+function closeEditModal() {
+  $('edit-modal').hidden = true;
+}
+
+function renderManageList() {
+  const list = $('manage-list');
+  const countEl = $('manage-count');
+  const games = state.catalog?.games || [];
+
+  if (countEl) {
+    countEl.textContent = String(games.length).padStart(2, '0');
+  }
+  if (!list) return;
+
+  if (!games.length) {
+    list.innerHTML = `<div class="status-box">No games found in ${escapeHtml(GAMES_JSON_PATH)}.</div>`;
+    return;
+  }
+
+  list.innerHTML = games
+    .map((game, idx) => {
+      const coverSrc = `../${String(game.cover || '').replace(/^\/+/, '')}`;
+      return `
+        <article class="manage-row" data-slug="${escapeHtml(game.slug)}">
+          <img class="manage-thumb" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(game.title)} cover" />
+          <div class="manage-info">
+            <div class="manage-badges">
+              <span class="tag">NO.${String(idx + 1).padStart(2, '0')}</span>
+              <span class="tag">${escapeHtml(game.genre)}</span>
+              ${game.featured ? '<span class="tag tag-solid">FEATURED</span>' : ''}
+              ${game.hidden ? '<span class="tag tag-solid">HIDDEN</span>' : '<span class="tag">LIVE</span>'}
+            </div>
+            <h3 class="manage-title">${escapeHtml(game.title)}</h3>
+            <p class="manage-sub">SLUG: ${escapeHtml(game.slug)} // ORDER: ${escapeHtml(game.order ?? idx + 1)} // ADDED: ${escapeHtml(game.addedAt || '—')}</p>
+            <p style="margin: 4px 0 0; font-size: 0.85rem; line-height: 1.45;">${escapeHtml(game.description)}</p>
+          </div>
+          <div class="manage-actions">
+            <button type="button" class="btn" data-action="feature">${game.featured ? '★ UNFEATURE' : '☆ SET FEATURED'}</button>
+            <button type="button" class="btn" data-action="hide">${game.hidden ? 'UNHIDE GAME' : 'HIDE GAME'}</button>
+            <button type="button" class="btn" data-action="edit">EDIT METADATA</button>
+            <a class="btn" href="../play/?game=${encodeURIComponent(game.slug)}" target="_blank" rel="noopener noreferrer">PLAY ↗</a>
+            <button type="button" class="btn" data-action="delete">DELETE FROM REPO</button>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  list.querySelectorAll('.manage-row').forEach((row) => {
+    const slug = row.getAttribute('data-slug');
+    row.querySelectorAll('button[data-action]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const action = btn.getAttribute('data-action');
+        const currentGames = (await fetchRepoCatalog()).games;
+        const target = currentGames.find((g) => g.slug === slug);
+        if (!target) return;
+
+        if (action === 'edit') {
+          openEditModal(target);
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          if (action === 'feature') {
+            const nextVal = !target.featured;
+            const nextGames = currentGames.map((g) => ({
+              ...g,
+              featured: g.slug === slug ? nextVal : nextVal ? false : g.featured
+            }));
+            await commitCatalogUpdate(
+              nextGames,
+              `CMS: ${nextVal ? 'Feature' : 'Unfeature'} ${target.title} (${slug})`
+            );
+          } else if (action === 'hide') {
+            const nextVal = !target.hidden;
+            const nextGames = currentGames.map((g) =>
+              g.slug === slug ? { ...g, hidden: nextVal } : g
+            );
+            await commitCatalogUpdate(
+              nextGames,
+              `CMS: ${nextVal ? 'Hide' : 'Unhide'} ${target.title} (${slug})`
+            );
+          } else if (action === 'delete') {
+            const confirmed = window.confirm(
+              `Permanently delete "${target.title}" (${slug}) including public/games/${slug}/ and its cover from GitHub?`
+            );
+            if (!confirmed) return;
+            const nextGames = currentGames.filter((g) => g.slug !== slug);
+            await commitCatalogUpdate(
+              nextGames,
+              `CMS: Delete ${target.title} (${slug})`,
+              [],
+              [`public/games/${slug}/`, `public/assets/covers/${slug}.`]
+            );
+          }
+        } catch (err) {
+          setStatus($('manage-status'), `ERROR: ${err.message}`, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  });
+}
+
+/* ==========================================================================
+   DROPZONES & EVENT WIRING
+   ========================================================================== */
+
+function setupDropzone(zoneEl, inputEl, onFile) {
+  if (!zoneEl || !inputEl) return;
+
+  inputEl.addEventListener('change', () => {
+    const file = inputEl.files?.[0];
+    if (file) onFile(file);
+  });
+
+  ['dragenter', 'dragover'].forEach((ev) => {
+    zoneEl.addEventListener(ev, (e) => {
+      e.preventDefault();
+      zoneEl.classList.add('is-dragover');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach((ev) => {
+    zoneEl.addEventListener(ev, (e) => {
+      e.preventDefault();
+      zoneEl.classList.remove('is-dragover');
+    });
+  });
+
+  zoneEl.addEventListener('drop', (e) => {
+    const file = e.dataTransfer?.files?.[0];
+    if (file) onFile(file);
+  });
+}
+
+function init() {
+  // Restore saved config
+  const saved = loadConfigFromLocalStorage();
+  if (saved) {
+    if (saved.token) $('cfg-token').value = saved.token;
+    if (saved.repo) $('cfg-repo').value = saved.repo;
+    if (saved.branch) $('cfg-branch').value = saved.branch;
+  }
+
+  $('btn-toggle-token').addEventListener('click', () => {
+    const input = $('cfg-token');
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    $('btn-toggle-token').textContent = isHidden ? 'HIDE' : 'SHOW';
+  });
+
+  $('btn-clear-cfg').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    $('cfg-token').value = '';
+    setStatus($('auth-status'), 'Cleared saved credentials from localStorage.');
+  });
+
+  $('auth-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('btn-test-conn');
+    btn.disabled = true;
+    try {
+      await testAndConnect($('cfg-token').value, $('cfg-repo').value, $('cfg-branch').value);
+    } catch (err) {
+      setStatus($('auth-status'), `CONNECTION FAILED: ${err.message}`, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('btn-logout').addEventListener('click', () => disconnect(false));
+  $('btn-switch-conn').addEventListener('click', () => disconnect(false));
+  $('btn-disconnect-2').addEventListener('click', () => disconnect(true));
+
+  $('tab-btn-upload').addEventListener('click', () => activateTab('upload'));
+  $('tab-btn-manage').addEventListener('click', () => activateTab('manage'));
+  $('tab-btn-settings').addEventListener('click', () => activateTab('settings'));
+
+  $('btn-refresh-repo').addEventListener('click', async () => {
+    const btn = $('btn-refresh-repo');
+    btn.disabled = true;
+    try {
+      await fetchBranchHead();
+      state.catalog = await fetchRepoCatalog();
+      updateConnectionReadout();
+      renderManageList();
+      setStatus($('manage-status'), `Refreshed catalog from GitHub HEAD ${state.headSha.slice(0, 7)}.`);
+    } catch (err) {
+      setStatus($('manage-status'), `REFRESH ERROR: ${err.message}`, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Auto-slug from title
+  $('up-title').addEventListener('input', (e) => {
+    if (!state.slugEditedManually) {
+      $('up-slug').value = slugify(e.target.value);
+    }
+  });
+  $('up-slug').addEventListener('input', () => {
+    state.slugEditedManually = Boolean($('up-slug').value.trim());
+  });
+
+  // Cover upload
+  setupDropzone($('cover-dropzone'), $('up-cover'), (file) => {
+    state.selectedCoverFile = file;
+    $('cover-status').textContent = `SELECTED: ${file.name} (${formatBytes(file.size)})`;
+    const reader = new FileReader();
+    reader.onload = () => {
+      $('cover-preview').src = reader.result;
+      $('cover-preview-wrap').hidden = false;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ZIP upload
+  setupDropzone($('zip-dropzone'), $('up-zip'), async (file) => {
+    $('zip-status').textContent = `INSPECTING ${file.name}...`;
+    $('zip-summary').hidden = true;
+    state.parsedZipFiles = [];
+    try {
+      const result = await inspectZipFile(file);
+      state.parsedZipFiles = result.files;
+      $('zip-status').textContent = `READY: ${file.name} (${result.files.length} FILES)`;
+      const previewList = result.files
+        .slice(0, 8)
+        .map((f) => `  - ${f.relPath} (${formatBytes(f.bytes.byteLength)})`)
+        .join('\n');
+      const more = result.files.length > 8 ? `\n  ... +${result.files.length - 8} more files` : '';
+      $('zip-summary').textContent =
+        `EXTRACTED: ${result.files.length} files (${formatBytes(result.totalBytes)})\n` +
+        `ROOT STRIPPED: ${result.stripPrefix || '(none)'}\n` +
+        `INDEX.HTML: VERIFIED (SDK-CLEAN)\n` +
+        `${previewList}${more}`;
+      $('zip-summary').hidden = false;
+    } catch (err) {
+      $('zip-status').textContent = `INVALID ZIP — CLICK TO TRY AGAIN`;
+      $('zip-summary').textContent = `ERROR: ${err.message}`;
+      $('zip-summary').hidden = false;
+    }
+  });
+
+  $('upload-form').addEventListener('submit', handlePublishSubmit);
+
+  $('btn-reset-upload').addEventListener('click', () => {
+    $('upload-form').reset();
+    state.slugEditedManually = false;
+    state.selectedCoverFile = null;
+    state.parsedZipFiles = [];
+    $('cover-status').textContent = 'DROP 16:9 COVER HERE OR CLICK TO BROWSE';
+    $('cover-preview-wrap').hidden = true;
+    $('zip-status').textContent = 'DROP .ZIP GAME BUILD HERE OR CLICK TO BROWSE';
+    $('zip-summary').hidden = true;
+    clearLog();
+  });
+
+  // Edit modal
+  $('btn-close-edit').addEventListener('click', closeEditModal);
+  $('btn-cancel-edit').addEventListener('click', closeEditModal);
+  $('edit-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const slug = $('ed-slug').value;
+    const saveBtn = $('btn-save-edit');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'COMMITTING...';
+    try {
+      const catalog = await fetchRepoCatalog();
+      const extraUploads = [];
+      const deletePrefixes = [];
+      let newCoverRel = null;
+
+      const coverFile = $('ed-cover').files?.[0];
+      if (coverFile) {
+        const mime = (coverFile.type || '').toLowerCase();
+        const ext = mime.includes('png')
+          ? 'png'
+          : mime.includes('jpeg') || mime.includes('jpg')
+            ? 'jpg'
+            : mime.includes('webp')
+              ? 'webp'
+              : 'svg';
+        newCoverRel = `assets/covers/${slug}.${ext}`;
+        const buf = new Uint8Array(await coverFile.arrayBuffer());
+        extraUploads.push({ path: `public/${newCoverRel}`, base64: bytesToBase64(buf) });
+        deletePrefixes.push(`public/assets/covers/${slug}.`);
+      }
+
+      const tags = $('ed-tags')
+        .value.split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const nextGames = catalog.games
+        .map((g) => {
+          if (g.slug !== slug) return g;
+          return {
+            ...g,
+            title: $('ed-title').value.trim() || g.title,
+            genre: $('ed-genre').value || g.genre,
+            tags,
+            order: Number($('ed-order').value) || g.order || 1,
+            description: $('ed-desc').value.trim(),
+            controls: {
+              desktop: $('ed-desktop').value.trim(),
+              mobile: $('ed-mobile').value.trim()
+            },
+            cover: newCoverRel || g.cover
+          };
+        })
+        .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+      await commitCatalogUpdate(
+        nextGames,
+        `CMS: Update metadata for ${$('ed-title').value.trim()} (${slug})`,
+        extraUploads,
+        deletePrefixes
+      );
+      closeEditModal();
+    } catch (err) {
+      setStatus($('manage-status'), `EDIT ERROR: ${err.message}`, true);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'COMMIT CHANGES TO GITHUB';
+    }
+  });
+
+  // Auto-reconnect if credentials are already saved
+  if (saved?.token && saved?.repo) {
+    testAndConnect(saved.token, saved.repo, saved.branch || 'main').catch((err) => {
+      setStatus($('auth-status'), `SAVED SESSION EXPIRED: ${err.message}`, true);
+    });
+  }
+}
+
+init();

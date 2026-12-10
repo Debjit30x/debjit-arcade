@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="site-base" content="./" />
+    <meta
+      name="description"
+      content="Debjit Arcade — Curated, 100% ad-free original 3D & HTML5 browser games built for instant desktop and mobile play."
+    />
+    <meta name="theme-color" content="#000000" />
+    <title>DEBJIT ARCADE — Ad-Free Browser Games</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./assets/css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="topbar">
+        <div class="container topbar-inner">
+          <span>INDEPENDENT WEB GAME STUDIO // EDITION 01</span>
+          <div class="topbar-meta">
+            <span id="topbar-count">LOADING CATALOG...</span>
+            <span>ZERO ADS // INSTANT PLAY</span>
+          </div>
+        </div>
+      </div>
+      <div class="container">
+        <div class="nav-bar">
+          <a class="brand" href="./" aria-label="Debjit Arcade Home">
+            <span class="brand-mark" aria-hidden="true">▶</span>
+            <span>DEBJIT ARCADE</span>
+          </a>
+          <button
+            id="nav-toggle"
+            class="nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+          >
+            MENU
+          </button>
+          <nav id="primary-nav" class="nav-links" aria-label="Primary Navigation">
+            <a class="nav-link" href="./" aria-current="page">CATALOG</a>
+            <a class="nav-link" href="./about/">ABOUT</a>
+            <a class="nav-link" href="./privacy-policy/">PRIVACY</a>
+            <a class="nav-link" href="./contact/">CONTACT</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-section" aria-label="Featured Spotlight">
+        <div class="container">
+          <div id="hero-spotlight" class="hero-grid">
+            <div class="hero-copy">
+              <div class="hero-kicker">
+                <span>FEATURED SPOTLIGHT</span>
+                <span>LOADING...</span>
+              </div>
+              <div>
+                <h1 class="hero-title">DEBJIT ARCADE</h1>
+                <p class="hero-desc">Loading curated game catalog...</p>
+              </div>
+            </div>
+            <div class="hero-media">
+              <div class="hero-cover-link"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="catalog" class="catalog-section" aria-label="Game Catalog">
+        <div class="container">
+          <div class="catalog-header">
+            <div class="catalog-title-cell">
+              <h2 class="catalog-title">GAME INDEX</h2>
+              <span id="catalog-count" class="catalog-count">[00]</span>
+            </div>
+            <div id="filter-bar" class="filter-bar" role="toolbar" aria-label="Filter games by genre"></div>
+            <div class="search-wrap">
+              <label for="search-input" class="sr-only">Search games</label>
+              <input
+                id="search-input"
+                class="search-input"
+                type="search"
+                placeholder="SEARCH GAMES..."
+                autocomplete="off"
+              />
+            </div>
+          </div>
+          <div id="games-grid" class="games-grid" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-cell">
+            <h2 class="footer-heading">DEBJIT ARCADE</h2>
+            <p class="footer-copy">
+              Original browser-native 3D and arcade games published directly on the open web.
+              Built for instant play across desktop and mobile with zero advertisements, zero pop-ups,
+              and zero third-party tracking scripts.
+            </p>
+          </div>
+          <div class="footer-cell">
+            <h2 class="footer-heading">DIRECTORY</h2>
+            <ul class="footer-links">
+              <li><a href="./">ALL GAMES</a></li>
+              <li><a href="./about/">ABOUT THE STUDIO</a></li>
+              <li><a href="./contact/">CONTACT &amp; SUPPORT</a></li>
+              <li><a href="./admin/">PUBLISHER CMS</a></li>
+            </ul>
+          </div>
+          <div class="footer-cell">
+            <h2 class="footer-heading">LEGAL &amp; COMPLIANCE</h2>
+            <ul class="footer-links">
+              <li><a href="./privacy-policy/">PRIVACY POLICY</a></li>
+              <li><a href="./terms/">TERMS OF SERVICE</a></li>
+              <li><a href="./sitemap.xml">SITEMAP.XML</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+          <span>© 2026 DEBJIT ARCADE. ALL RIGHTS RESERVED.</span>
+          <span>PURE HTML / CSS / JS // ZERO AD SLOTS</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./assets/js/portal.js"></script>
+  </body>
+</html>

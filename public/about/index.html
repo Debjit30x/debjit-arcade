@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="site-base" content="../" />
+    <meta
+      name="description"
+      content="About Debjit Arcade — an independent web game studio publishing original, fast-loading, ad-free 3D and arcade HTML5 games."
+    />
+    <meta name="theme-color" content="#000000" />
+    <title>ABOUT — DEBJIT ARCADE</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="topbar">
+        <div class="container topbar-inner">
+          <span>STUDIO PROFILE // DEBJIT ARCADE</span>
+          <div class="topbar-meta">
+            <span>ORIGINAL HTML5 &amp; WEBGL</span>
+            <span>ZERO ADS // OPEN WEB</span>
+          </div>
+        </div>
+      </div>
+      <div class="container">
+        <div class="nav-bar">
+          <a class="brand" href="../" aria-label="Debjit Arcade Home">
+            <span class="brand-mark" aria-hidden="true">▶</span>
+            <span>DEBJIT ARCADE</span>
+          </a>
+          <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">MENU</button>
+          <nav id="primary-nav" class="nav-links" aria-label="Primary Navigation">
+            <a class="nav-link" href="../">CATALOG</a>
+            <a class="nav-link" href="./" aria-current="page">ABOUT</a>
+            <a class="nav-link" href="../privacy-policy/">PRIVACY</a>
+            <a class="nav-link" href="../contact/">CONTACT</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-hero">
+        <div class="container">
+          <p class="page-kicker">DOSSIER // 01 — ABOUT THE STUDIO</p>
+          <h1 class="page-title">ORIGINAL BROWSER GAMES.<br />ZERO DISTRACTIONS.</h1>
+          <p class="page-lead">
+            Debjit Arcade is an independent web game publishing portal showcasing original 3D WebGL and HTML5 titles
+            engineered for sub-second startup, responsive touch and keyboard controls, and uncluttered play on every screen.
+          </p>
+        </div>
+      </section>
+
+      <section class="prose-section">
+        <div class="container">
+          <div class="prose-grid">
+            <aside class="prose-sidebar">
+              <div>
+                <strong>STUDIO</strong><br />
+                DEBJIT ARCADE
+              </div>
+              <div>
+                <strong>RUNTIME</strong><br />
+                VANILLA HTML5 / WEBGL / THREE.JS
+              </div>
+              <div>
+                <strong>MONETIZATION</strong><br />
+                100% AD-FREE PORTAL
+              </div>
+              <div>
+                <strong>PLATFORMS</strong><br />
+                DESKTOP (16:9) &amp; MOBILE (9:16)
+              </div>
+            </aside>
+            <article class="prose-body">
+              <h2>OUR DESIGN STANDARD</h2>
+              <p>
+                Every game published on Debjit Arcade is built in-house as a self-contained static bundle.
+                Rather than wrapping games in pop-up banners, video interstitials, or heavy third-party frameworks,
+                each build runs directly in an isolated same-origin viewport with full keyboard, mouse, and touch support.
+              </p>
+
+              <h2>TECHNICAL PRINCIPLES</h2>
+              <ul>
+                <li><strong>Compact Bundles:</strong> Each 3D game is carefully shader-pruned and minified to load quickly even on mobile connections.</li>
+                <li><strong>Cross-Orientation Play:</strong> Every title adapts smoothly between widescreen desktop (`16:9`) and portrait mobile (`9:16`) viewports.</li>
+                <li><strong>Zero External Trackers:</strong> No third-party ad SDKs, cross-site tracking pixels, or hidden data brokers are loaded anywhere on this portal.</li>
+                <li><strong>Local Progress Only:</strong> High scores, unlocked cosmetics, and stage progress are saved directly in your browser's local storage.</li>
+              </ul>
+
+              <h2>PORTAL ARCHITECTURE</h2>
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>LAYER</th>
+                    <th>IMPLEMENTATION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>PORTAL FRONTEND</td>
+                    <td>Pure semantic HTML5, CSS Grid, and vanilla ES Modules (zero framework bloat)</td>
+                  </tr>
+                  <tr>
+                    <td>GAME SANDBOX</td>
+                    <td>Same-origin iframe theater player with native Fullscreen API &amp; touch-action lock</td>
+                  </tr>
+                  <tr>
+                    <td>HOSTING &amp; DELIVERY</td>
+                    <td>Global edge static hosting via Cloudflare Pages with immutable asset caching</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <p style="margin-top: 28px;">
+                <a class="btn btn-solid" href="../">EXPLORE THE GAME CATALOG ▶</a>
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-cell">
+            <h2 class="footer-heading">DEBJIT ARCADE</h2>
+            <p class="footer-copy">
+              Original browser-native 3D and arcade games published directly on the open web.
+              Zero ads, zero tracking, instant play across desktop and mobile.
+            </p>
+          </div>
+          <div class="footer-cell">
+            <h2 class="footer-heading">DIRECTORY</h2>
+            <ul class="footer-links">
+              <li><a href="../">ALL GAMES</a></li>
+              <li><a href="./">ABOUT THE STUDIO</a></li>
+              <li><a href="../contact/">CONTACT &amp; SUPPORT</a></li>
+              <li><a href="../admin/">PUBLISHER CMS</a></li>
+            </ul>
+          </div>
+          <div class="footer-cell">
+            <h2 class="footer-heading">LEGAL &amp; COMPLIANCE</h2>
+            <ul class="footer-links">
+              <li><a href="../privacy-policy/">PRIVACY POLICY</a></li>
+              <li><a href="../terms/">TERMS OF SERVICE</a></li>
+              <li><a href="../sitemap.xml">SITEMAP.XML</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+          <span>© 2026 DEBJIT ARCADE. ALL RIGHTS RESERVED.</span>
+          <span>PURE HTML / CSS / JS // ZERO AD SLOTS</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module">
+      import { initNavToggle } from '../assets/js/common.js';
+      initNavToggle();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+{
+  "site": {
+    "name": "DEBJIT ARCADE",
+    "tagline": "INDEPENDENT WEB GAMES // ZERO ADS",
+    "url": "https://debjit-arcade.pages.dev",
+    "updatedAt": "2026-12-10T06:02:16.960Z"
+  },
+  "genres": [
+    "All",
+    "Arcade",
+    "Strategy",
+    "Runner",
+    "Rhythm",
+    "Puzzle"
+  ],
+  "games": [
+    {
+      "id": "bus-rush-3d",
+      "slug": "bus-rush-3d",
+      "title": "Bus Rush 3D",
+      "genre": "Arcade",
+      "tags": [
+        "3D",
+        "Arcade",
+        "Bus",
+        "Traffic",
+        "Obstacles"
+      ],
+      "description": "Take the wheel of an open-top passenger bus across thrilling sky highways in Bus Rush 3D. Pick up waiting commuters at bustling stops, weave through cross-traffic, pull off near-miss combos, and deliver your full crowd safely to the arrival plaza across 50 handcrafted levels. Spend earned coins in the Bus Garage to unlock 6 vibrant custom bus styles.",
+      "controls": {
+        "desktop": "Hold W or Up Arrow for gas, S or Down Arrow to brake, A/D or Left/Right Arrows (or drag) to switch lanes, H to honk, P or Esc to pause.",
+        "mobile": "Hold the Gas and Brake pedals to control speed and swipe or drag left and right on the screen to steer between lanes."
+      },
+      "cover": "assets/covers/bus-rush-3d.png",
+      "path": "games/bus-rush-3d/index.html",
+      "aspect": "16:9",
+      "featured": true,
+      "hidden": false,
+      "addedAt": "2026-12-10",
+      "order": 1
+    },
+    {
+      "id": "crownhold",
+      "slug": "crownhold",
+      "title": "Crownhold",
+      "genre": "Strategy",
+      "tags": [
+        "Strategy",
+        "Tactical",
+        "Tower Defense",
+        "3D",
+        "Conquest"
+      ],
+      "description": "Command your royal legions in Crownhold, a fast-paced 3D tactical territory enclosure game. Link your blue castle towers to deploy marching soldiers, capture neutral strongholds, and close triangular loops to trigger golden enclosure shockwaves that seize enemy towers inside. Outsmart rival Red and Gold factions across 60 campaign battles.",
+      "controls": {
+        "desktop": "Click and drag from your blue towers to another tower to send troops, close a loop to enclose territory, swipe across a blue lane to cut it, R to restart, Esc to pause.",
+        "mobile": "Touch and drag between towers to create troop supply lanes, form closed loops to capture enclosed territory, and swipe across your own lane to sever it."
+      },
+      "cover": "assets/covers/crownhold.png",
+      "path": "games/crownhold/index.html",
+      "aspect": "16:9",
+      "featured": false,
+      "hidden": false,
+      "addedAt": "2026-12-10",
+      "order": 2
+    },
+    {
+      "id": "glacier-rush-3d",
+      "slug": "glacier-rush-3d",
+      "title": "Glacier Rush 3D",
+      "genre": "Runner",
+      "tags": [
+        "3D",
+        "Endless Runner",
+        "Snow",
+        "Arcade",
+        "Stunts"
+      ],
+      "description": "Carve down towering alpine peaks at breakneck speed in Glacier Rush 3D. Dodge pine forests, boulders, and ice hazards while grabbing coins, Coin Magnets, and Nitro Overdrive powerups. Launch off snow ramps, hold to pull off 360-degree mid-air spins, and nail clean landings for massive turbo boosts across shifting mountain biomes.",
+      "controls": {
+        "desktop": "Move mouse or press A/D or Left/Right Arrows to steer, hold Left Click or Spacebar while airborne to spin, and release before landing for a speed boost.",
+        "mobile": "Drag left or right to steer your sled down the slope, and press and hold while airborne to spin before releasing for a clean landing boost."
+      },
+      "cover": "assets/covers/glacier-rush-3d.png",
+      "path": "games/glacier-rush-3d/index.html",
+      "aspect": "16:9",
+      "featured": false,
+      "hidden": false,
+      "addedAt": "2026-12-10",
+      "order": 3
+    },
+    {
+      "id": "mochi-cat-dance",
+      "slug": "mochi-cat-dance",
+      "title": "Mochi Cat Dance",
+      "genre": "Rhythm",
+      "tags": [
+        "Music",
+        "Rhythm",
+        "Cute",
+        "3D",
+        "Arcade"
+      ],
+      "description": "Groove to catchy beats with an adorable chibi cat on a cozy desk stage in Mochi Cat Dance. Tap the four gesture lanes on the beat to trigger cute paw waves, giggles, and bounces while raining down payday coins and lucky envelopes. Fill the Fever gauge for 2x coin multipliers across 30 stages and Endless Beat mode, then unlock 6 stylish 3D wardrobe accessories.",
+      "controls": {
+        "desktop": "Press A, S, D, or W/Spacebar (or Arrow Keys) in time with the falling beat markers; press P or Esc to pause.",
+        "mobile": "Tap the four bottom beat pads in rhythm as notes cross the target rings to hit Perfect combos and trigger Fever Mode."
+      },
+      "cover": "assets/covers/mochi-cat-dance.png",
+      "path": "games/mochi-cat-dance/index.html",
+      "aspect": "16:9",
+      "featured": false,
+      "hidden": false,
+      "addedAt": "2026-12-10",
+      "order": 4
+    },
+    {
+      "id": "magnetic-nut-bolt-trail",
+      "slug": "magnetic-nut-bolt-trail",
+      "title": "Magnetic Nut & Bolt Trail",
+      "genre": "Puzzle",
+      "tags": [
+        "3D",
+        "Arcade",
+        "Runner",
+        "Upgrades",
+        "Physics"
+      ],
+      "description": "Guide a growing magnetic chain of metallic nuts down suspended workshop tracks in Magnetic Nut & Bolt Trail. Pass through multiplier gates, polarity changers, and size calibrators while dodging spinning saw blades and crushers. Reach the end of each course to thread your stacked nuts onto giant bolts for big torque bonuses across 120 levels.",
+      "controls": {
+        "desktop": "Click and drag horizontally or press A/D or Left/Right Arrows to steer the magnetic nut chain; press P or Esc to pause and M to mute.",
+        "mobile": "Touch and drag left or right anywhere on screen to steer the magnetic nut chain through bonus gates and around hazards."
+      },
+      "cover": "assets/covers/magnetic-nut-bolt-trail.png",
+      "path": "games/magnetic-nut-bolt-trail/index.html",
+      "aspect": "16:9",
+      "featured": false,
+      "hidden": false,
+      "addedAt": "2026-12-10",
+      "order": 5
+    }
+  ]
+}

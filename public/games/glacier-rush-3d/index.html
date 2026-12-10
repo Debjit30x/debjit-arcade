@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#7bc8f6" />
+    <title>Glacier Rush 3D — Endless Downhill Sledding</title>
+    <script type="module" crossorigin src="./assets/index-AsVLz3uE.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/style-ZVuT1jQF.css">
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas"></canvas>
+      <div id="speed-lines" aria-hidden="true"></div>
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="pill coin-pill" aria-label="Coins">
+              <span class="coin-icon" aria-hidden="true"></span>
+              <span id="hud-coins">0</span>
+            </div>
+            <div id="powerup-stack" class="powerup-stack">
+              <div id="pu-magnet" class="powerup-pill pu-magnet hidden">
+                <span class="pu-label">MAGNET <strong id="pu-magnet-sec">9s</strong></span>
+                <span class="pu-bar"><span id="pu-magnet-fill"></span></span>
+              </div>
+              <div id="pu-nitro" class="powerup-pill pu-nitro hidden">
+                <span class="pu-label">NITRO <strong id="pu-nitro-sec">5s</strong></span>
+                <span class="pu-bar"><span id="pu-nitro-fill"></span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="distance-readout">
+              <span id="hud-distance">0</span><span class="unit">m</span>
+            </div>
+            <div class="best-sub" id="hud-best-sub">BEST 0m</div>
+          </div>
+
+          <div class="hud-right">
+            <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+              <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+            <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause" title="Pause">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <rect x="6" y="4" width="4.5" height="16" rx="1.5"></rect>
+                <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"></rect>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="biome-toast" class="biome-toast hidden">ALPINE DAY</div>
+        <div id="trick-banner" class="trick-banner hidden">
+          <div id="trick-title" class="trick-title">360° SPIN!</div>
+          <div id="trick-sub" class="trick-sub">CLEAN LANDING BOOST</div>
+        </div>
+
+        <div id="air-hint" class="air-hint hidden">
+          <div class="air-ring">
+            <svg viewBox="0 0 44 44" width="44" height="44">
+              <circle class="air-ring-bg" cx="22" cy="22" r="18"></circle>
+              <circle id="air-ring-fill" class="air-ring-fill" cx="22" cy="22" r="18"></circle>
+            </svg>
+            <span id="air-spin-count">360°</span>
+          </div>
+          <span id="air-hint-text">HOLD TO SPIN • RELEASE TO BOOST</span>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="speed-gauge" aria-label="Speed">
+            <div class="speed-value"><span id="hud-speed">0</span> <small>km/h</small></div>
+            <div class="speed-bar-track">
+              <div id="hud-speed-bar" class="speed-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="overlay-title" class="overlay title-overlay">
+        <div class="title-top-bar">
+          <div class="pill coin-pill">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <span id="title-total-coins">0</span>
+          </div>
+          <div class="pill best-pill">BEST <strong id="title-best">0m</strong></div>
+          <button id="btn-title-mute" class="icon-btn" type="button" aria-label="Toggle Sound">
+            <svg class="mute-svg-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg class="mute-svg-off hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="title-hero">
+          <div class="title-badge">ENDLESS ALPINE DESCENT</div>
+          <h1 class="game-title">GLACIER<span>RUSH</span></h1>
+          <p class="title-tip">Move mouse, drag, or A/D to carve • Hold Click/Space mid-air to 360° spin • Release for boost</p>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-play" class="cta-btn primary-cta" type="button">
+            <span>TAP TO LAUNCH</span>
+          </button>
+          <button id="btn-title-garage" class="cta-btn secondary-cta" type="button">
+            <span>SLED GARAGE</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay modal-overlay hidden">
+        <div class="card">
+          <h2 class="card-title">PAUSED</h2>
+          <div class="card-actions">
+            <button id="btn-resume" class="cta-btn primary-cta" type="button">RESUME</button>
+            <button id="btn-pause-restart" class="cta-btn secondary-cta" type="button">RESTART RUN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Crash Overlay -->
+      <div id="overlay-crash" class="overlay crash-overlay hidden">
+        <div class="crash-card">
+          <div id="crash-reason" class="crash-kicker">WIPEOUT!</div>
+          <div id="crash-new-best" class="new-best-badge hidden">NEW BEST DISTANCE!</div>
+
+          <div class="stats-grid">
+            <div class="stat-box highlight">
+              <div class="stat-label">DISTANCE</div>
+              <div class="stat-num"><span id="crash-distance">0</span><small>m</small></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">BEST</div>
+              <div class="stat-num"><span id="crash-best">0</span><small>m</small></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">RUN COINS</div>
+              <div class="stat-num coin-num">+<span id="crash-coins">0</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">TOTAL COINS</div>
+              <div class="stat-num coin-num"><span id="crash-total-coins">0</span></div>
+            </div>
+          </div>
+
+          <div class="garage-inline">
+            <div class="garage-header">
+              <span>SLED GARAGE</span>
+              <span id="crash-sled-name" class="garage-selected-name">Alpine Classic</span>
+            </div>
+            <div id="crash-sled-grid" class="sled-grid"></div>
+          </div>
+
+          <div class="crash-actions">
+            <button id="btn-reward-coins" class="cta-btn secondary-cta" type="button">
+              🎬 +75 BONUS COINS
+            </button>
+            <button id="btn-retry" class="cta-btn primary-cta pulse-cta" type="button">
+              TAP TO RACE AGAIN
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Garage Overlay (from Title) -->
+      <div id="overlay-garage" class="overlay garage-overlay hidden">
+        <div class="garage-panel">
+          <div class="garage-top">
+            <div>
+              <div class="garage-kicker">CHOOSE YOUR RIDE</div>
+              <h2 id="garage-sled-title" class="garage-title">Alpine Classic</h2>
+              <p id="garage-sled-desc" class="garage-desc">Hand-bent cedar slats & twin steel runners.</p>
+            </div>
+            <button id="btn-garage-close" class="icon-btn" type="button" aria-label="Close Garage">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div id="modal-sled-grid" class="sled-grid"></div>
+          <button id="btn-garage-ride" class="cta-btn primary-cta" type="button">
+            LAUNCH WITH THIS SLED
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
