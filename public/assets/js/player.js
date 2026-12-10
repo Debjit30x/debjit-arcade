@@ -73,7 +73,6 @@ function applyViewportMode({ notifyIframe = false } = {}) {
   if (rotateOverlay) {
     const showRotate =
       gameOrientation === 'landscape' &&
-      profile.device === 'mobile' &&
       window.innerHeight > window.innerWidth;
     rotateOverlay.hidden = !showRotate;
   }
@@ -302,6 +301,7 @@ async function init() {
         }
       }
     });
+    iframe.addEventListener('pointerdown', () => focusGameFrame(), { passive: true });
   }
 
   const btnControls = document.getElementById('btn-controls');
@@ -358,6 +358,13 @@ async function init() {
       state.current?.slug === 'shardbound-3d' ||
       getGameOrientation() === 'landscape'
     ) {
+      if (
+        ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA'
+      ) {
+        focusGameFrame();
+      }
       return;
     }
     if (

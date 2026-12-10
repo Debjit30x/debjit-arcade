@@ -32,7 +32,7 @@ export class GameUI {
 
   _initDamagePool() {
     const layer = this._el('damage-layer');
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 28; i++) {
       const span = document.createElement('span');
       span.className = 'dmg-num';
       span.hidden = true;
@@ -41,7 +41,7 @@ export class GameUI {
         el: span,
         worldPos: null,
         life: 0,
-        maxLife: 0.75,
+        maxLife: 0.78,
         offsetY: 0,
         offsetX: 0
       });
@@ -50,6 +50,7 @@ export class GameUI {
 
   _bindDom() {
     this._el('btn-mute').addEventListener('click', () => this.actions.toggleMute());
+    this._el('btn-forge').addEventListener('click', () => this.openModal('armory'));
     this._el('btn-quests').addEventListener('click', () => this.openModal('quest'));
     this._el('btn-altar').addEventListener('click', () => this.openModal('altar'));
     this._el('btn-daily').addEventListener('click', () => this.openModal('daily'));
@@ -59,6 +60,24 @@ export class GameUI {
     this._el('btn-core-swap').addEventListener('click', () => this.actions.cycleCore());
     this._el('raid-banner').addEventListener('click', () => this.actions.onRaidBannerClick());
     this._el('interact-prompt').addEventListener('click', () => this.actions.interact());
+
+    this._el('btn-enter-landscape').addEventListener('click', async () => {
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else if (document.documentElement.webkitRequestFullscreen) {
+          document.documentElement.webkitRequestFullscreen();
+        }
+      } catch {
+        // Fallback when fullscreen is restricted
+      }
+      try {
+        await screen.orientation?.lock?.('landscape');
+      } catch {
+        // Orientation lock unsupported
+      }
+      this.actions.refreshViewportMode();
+    });
 
     this._el('modal-close').addEventListener('click', () => this.closeModal());
     this._el('modal-backdrop').addEventListener('click', (e) => {
@@ -91,7 +110,7 @@ export class GameUI {
     let joyId = null;
     let joyCenterX = 0;
     let joyCenterY = 0;
-    const maxR = 42;
+    const maxR = 40;
 
     joyZone.addEventListener('pointerdown', (e) => {
       if (joyId !== null) return;
@@ -182,9 +201,12 @@ export class GameUI {
     });
   }
 
-  setTouchUiMode(isTouch) {
-    document.body.classList.toggle('is-touch', Boolean(isTouch));
-    this._el('mobile-touch-ui').hidden = !isTouch;
+  setViewportFlags({ isPortrait, showTouchControls, isMobileViewport }) {
+    document.body.classList.toggle('is-portrait', Boolean(isPortrait));
+    document.body.classList.toggle('is-touch-landscape', Boolean(showTouchControls));
+    document.body.classList.toggle('is-mobile-viewport', Boolean(isMobileViewport));
+    this._el('portrait-lock-overlay').hidden = !isPortrait;
+    this._el('mobile-touch-ui').hidden = !showTouchControls;
   }
 
   spawnDamageNumber(worldPos, text, kind = 'normal') {
@@ -223,7 +245,7 @@ export class GameUI {
       if (this.hitMarkerTimer <= 0) this._el('hit-marker').className = 'hit-marker';
     }
 
-    const proj = new THREE_Vec3Fallback();
+    const proj = new Vec3Project();
     for (const d of this.dmgPool) {
       if (d.life <= 0) continue;
       d.life -= dt;
@@ -231,7 +253,7 @@ export class GameUI {
         d.el.hidden = true;
         continue;
       }
-      d.offsetY += dt * 44;
+      d.offsetY += dt * 46;
       proj.copy(d.worldPos).project(camera);
       if (proj.z > 1) {
         d.el.hidden = true;
@@ -265,10 +287,11 @@ export class GameUI {
     }
   }
 
-  updateHud({ save, hp, maxHp, cooldowns, activeIsland, nearestNpc, activeBoss, raidState, isAiming }) {
+  updateHud({ save, hp, maxHp, counterCritTimer, cooldowns, activeIsland, nearestNpc, activeBoss, raidState, isAiming }) {
     const reqXp = xpForLevel(save.level);
     this._el('hud-level').textContent = `LV. ${save.level}`;
     this._el('hud-awakened').hidden = !save.awakened;
+    this._el('hud-counter').hidden = !(counterCritTimer > 0);
     this._el('hud-gold-val').textContent = save.gold.toLocaleString();
 
     const buffPill = this._el('hud-starlight');
@@ -281,19 +304,15 @@ export class GameUI {
       buffPill.hidden = true;
     }
 
-    const hpPct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
-    this._el('hud-hp-fill').style.width = `${hpPct}%`;
+    this._el('hud-hp-fill').style.width = `${Math.max(0, Math.min(100, (hp / maxHp) * 100))}%`;
     this._el('hud-hp-text').textContent = `HP ${Math.ceil(hp)} / ${maxHp}`;
-
-    const xpPct = Math.max(0, Math.min(100, (save.xp / reqXp) * 100));
-    this._el('hud-xp-fill').style.width = `${xpPct}%`;
+    this._el('hud-xp-fill').style.width = `${Math.max(0, Math.min(100, (save.xp / reqXp) * 100))}%`;
     this._el('hud-xp-text').textContent = `XP ${save.xp} / ${reqXp}`;
 
     this._el('hud-blade-mast').textContent = `Lv. ${save.bladeMasteryLv}${save.bladeMasteryLv >= 50 ? ' ★' : ''}`;
     this._el('hud-blaster-mast').textContent = `Lv. ${save.blasterMasteryLv}${save.blasterMasteryLv >= 50 ? ' ★' : ''}`;
 
-    const rollChip = this._el('hud-free-rolls');
-    rollChip.hidden = save.freeRolls <= 0;
+    this._el('hud-free-rolls').hidden = save.freeRolls <= 0;
     this._el('hud-free-rolls-val').textContent = String(save.freeRolls);
 
     const todayStr = new Date().toISOString().slice(0, 10);
@@ -305,7 +324,6 @@ export class GameUI {
 
     this._el('btn-mute').textContent = save.settings.muted ? '🔇' : '🔊';
 
-    // Raid Banner
     const raidBanner = this._el('raid-banner');
     const raidText = this._el('raid-banner-text');
     if (raidState.active) {
@@ -314,12 +332,9 @@ export class GameUI {
     } else {
       raidBanner.classList.remove('is-live');
       const rem = Math.max(0, Math.ceil(raidState.secondsLeft));
-      const mm = Math.floor(rem / 60);
-      const ss = rem % 60;
-      raidText.textContent = `SKY-LEVIATHAN RAID: ${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+      raidText.textContent = `SKY-LEVIATHAN RAID: ${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
     }
 
-    // Active Boss Bar
     const bossBar = this._el('boss-bar');
     if (activeBoss && activeBoss.alive) {
       bossBar.hidden = false;
@@ -330,7 +345,6 @@ export class GameUI {
       bossBar.hidden = true;
     }
 
-    // Island & Quest Card
     this._el('hud-island-name').textContent = activeIsland.name.toUpperCase();
     this._el('hud-island-range').textContent = activeIsland.levelRange;
 
@@ -338,12 +352,10 @@ export class GameUI {
     if (q) {
       this._el('quest-title').textContent = q.title;
       const done = save.questProgress >= q.targetCount;
-      this._el('quest-prog').textContent = done
-        ? `READY! Return to Quest Board (!) or Claim`
-        : `${save.questProgress} / ${q.targetCount}`;
+      this._el('quest-prog').textContent = done ? 'READY! Open Quest Board' : `${save.questProgress} / ${q.targetCount}`;
     } else {
       this._el('quest-title').textContent = 'All Bounties Complete!';
-      this._el('quest-prog').textContent = 'Visit Quest Board (!) anytime';
+      this._el('quest-prog').textContent = 'Visit Quest Board anytime';
     }
 
     const blade = BLADES.find((b) => b.id === save.equippedBlade) || BLADES[0];
@@ -360,47 +372,61 @@ export class GameUI {
       el.classList.toggle('is-active', Number(el.getAttribute('data-slot')) === save.equippedSlot);
     });
 
-    // Crosshair state
     const ch = this._el('crosshair');
     ch.className = `crosshair${save.equippedSlot === 2 ? ' is-blaster' : ''}${isAiming ? ' is-aiming' : ''}`;
 
-    // Skill Labels & Locks
     const slot = save.equippedSlot;
     const xBox = this._el('skill-box-x');
     const xLock = this._el('sk-x-lock');
+    const cBox = this._el('skill-box-c');
+    const cLock = this._el('sk-c-lock');
+
     if (slot === 1) {
-      this._el('sk-lmb-name').textContent = '4-Hit Combo';
-      this._el('sk-rmb-name').textContent = 'Parry';
-      this._el('sk-z-name').textContent = 'Crescent';
-      this._el('sk-x-name').textContent = 'Blink Lunge';
-      const locked = save.bladeMasteryLv < 15;
-      xBox.classList.toggle('is-locked', locked);
-      xLock.hidden = !locked;
-      this._el('touch-btn-x')?.classList.toggle('is-locked', locked);
+      this._el('sk-lmb-name').textContent = blade.comboHits === 6 ? '6-Hit Flurry' : '4-Hit Combo';
+      this._el('sk-rmb-name').textContent = '0.35s Deflect';
+      this._el('sk-z-name').textContent = 'Crescent Gale';
+      this._el('sk-x-name').textContent = 'Iaido Flash';
+      this._el('sk-c-name').textContent = '1000-Cut';
+      const xLocked = save.bladeMasteryLv < 10;
+      const cLocked = save.bladeMasteryLv < 25;
+      xBox.classList.toggle('is-locked', xLocked);
+      xLock.textContent = 'M10';
+      xLock.hidden = !xLocked;
+      cBox.classList.toggle('is-locked', cLocked);
+      cLock.textContent = 'M25';
+      cLock.hidden = !cLocked;
+      this._el('touch-btn-x')?.classList.toggle('is-locked', xLocked);
+      this._el('touch-btn-c')?.classList.toggle('is-locked', cLocked);
     } else if (slot === 2) {
       this._el('sk-lmb-name').textContent = 'Rapid Fire';
       this._el('sk-rmb-name').textContent = 'Aim Zoom';
       this._el('sk-z-name').textContent = 'Scatter Blast';
       this._el('sk-x-name').textContent = 'Rail-Shot';
-      const locked = save.blasterMasteryLv < 15;
-      xBox.classList.toggle('is-locked', locked);
-      xLock.hidden = !locked;
-      this._el('touch-btn-x')?.classList.toggle('is-locked', locked);
+      this._el('sk-c-name').textContent = core.skills.c.name;
+      const xLocked = save.blasterMasteryLv < 15;
+      xBox.classList.toggle('is-locked', xLocked);
+      xLock.textContent = 'M15';
+      xLock.hidden = !xLocked;
+      cBox.classList.remove('is-locked');
+      cLock.hidden = true;
+      this._el('touch-btn-x')?.classList.toggle('is-locked', xLocked);
+      this._el('touch-btn-c')?.classList.remove('is-locked');
     } else {
       this._el('sk-lmb-name').textContent = 'Aether Bolt';
       this._el('sk-rmb-name').textContent = 'Guard Pulse';
       this._el('sk-z-name').textContent = core.skills.z.name;
       this._el('sk-x-name').textContent = core.skills.x.name;
+      this._el('sk-c-name').textContent = core.skills.c.name;
       xBox.classList.remove('is-locked');
       xLock.hidden = true;
+      cBox.classList.remove('is-locked');
+      cLock.hidden = true;
       this._el('touch-btn-x')?.classList.remove('is-locked');
+      this._el('touch-btn-c')?.classList.remove('is-locked');
     }
-    this._el('sk-c-name').textContent = core.skills.c.name;
     this._el('sk-f-name').textContent = core.skills.f.name;
 
-    // Cooldown overlays
-    const cdKeys = ['rmb', 'z', 'x', 'c', 'f'];
-    for (const k of cdKeys) {
+    for (const k of ['rmb', 'z', 'x', 'c', 'f']) {
       const rem = cooldowns[k] || 0;
       const el = this._el(`cd-${k}`);
       if (el) {
@@ -414,7 +440,6 @@ export class GameUI {
       }
     }
 
-    // Interact prompt
     const prompt = this._el('interact-prompt');
     if (nearestNpc) {
       prompt.hidden = false;
@@ -473,18 +498,11 @@ export class GameUI {
           </div>
         `;
       }).join('');
-
       body.querySelectorAll('[data-qaccept]').forEach((b) =>
-        b.addEventListener('click', () => {
-          this.actions.acceptQuest(b.getAttribute('data-qaccept'));
-          this.renderActiveModal();
-        })
+        b.addEventListener('click', () => { this.actions.acceptQuest(b.getAttribute('data-qaccept')); this.renderActiveModal(); })
       );
       body.querySelectorAll('[data-qclaim]').forEach((b) =>
-        b.addEventListener('click', () => {
-          this.actions.claimQuest(b.getAttribute('data-qclaim'));
-          this.renderActiveModal();
-        })
+        b.addEventListener('click', () => { this.actions.claimQuest(b.getAttribute('data-qclaim')); this.renderActiveModal(); })
       );
     } else if (this.activeModal === 'altar') {
       kicker.textContent = 'SHARD ALTAR // ELEMENTAL GACHA';
@@ -515,7 +533,7 @@ export class GameUI {
                   <span class="pill-tag">${c.rarity}</span>
                 </div>
                 <p style="margin:0;font-size:0.74rem;color:#a1a1aa">${c.desc}</p>
-                <div style="font-family:var(--font-mono);font-size:0.66rem;color:#d4d4d8">
+                <div style="font-family:var(--font-mono);font-size:0.65rem;color:#d4d4d8">
                   Z: ${c.skills.z.name} · X: ${c.skills.x.name} · C: ${c.skills.c.name} · F: ${c.skills.f.name}
                 </div>
                 <div style="margin-top:4px">
@@ -538,7 +556,7 @@ export class GameUI {
             <span class="pill-tag">${save.awakened ? 'Awakened ✓' : `Lv. ${save.level}/100`}</span>
           </div>
           <p style="margin:0;font-size:0.78rem;color:#a1a1aa">
-            Unlocks at Lv. 100 after reaching Eclipse Citadel. Permanently grants +35% Aether Core damage & a prismatic orbital halo.
+            Unlocks at Lv. 100. Permanently grants +35% Aether Core damage &amp; a radiant orbital halo.
           </p>
           ${
             save.awakened
@@ -547,7 +565,6 @@ export class GameUI {
           }
         </div>
       `;
-
       body.querySelector('#btn-roll-core')?.addEventListener('click', () => {
         const res = this.actions.rollShardAltar();
         if (res) {
@@ -558,42 +575,39 @@ export class GameUI {
           }
         }
       });
-
       body.querySelectorAll('[data-equip-core]').forEach((b) =>
-        b.addEventListener('click', () => {
-          this.actions.equipCore(b.getAttribute('data-equip-core'));
-          this.renderActiveModal();
-        })
+        b.addEventListener('click', () => { this.actions.equipCore(b.getAttribute('data-equip-core')); this.renderActiveModal(); })
       );
-
-      body.querySelector('#btn-awaken')?.addEventListener('click', () => {
-        this.actions.awakenCore();
-        this.renderActiveModal();
-      });
+      body.querySelector('#btn-awaken')?.addEventListener('click', () => { this.actions.awakenCore(); this.renderActiveModal(); });
     } else if (this.activeModal === 'armory') {
-      kicker.textContent = 'BLACKSMITH // BLADES & BLASTERS';
-      title.textContent = 'Armory Forge';
+      kicker.textContent = 'HAVEN SPIRE FORGE // SWORD MASTERY';
+      title.textContent = `Forgeable Blades & Blasters (${save.gold.toLocaleString()}G)`;
       body.innerHTML = `
-        <p style="margin:0;font-size:0.78rem;color:#a1a1aa">
-          Defeat Island Bosses to unlock blueprint forging. Reach Weapon Mastery Lv. 15 for [X] skills and Lv. 50 for Golden Weapon Trails!
-        </p>
-        <strong style="font-size:0.86rem">⚔ Blades (Mastery Lv. ${save.bladeMasteryLv})</strong>
+        <div class="ui-card" style="border-color:#34d399">
+          <strong style="color:#6ee7b7">⚔ Sword Mastery Lv. ${save.bladeMasteryLv} (${save.bladeMasteryXp}/${masteryXpForLevel(save.bladeMasteryLv)} XP)</strong>
+          <div style="font-family:var(--font-mono);font-size:0.68rem;color:#d4d4d8">
+            Lv. 1: [Z] Crescent Gale ✓ · Lv. 10: [X] Iaido Flash-Step ${save.bladeMasteryLv >= 10 ? '✓' : '🔒'} · Lv. 25: [C] Thousand-Cut Domain ${save.bladeMasteryLv >= 25 ? '✓' : '🔒'} · Lv. 50+: Awakened Blade Aura ${save.bladeMasteryLv >= 50 ? '★' : '🔒'}
+          </div>
+        </div>
+        <strong style="font-size:0.86rem">⚔ 5 Forgeable Damascus Blades (Unlock with Gold)</strong>
         <div class="ui-grid-2">
           ${BLADES.map((w) => {
             const owned = save.unlockedBlades.includes(w.id);
             const eq = save.equippedBlade === w.id;
-            const bossDone = !w.reqBoss || save.defeatedBosses.includes(w.reqBoss);
             return `
               <div class="ui-card" style="border-color:${eq ? '#ffffff' : 'var(--border)'}">
-                <div class="ui-row"><strong>${w.name}</strong><span class="pill-tag">${w.damage} DMG</span></div>
+                <div class="ui-row">
+                  <strong style="color:#${w.color.toString(16).padStart(6, '0')}">${w.name}</strong>
+                  <span class="pill-tag">${w.damage} DMG · ${w.comboHits}-Hit</span>
+                </div>
                 <p style="margin:0;font-size:0.74rem;color:#a1a1aa">${w.desc}</p>
                 <div style="margin-top:4px">
                   ${
                     eq
-                      ? '<span class="pill-tag">Equipped</span>'
+                      ? '<span class="pill-tag">Equipped ✓</span>'
                       : owned
-                      ? `<button type="button" class="ui-btn" data-eq-blade="${w.id}">Equip</button>`
-                      : `<button type="button" class="ui-btn ui-btn-primary" data-buy-blade="${w.id}" ${bossDone && save.gold >= w.cost ? '' : 'disabled'}>${bossDone ? `Forge (${w.cost}G)` : 'Defeat Island Boss'}</button>`
+                      ? `<button type="button" class="ui-btn" data-eq-blade="${w.id}">Equip Blade</button>`
+                      : `<button type="button" class="ui-btn ui-btn-primary" data-buy-blade="${w.id}" ${save.gold >= w.cost ? '' : 'disabled'}>Forge (${w.cost.toLocaleString()}G)</button>`
                   }
                 </div>
               </div>
@@ -601,7 +615,7 @@ export class GameUI {
           }).join('')}
         </div>
 
-        <strong style="font-size:0.86rem;margin-top:6px">⌖ Blasters (Mastery Lv. ${save.blasterMasteryLv})</strong>
+        <strong style="font-size:0.86rem;margin-top:6px">⌖ Secondary Aether Blasters (Mastery Lv. ${save.blasterMasteryLv})</strong>
         <div class="ui-grid-2">
           ${BLASTERS.map((w) => {
             const owned = save.unlockedBlasters.includes(w.id);
@@ -614,7 +628,7 @@ export class GameUI {
                 <div style="margin-top:4px">
                   ${
                     eq
-                      ? '<span class="pill-tag">Equipped</span>'
+                      ? '<span class="pill-tag">Equipped ✓</span>'
                       : owned
                       ? `<button type="button" class="ui-btn" data-eq-blaster="${w.id}">Equip</button>`
                       : `<button type="button" class="ui-btn ui-btn-primary" data-buy-blaster="${w.id}" ${bossDone && save.gold >= w.cost ? '' : 'disabled'}>${bossDone ? `Forge (${w.cost}G)` : 'Defeat Island Boss'}</button>`
@@ -625,7 +639,6 @@ export class GameUI {
           }).join('')}
         </div>
       `;
-
       body.querySelectorAll('[data-eq-blade]').forEach((b) =>
         b.addEventListener('click', () => { this.actions.equipBlade(b.getAttribute('data-eq-blade')); this.renderActiveModal(); })
       );
@@ -642,10 +655,10 @@ export class GameUI {
       kicker.textContent = 'CHARACTER ATTRIBUTES // STAT RESET';
       title.textContent = `Stat Allocation (${save.statPoints} Pts)`;
       const statDefs = [
-        { key: 'blade', label: 'Blade Mastery Power', desc: '+10% melee sword damage per point.' },
+        { key: 'blade', label: 'Blade Mastery Power', desc: '+10% melee sword & technique damage per point.' },
         { key: 'blaster', label: 'Blaster Precision', desc: '+10% firearm & headshot damage per point.' },
         { key: 'aether', label: 'Aether Resonance', desc: '+12% Elemental Core skill damage per point.' },
-        { key: 'vitality', label: 'Sky-Hunter Vitality', desc: '+25 Max HP & faster passive regen per point.' }
+        { key: 'vitality', label: 'Sky-Hunter Vitality', desc: '+28 Max HP & faster plaza regen per point.' }
       ];
       body.innerHTML = `
         <div class="ui-grid-2">
@@ -663,9 +676,9 @@ export class GameUI {
         <div class="ui-card">
           <div class="ui-row">
             <div>
-              <strong>Weapon Mastery Milestones</strong>
+              <strong>Mastery Progress</strong>
               <div style="font-size:0.76rem;color:#a1a1aa">
-                Blade: Lv. ${save.bladeMasteryLv} (${save.bladeMasteryXp}/${masteryXpForLevel(save.bladeMasteryLv)}) ·
+                Sword: Lv. ${save.bladeMasteryLv} (${save.bladeMasteryXp}/${masteryXpForLevel(save.bladeMasteryLv)}) ·
                 Blaster: Lv. ${save.blasterMasteryLv} (${save.blasterMasteryXp}/${masteryXpForLevel(save.blasterMasteryLv)})
               </div>
             </div>
@@ -675,14 +688,10 @@ export class GameUI {
           </div>
         </div>
       `;
-
       body.querySelectorAll('[data-add-stat]').forEach((b) =>
         b.addEventListener('click', () => { this.actions.allocateStat(b.getAttribute('data-add-stat')); this.renderActiveModal(); })
       );
-      body.querySelector('#btn-reset-stats')?.addEventListener('click', () => {
-        this.actions.resetStats();
-        this.renderActiveModal();
-      });
+      body.querySelector('#btn-reset-stats')?.addEventListener('click', () => { this.actions.resetStats(); this.renderActiveModal(); });
     } else if (this.activeModal === 'daily') {
       kicker.textContent = '7-DAY STREAK // DAILY SUPPLY CHEST';
       title.textContent = 'Daily Login Rewards';
@@ -710,11 +719,7 @@ export class GameUI {
           ${claimedToday ? `Day ${save.dailyStreak} Claimed Today ✓` : `Claim Day ${nextDay} Reward`}
         </button>
       `;
-
-      body.querySelector('#btn-claim-daily')?.addEventListener('click', () => {
-        this.actions.claimDaily();
-        this.renderActiveModal();
-      });
+      body.querySelector('#btn-claim-daily')?.addEventListener('click', () => { this.actions.claimDaily(); this.renderActiveModal(); });
     } else if (this.activeModal === 'travel') {
       kicker.textContent = 'SKY CHARTS // FAST TRAVEL';
       title.textContent = 'Floating Sky Islands & World Raid';
@@ -729,7 +734,7 @@ export class GameUI {
                   <strong>${isl.name}</strong>
                   <span class="pill-tag">${isl.levelRange}</span>
                 </div>
-                <p style="margin:0;font-size:0.75rem;color:#a1a1aa">Boss: ${isl.boss.name} (Lv. ${isl.boss.level}) · Unlocks ${isl.boss.unlockText}</p>
+                <p style="margin:0;font-size:0.75rem;color:#a1a1aa">Boss: ${isl.boss.name} (Lv. ${isl.boss.level})</p>
                 <button type="button" class="ui-btn ${unlocked ? 'ui-btn-primary' : ''}" data-warp="${isl.id}" ${unlocked ? '' : 'disabled'}>
                   ${unlocked ? `Warp to ${isl.name}` : `Requires Lv. ${isl.unlockLv}`}
                 </button>
@@ -748,12 +753,8 @@ export class GameUI {
           <button type="button" class="ui-btn ui-btn-primary" data-warp="raid_ring">Warp to Raid Ring</button>
         </div>
       `;
-
       body.querySelectorAll('[data-warp]').forEach((b) =>
-        b.addEventListener('click', () => {
-          this.actions.warpToIsland(b.getAttribute('data-warp'));
-          this.closeModal();
-        })
+        b.addEventListener('click', () => { this.actions.warpToIsland(b.getAttribute('data-warp')); this.closeModal(); })
       );
     } else if (this.activeModal === 'settings') {
       kicker.textContent = 'SYSTEM // PORTABLE SAVE CODE';
@@ -770,12 +771,12 @@ export class GameUI {
             <input id="set-sens" type="range" min="0.4" max="2.2" step="0.1" value="${save.settings.sensitivity}" />
           </label>
           <div class="ui-row">
-            <span style="font-size:0.76rem;color:#a1a1aa">Pointer Lock Aim (Desktop)</span>
-            <button id="set-plock-btn" type="button" class="ui-btn">${save.settings.pointerLock ? 'Enabled' : 'Drag Mode'}</button>
+            <span style="font-size:0.76rem;color:#a1a1aa">Mouse Look Mode</span>
+            <button id="set-plock-btn" type="button" class="ui-btn">${save.settings.pointerLock ? 'Click-to-Lock + Drag' : 'Click-and-Drag Only'}</button>
           </div>
           <div class="ui-row">
             <span style="font-size:0.76rem;color:#a1a1aa">Graphics Quality</span>
-            <button id="set-quality-btn" type="button" class="ui-btn">${save.settings.quality === 'performance' ? 'Performance' : 'High (Shadows)'}</button>
+            <button id="set-quality-btn" type="button" class="ui-btn">${save.settings.quality === 'performance' ? 'Performance' : 'High (Cel Bloom + Shadows)'}</button>
           </div>
         </div>
 
@@ -789,22 +790,10 @@ export class GameUI {
           </div>
         </div>
       `;
-
-      body.querySelector('#set-mute-btn').addEventListener('click', () => {
-        this.actions.toggleMute();
-        this.renderActiveModal();
-      });
-      body.querySelector('#set-sens').addEventListener('input', (e) => {
-        this.actions.setSensitivity(Number(e.target.value));
-      });
-      body.querySelector('#set-plock-btn').addEventListener('click', () => {
-        this.actions.togglePointerLock();
-        this.renderActiveModal();
-      });
-      body.querySelector('#set-quality-btn').addEventListener('click', () => {
-        this.actions.toggleQuality();
-        this.renderActiveModal();
-      });
+      body.querySelector('#set-mute-btn').addEventListener('click', () => { this.actions.toggleMute(); this.renderActiveModal(); });
+      body.querySelector('#set-sens').addEventListener('input', (e) => this.actions.setSensitivity(Number(e.target.value)));
+      body.querySelector('#set-plock-btn').addEventListener('click', () => { this.actions.togglePointerLock(); this.renderActiveModal(); });
+      body.querySelector('#set-quality-btn').addEventListener('click', () => { this.actions.toggleQuality(); this.renderActiveModal(); });
       body.querySelector('#btn-copy-save').addEventListener('click', async () => {
         const box = body.querySelector('#save-code-box');
         box.select();
@@ -830,7 +819,7 @@ export class GameUI {
   }
 }
 
-class THREE_Vec3Fallback {
+class Vec3Project {
   constructor() {
     this.x = 0;
     this.y = 0;

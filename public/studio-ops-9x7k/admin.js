@@ -268,7 +268,7 @@ ${faqs
         <p class="rotate-kicker">16:9 WIDESCREEN ARENA</p>
         <h2 id="rotate-heading" class="rotate-heading">Rotate Device to Landscape for 16:9 Combat</h2>
         <p class="rotate-sub">${safeTitle} is built for horizontal 16:9 play with dual-thumb controls.</p>
-        <button id="btn-landscape-fs" class="btn btn-primary rotate-cta" type="button">⛶ Play Fullscreen Landscape</button>
+        <button id="btn-landscape-fs" class="btn btn-primary rotate-cta" type="button">⛶ Enter Fullscreen Landscape</button>
         <a class="btn btn-ghost btn-sm rotate-back" href="../../">← Back to ZeroFrame</a>
       </div>
     </div>

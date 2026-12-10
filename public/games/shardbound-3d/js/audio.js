@@ -8,7 +8,7 @@ export class SoundEngine {
   setMuted(val) {
     this.muted = Boolean(val);
     if (this.master && this.ctx) {
-      this.master.gain.setValueAtTime(this.muted ? 0 : 0.32, this.ctx.currentTime);
+      this.master.gain.setValueAtTime(this.muted ? 0 : 0.34, this.ctx.currentTime);
     }
   }
 
@@ -22,7 +22,7 @@ export class SoundEngine {
       if (!AudioCtx) return false;
       this.ctx = new AudioCtx();
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.32;
+      this.master.gain.value = this.muted ? 0 : 0.34;
       this.master.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
@@ -42,7 +42,7 @@ export class SoundEngine {
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + duration);
     }
     gain.gain.setValueAtTime(0.001, t);
-    gain.gain.linearRampToValueAtTime(vol, t + Math.min(0.015, duration * 0.2));
+    gain.gain.linearRampToValueAtTime(vol, t + Math.min(0.014, duration * 0.2));
     gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
     osc.connect(gain);
     gain.connect(this.master);
@@ -76,23 +76,37 @@ export class SoundEngine {
   }
 
   playSlash(comboStep = 0) {
-    const pitch = 380 + comboStep * 75;
-    this._noise(0.11, 2200 + comboStep * 300, 0.28, 'bandpass');
-    this._tone(pitch, pitch * 0.45, 0.11, 'triangle', 0.2);
-  }
-
-  playHit(isCrit = false) {
-    this._noise(0.07, isCrit ? 2800 : 1200, isCrit ? 0.34 : 0.22, 'lowpass');
-    this._tone(isCrit ? 880 : 190, isCrit ? 1320 : 75, 0.09, isCrit ? 'sine' : 'square', 0.24);
-    if (isCrit) {
-      this._tone(1320, 1760, 0.14, 'triangle', 0.22, 0.03);
+    const pitch = 420 + comboStep * 85;
+    this._noise(0.11, 2400 + comboStep * 320, 0.28, 'bandpass');
+    this._tone(pitch, pitch * 0.42, 0.12, 'triangle', 0.22);
+    if (comboStep >= 3) {
+      this._tone(160, 58, 0.22, 'sawtooth', 0.28, 0.02);
     }
   }
 
-  playParryClang() {
-    this._tone(1180, 1560, 0.22, 'triangle', 0.34);
-    this._tone(1780, 920, 0.28, 'sine', 0.28, 0.02);
-    this._noise(0.09, 4200, 0.24, 'highpass');
+  playIaidoFlash() {
+    this._tone(1680, 2240, 0.09, 'sine', 0.26);
+    this._noise(0.16, 3800, 0.3, 'highpass');
+    this._tone(640, 180, 0.18, 'sawtooth', 0.24, 0.05);
+  }
+
+  playDomainHum() {
+    const freqs = [330, 495, 660, 990];
+    freqs.forEach((f, idx) => this._tone(f, f * 1.06, 0.42, 'triangle', 0.16, idx * 0.04));
+  }
+
+  playHit(isCrit = false) {
+    this._noise(0.07, isCrit ? 3000 : 1300, isCrit ? 0.34 : 0.22, 'lowpass');
+    this._tone(isCrit ? 920 : 190, isCrit ? 1420 : 72, 0.09, isCrit ? 'sine' : 'square', 0.24);
+    if (isCrit) {
+      this._tone(1380, 1840, 0.14, 'triangle', 0.22, 0.03);
+    }
+  }
+
+  playParryClang(perfect = true) {
+    this._tone(perfect ? 1420 : 920, perfect ? 1960 : 720, 0.26, 'triangle', perfect ? 0.38 : 0.22);
+    this._tone(perfect ? 2120 : 1240, 960, 0.3, 'sine', perfect ? 0.3 : 0.16, 0.015);
+    this._noise(0.1, 4600, 0.26, 'highpass');
   }
 
   playShot(blasterId = 'aether_revolver') {
@@ -135,12 +149,12 @@ export class SoundEngine {
   }
 
   playJump(doubleJump = false) {
-    this._tone(doubleJump ? 340 : 220, doubleJump ? 640 : 420, 0.12, 'sine', 0.18);
+    this._tone(doubleJump ? 360 : 230, doubleJump ? 680 : 440, 0.12, 'sine', 0.18);
   }
 
   playDash() {
-    this._noise(0.16, 1500, 0.24, 'bandpass');
-    this._tone(360, 190, 0.14, 'triangle', 0.18);
+    this._noise(0.16, 1700, 0.24, 'bandpass');
+    this._tone(380, 210, 0.14, 'triangle', 0.18);
   }
 
   playGold() {
@@ -153,10 +167,6 @@ export class SoundEngine {
     notes.forEach((n, i) => {
       this._tone(n, n * 1.01, 0.22, 'triangle', 0.26, i * 0.085);
     });
-  }
-
-  playGachaTick(step = 0) {
-    this._tone(520 + (step % 5) * 85, 480, 0.06, 'sine', 0.18);
   }
 
   playGachaReveal(isMythic = false) {
