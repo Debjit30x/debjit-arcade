@@ -7,9 +7,11 @@ import {
 const state = {
   games: [],
   current: null,
+  gameOrientation: 'adaptive',
   profile: {
     device: 'desktop',
-    orientation: 'landscape'
+    orientation: 'landscape',
+    isTouch: false
   }
 };
 
@@ -26,30 +28,55 @@ function getRequestedSlug() {
   return (params.get('game') || '').trim();
 }
 
+function getGameOrientation() {
+  return (
+    state.current?.orientation ||
+    document.querySelector('meta[name="game-orientation"]')?.getAttribute('content')?.trim() ||
+    'adaptive'
+  );
+}
+
 function detectDeviceProfile() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const portraitMedia =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(orientation: portrait)').matches;
-  const isPortrait = h > w || portraitMedia;
+  const isPortrait = h > w;
   const coarsePointer =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(pointer: coarse)').matches;
-  const isTouchPrimary = (navigator.maxTouchPoints || 0) > 0 || coarsePointer;
-  const isMobile = isPortrait || (isTouchPrimary && w < 900);
+  const finePointer =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: fine)').matches;
+  const isTouchDevice = coarsePointer || (!finePointer && (navigator.maxTouchPoints || 0) > 0);
+  const isNarrowPortrait = isPortrait && w <= 900;
+  const isMobile = isTouchDevice
+    ? (w < 1024 || Math.min(w, h) <= 600 || isPortrait)
+    : (isPortrait ? w <= 900 : Math.min(w, h) <= 500);
 
   return {
     device: isMobile ? 'mobile' : 'desktop',
-    orientation: isPortrait ? 'portrait' : 'landscape'
+    orientation: isPortrait ? 'portrait' : 'landscape',
+    isTouch: isTouchDevice
   };
 }
 
 function applyViewportMode({ notifyIframe = false } = {}) {
   const profile = detectDeviceProfile();
+  const gameOrientation = getGameOrientation();
   state.profile = profile;
+  state.gameOrientation = gameOrientation;
+
   document.body.dataset.deviceMode = profile.device;
   document.body.dataset.orientation = profile.orientation;
+  document.body.dataset.gameOrientation = gameOrientation;
+
+  const rotateOverlay = document.getElementById('rotate-overlay');
+  if (rotateOverlay) {
+    const showRotate =
+      gameOrientation === 'landscape' &&
+      profile.device === 'mobile' &&
+      window.innerHeight > window.innerWidth;
+    rotateOverlay.hidden = !showRotate;
+  }
 
   if (notifyIframe) {
     const iframe = document.getElementById('game-frame');
@@ -59,6 +86,8 @@ function applyViewportMode({ notifyIframe = false } = {}) {
           type: 'ZEROFRAME_VIEWPORT',
           device: profile.device,
           orientation: profile.orientation,
+          gameOrientation,
+          isTouch: profile.isTouch,
           width: window.innerWidth,
           height: window.innerHeight
         },
@@ -76,6 +105,7 @@ function buildIframeSrc(gamePath, extraParams = {}) {
   const params = new URLSearchParams({
     device: state.profile.device,
     orientation: state.profile.orientation,
+    gameOrientation: getGameOrientation(),
     ...extraParams
   });
   return `${base}${sep}${params.toString()}`;
@@ -130,6 +160,27 @@ async function toggleFullscreen() {
   } catch {
     // Some mobile browsers restrict programmatic fullscreen
   }
+}
+
+async function enterFullscreenLandscape() {
+  try {
+    if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    } else if (document.documentElement.webkitRequestFullscreen) {
+      document.documentElement.webkitRequestFullscreen();
+    }
+  } catch {
+    // Fallback gracefully on iOS Safari or restricted webviews
+  }
+
+  try {
+    await screen.orientation?.lock?.('landscape');
+  } catch {
+    // Orientation lock only works in fullscreen on supported browsers
+  }
+
+  applyViewportMode({ notifyIframe: true });
+  focusGameFrame();
 }
 
 function renderQuickSwitch() {
@@ -233,6 +284,9 @@ async function init() {
   };
   window.addEventListener('resize', onViewportChange, { passive: true });
   window.addEventListener('orientationchange', onViewportChange, { passive: true });
+  if (screen.orientation && typeof screen.orientation.addEventListener === 'function') {
+    screen.orientation.addEventListener('change', onViewportChange);
+  }
 
   const iframe = document.getElementById('game-frame');
   const overlay = document.getElementById('stage-overlay');
@@ -241,6 +295,7 @@ async function init() {
     iframe.addEventListener('load', () => {
       if (state.current && iframe.src && !iframe.src.endsWith('about:blank')) {
         overlay.hidden = true;
+        applyViewportMode({ notifyIframe: true });
         if (state.profile.device === 'desktop') {
           focusGameFrame();
           setTimeout(focusGameFrame, 80);
@@ -271,6 +326,7 @@ async function init() {
 
   const btnFullscreen = document.getElementById('btn-fullscreen');
   const btnMobileFullscreen = document.getElementById('btn-mobile-fullscreen');
+  const btnLandscapeFs = document.getElementById('btn-landscape-fs');
   const canFullscreen = Boolean(
     document.fullscreenEnabled || document.webkitFullscreenEnabled
   );
@@ -284,11 +340,26 @@ async function init() {
       btnMobileFullscreen.addEventListener('click', toggleFullscreen);
     }
   }
+  if (btnLandscapeFs) {
+    btnLandscapeFs.addEventListener('click', enterFullscreenLandscape);
+  }
 
-  document.addEventListener('fullscreenchange', updateFullscreenButtons);
-  document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
+  document.addEventListener('fullscreenchange', () => {
+    updateFullscreenButtons();
+    applyViewportMode({ notifyIframe: true });
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    updateFullscreenButtons();
+    applyViewportMode({ notifyIframe: true });
+  });
 
   window.addEventListener('keydown', (e) => {
+    if (
+      state.current?.slug === 'shardbound-3d' ||
+      getGameOrientation() === 'landscape'
+    ) {
+      return;
+    }
     if (
       e.key.toLowerCase() === 'f' &&
       !e.ctrlKey &&

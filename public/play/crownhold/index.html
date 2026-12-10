@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="site-base" content="../../" />
     <meta name="game-slug" content="crownhold" />
+    <meta name="game-orientation" content="adaptive" />
     <meta name="description" content="Command your royal legions in Crownhold, a fast-paced 3D tactical territory enclosure game. Link your blue castle towers to deploy marching soldiers, capture neutral strongholds, and close triangular loops to trigger golden enclosure shockwaves that seize enemy towers inside. Outsmart rival Red and Gold factions across 60 campaign battles." />
     <meta name="theme-color" content="#09090B" />
     <meta property="og:type" content="website" />
@@ -62,18 +63,35 @@
 }
     </script>
   </head>
-  <body class="player-page">
+  <body class="player-page" data-game-orientation="adaptive">
     <script>
       (function () {
         var w = window.innerWidth;
         var h = window.innerHeight;
-        var isPortrait = h > w || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
-        var isTouch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-        var isMobile = isPortrait || (isTouch && w < 900);
+        var isPortrait = h > w;
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        var isTouch = coarse || (!fine && (navigator.maxTouchPoints || 0) > 0);
+        var isMobile = isTouch ? (w < 1024 || Math.min(w, h) <= 600 || isPortrait) : (isPortrait ? w <= 900 : Math.min(w, h) <= 500);
         document.body.dataset.deviceMode = isMobile ? 'mobile' : 'desktop';
         document.body.dataset.orientation = isPortrait ? 'portrait' : 'landscape';
+        document.body.dataset.gameOrientation = 'adaptive';
       })();
     </script>
+
+    <div id="rotate-overlay" class="rotate-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="rotate-heading">
+      <div class="rotate-card">
+        <svg class="rotate-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="14" y="6" width="20" height="36" rx="3.5" />
+          <circle cx="24" cy="36" r="1.4" fill="currentColor" />
+        </svg>
+        <p class="rotate-kicker">16:9 WIDESCREEN ARENA</p>
+        <h2 id="rotate-heading" class="rotate-heading">Rotate Device to Landscape for 16:9 Combat</h2>
+        <p class="rotate-sub">Crownhold is built for horizontal 16:9 play with dual-thumb controls.</p>
+        <button id="btn-landscape-fs" class="btn btn-primary rotate-cta" type="button">⛶ Play Fullscreen Landscape</button>
+        <a class="btn btn-ghost btn-sm rotate-back" href="../../">← Back to ZeroFrame</a>
+      </div>
+    </div>
 
     <div class="mobile-floating-bar" aria-label="Mobile quick controls">
       <a class="floating-pill" href="../../" aria-label="Back to Games">←</a>

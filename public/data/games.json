@@ -3,10 +3,11 @@
     "name": "ZEROFRAME",
     "tagline": "INSTANT BROWSER GAMES // ZERO ADS",
     "url": "https://zeroframeplay.pages.dev",
-    "updatedAt": "2026-12-10T07:32:20.980Z"
+    "updatedAt": "2026-12-10T13:07:35.985Z"
   },
   "genres": [
     "All",
+    "RPG",
     "Arcade",
     "Strategy",
     "Runner",
@@ -15,10 +16,65 @@
   ],
   "games": [
     {
+      "id": "shardbound-3d",
+      "slug": "shardbound-3d",
+      "title": "ShardBound 3D",
+      "genre": "RPG",
+      "category": "RPG",
+      "orientation": "landscape",
+      "tags": [
+        "RPG",
+        "Action",
+        "3D",
+        "WebGL",
+        "Open World",
+        "Boss Rush"
+      ],
+      "description": "Master Blade & Blaster hybrid combat, 5 Elemental Cores, and Elemental Resonance combos across 4 floating sky islands. Battle Lv. 1–100 bosses, join 15-minute Sky-Leviathan raids, and claim Daily Supply Chests directly in 16:9 WebGL.",
+      "longDescription": "ShardBound 3D is an original 16:9 third-person 3D Action RPG built from the ground up in procedural Three.js WebGL with zero external asset bloat, loading swiftly on desktop and mobile browsers alike. You enter the clouds immediately on Haven Spire with the Steel Katana, Aether Revolver, and starter Pyro Core already equipped, facing three nearby Sky-Bandits marked by a pulsing golden waypoint so combat ignites within your first three seconds.\n\nSwap instantaneously between three active combat slots during every skirmish. Slot [1] unleashes fast four-hit Blade combos, crescent slash arcs, ranged Crescent Waves [Z], Blink Lunge [X], and a timed Right-Click Parry stance that deflects incoming enemy projectiles back at amplified power while stunning melee attackers. Slot [2] switches to over-the-shoulder Blaster precision with rapid-fire tracers, crisp crosshair hit-markers, 1.5x Headshot Crits, Scatter Blast knockback [Z], and Piercing Rail-Shots [X]. Slot [3] channels one of five Bound Aether Cores—Pyro, Cryo, Volt, Gale, or Mythic 2% Void—rolled at the Shard Altar with earned Gold. Chaining Cryo freeze skills into Volt attacks triggers devastating Overload Shatter explosions, while pulling foes into a Gale Cyclone Vortex and igniting them with Pyro unleashes a burning Firestorm Resonance.\n\nProgress from Level 1 to Level 100 across four interconnected floating sky islands: Haven Spire (Lv. 1–20, featuring Quest Board, Shard Altar, Armory Blacksmith, Stat Reset Sage, and Captain Vane), Frostpeak Atoll (Lv. 20–45 and The Frost Warden), Cinder Crag (Lv. 45–75 and Ignis Colossus), and Eclipse Citadel (Lv. 75–100 and Archon Malakor). Defeating each island boss unlocks new signature Blades and Blasters in the Armory, while every hit builds separate Blade Mastery and Blaster Mastery gauges that unlock [X] skills at Mastery Lv. 15 and golden weapon trails at Lv. 50.\n\nEvery 15 minutes, a live HUD raid timer summons the colossal Sky-Leviathan into the central cloud sea, rewarding challengers with bonus Gold and a Starlight Shard (+15% all-damage buff). Paired with a 7-day escalating Daily Supply Chest (awarding free Shard Altar rolls on Day 3 and Day 7), Core Awakening prestige at Lv. 100, manual stat allocation with Gold-paid resets, automatic local saving, and portable Copy/Import Save Codes, ShardBound 3D delivers a complete sky-fantasy Action RPG directly in your browser.",
+      "proTips": [
+        "Watch for melee windups and incoming energy orbs to trigger a timed Right-Click Parry—deflected projectiles deal 2.4x counter damage and immediately advance Parry bounties.",
+        "Quick-swap unlocked Elemental Cores with Q in mid-combat: freeze clusters with Cryo Glacial Nova and follow up with Volt Thunder Surge to detonate Overload Shatter AOE bursts.",
+        "Level both Blade Mastery and Blaster Mastery through consistent hits to unlock Blink Lunge and Piercing Rail-Shot at Mastery Lv. 15 and permanent golden trails at Lv. 50.",
+        "Check the Daily Supply Chest on Day 3 and Day 7 for free Shard Altar rolls, and click the live Sky-Leviathan Raid banner every 15 minutes to earn your +15% Starlight Shard damage buff."
+      ],
+      "faqs": [
+        {
+          "question": "How do Blade, Blaster, and Elemental Core combat & Resonance work?",
+          "answer": "Press 1 for Blade melee combos, Z/X skills, and timed Right-Click Parry deflects; press 2 for rapid-fire Blaster precision with 1.5x headshot crits; and press 3 (or Z/X/C/F) to unleash your equipped Aether Core. Hitting a Cryo-frozen foe with Volt triggers Overload Shatter, while hitting a Gale-vortexed foe with Pyro triggers Firestorm."
+        },
+        {
+          "question": "How do I unlock Frostpeak Atoll, Cinder Crag, Eclipse Citadel, and Core Awakening?",
+          "answer": "Level up by defeating enemies, bosses, and Quest Board bounties to unlock each Sky-Gate bridge at Lv. 20 (Frostpeak Atoll), Lv. 45 (Cinder Crag), and Lv. 75 (Eclipse Citadel). Reaching Lv. 100 lets you unlock Core Awakening at the Shard Altar for +35% Elemental Core power and an orbital halo."
+        },
+        {
+          "question": "When does the Sky-Leviathan Raid spawn and what does it drop?",
+          "answer": "A live countdown timer in the top-center HUD spawns the Sky-Leviathan every 15 minutes above the Sky-Sea Raid Ring. Click the live banner to warp directly to the arena and earn bonus Gold plus a Starlight Shard granting +15% all-damage."
+        },
+        {
+          "question": "How does saving and cross-device transfer work in ShardBound 3D?",
+          "answer": "Progress saves automatically in your browser under localStorage (zeroframe_shardbound_save_v1). Open the Settings (gear) menu anytime to copy a portable SB3D1 Save Code or import a code onto another browser or device."
+        }
+      ],
+      "controls": {
+        "desktop": "WASD / Arrows move, Space jump/double-jump, Left Click attack/shoot (hold for Blaster), Right Click parry/aim zoom, 1/2/3 switch Blade/Blaster/Core, Q quick-swap Core, Z/X/C skills, F dash/flight, E interact, M mute.",
+        "mobile": "Rotate to landscape 16:9: left-thumb virtual joystick moves, right-side drag rotates camera, bottom-right action arc triggers ATK, PARRY, Z, X, C, DASH, and JUMP, and top-center pills switch 1/2/3 loadouts."
+      },
+      "cover": "games/shardbound-3d/thumb.png",
+      "path": "games/shardbound-3d/index.html",
+      "aspect": "16:9",
+      "featured": true,
+      "hidden": false,
+      "addedAt": "2026-12-10",
+      "order": 1
+    },
+    {
       "id": "bus-rush-3d",
       "slug": "bus-rush-3d",
       "title": "Bus Rush 3D",
       "genre": "Arcade",
+      "category": "Arcade",
+      "orientation": "adaptive",
       "tags": [
         "3D",
         "Arcade",
@@ -59,16 +115,18 @@
       "cover": "assets/covers/bus-rush-3d.png",
       "path": "games/bus-rush-3d/index.html",
       "aspect": "16:9",
-      "featured": true,
+      "featured": false,
       "hidden": false,
       "addedAt": "2026-12-10",
-      "order": 1
+      "order": 2
     },
     {
       "id": "crownhold",
       "slug": "crownhold",
       "title": "Crownhold",
       "genre": "Strategy",
+      "category": "Strategy",
+      "orientation": "adaptive",
       "tags": [
         "Strategy",
         "Tactical",
@@ -112,13 +170,15 @@
       "featured": false,
       "hidden": false,
       "addedAt": "2026-12-10",
-      "order": 2
+      "order": 3
     },
     {
       "id": "glacier-rush-3d",
       "slug": "glacier-rush-3d",
       "title": "Glacier Rush 3D",
       "genre": "Runner",
+      "category": "Runner",
+      "orientation": "adaptive",
       "tags": [
         "3D",
         "Endless Runner",
@@ -162,13 +222,15 @@
       "featured": false,
       "hidden": false,
       "addedAt": "2026-12-10",
-      "order": 3
+      "order": 4
     },
     {
       "id": "mochi-cat-dance",
       "slug": "mochi-cat-dance",
       "title": "Mochi Cat Dance",
       "genre": "Rhythm",
+      "category": "Rhythm",
+      "orientation": "adaptive",
       "tags": [
         "Music",
         "Rhythm",
@@ -212,13 +274,15 @@
       "featured": false,
       "hidden": false,
       "addedAt": "2026-12-10",
-      "order": 4
+      "order": 5
     },
     {
       "id": "magnetic-nut-bolt-trail",
       "slug": "magnetic-nut-bolt-trail",
       "title": "Magnetic Nut & Bolt Trail",
       "genre": "Puzzle",
+      "category": "Puzzle",
+      "orientation": "adaptive",
       "tags": [
         "3D",
         "Arcade",
@@ -262,7 +326,7 @@
       "featured": false,
       "hidden": false,
       "addedAt": "2026-12-10",
-      "order": 5
+      "order": 6
     }
   ]
 }

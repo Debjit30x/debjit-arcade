@@ -761,7 +761,7 @@ body.player-page {
 
 .switcher-strip {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -879,8 +879,91 @@ body.player-page[data-device-mode='mobile'] .mobile-floating-bar {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
-  z-index: 120;
+  z-index: 160;
   pointer-events: auto;
+}
+
+/* Portrait-Lock Landscape Prompt Overlay (only for orientation: "landscape" on mobile portrait) */
+.rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(9, 9, 11, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.rotate-card {
+  width: 100%;
+  max-width: 380px;
+  background: #121216;
+  border: 1px solid #27272A;
+  border-radius: 18px;
+  padding: 28px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.rotate-icon {
+  width: 48px;
+  height: 48px;
+  color: #FFFFFF;
+  animation: rotateDeviceHint 2.4s ease-in-out infinite;
+}
+
+@keyframes rotateDeviceHint {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 75% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.rotate-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #A1A1AA;
+}
+
+.rotate-heading {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.rotate-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #A1A1AA;
+}
+
+.rotate-cta {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.rotate-back {
+  width: 100%;
+}
+
+body.player-page[data-device-mode='mobile'][data-game-orientation='landscape'] .theater-stage {
+  width: 100dvw;
+  height: 100dvh;
+  aspect-ratio: auto;
 }
 
 .floating-pill {
@@ -1397,13 +1480,15 @@ body.player-page[data-device-mode='mobile'] .mobile-floating-bar {
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
+@media (max-width: 1200px) {
+  .switcher-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1080px) {
   .games-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .switcher-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .drawer-grid {

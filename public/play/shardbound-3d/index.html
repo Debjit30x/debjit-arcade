@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="site-base" content="../../" />
+    <meta name="game-slug" content="shardbound-3d" />
+    <meta name="game-orientation" content="landscape" />
+    <meta name="description" content="Master Blade &amp; Blaster hybrid combat, 5 Elemental Cores, and Elemental Resonance combos across 4 floating sky islands. Battle Lv. 1–100 bosses, join 15-minute Sky-Leviathan raids, and claim Daily Supply Chests directly in 16:9 WebGL." />
+    <meta name="theme-color" content="#09090B" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ZeroFrame" />
+    <meta property="og:title" content="ShardBound 3D — Play Free on ZeroFrame" />
+    <meta property="og:description" content="Master Blade &amp; Blaster hybrid combat, 5 Elemental Cores, and Elemental Resonance combos across 4 floating sky islands. Battle Lv. 1–100 bosses, join 15-minute Sky-Leviathan raids, and claim Daily Supply Chests directly in 16:9 WebGL." />
+    <meta property="og:url" content="https://zeroframeplay.pages.dev/play/shardbound-3d/" />
+    <meta property="og:image" content="https://zeroframeplay.pages.dev/games/shardbound-3d/thumb.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ShardBound 3D — Play Free on ZeroFrame" />
+    <meta name="twitter:description" content="Master Blade &amp; Blaster hybrid combat, 5 Elemental Cores, and Elemental Resonance combos across 4 floating sky islands. Battle Lv. 1–100 bosses, join 15-minute Sky-Leviathan raids, and claim Daily Supply Chests directly in 16:9 WebGL." />
+    <meta name="twitter:image" content="https://zeroframeplay.pages.dev/games/shardbound-3d/thumb.png" />
+    <link rel="canonical" href="https://zeroframeplay.pages.dev/play/shardbound-3d/" />
+    <title>ShardBound 3D — Play Free on ZeroFrame</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <link rel="stylesheet" href="../../assets/css/style.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do Blade, Blaster, and Elemental Core combat & Resonance work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Press 1 for Blade melee combos, Z/X skills, and timed Right-Click Parry deflects; press 2 for rapid-fire Blaster precision with 1.5x headshot crits; and press 3 (or Z/X/C/F) to unleash your equipped Aether Core. Hitting a Cryo-frozen foe with Volt triggers Overload Shatter, while hitting a Gale-vortexed foe with Pyro triggers Firestorm."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I unlock Frostpeak Atoll, Cinder Crag, Eclipse Citadel, and Core Awakening?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Level up by defeating enemies, bosses, and Quest Board bounties to unlock each Sky-Gate bridge at Lv. 20 (Frostpeak Atoll), Lv. 45 (Cinder Crag), and Lv. 75 (Eclipse Citadel). Reaching Lv. 100 lets you unlock Core Awakening at the Shard Altar for +35% Elemental Core power and an orbital halo."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When does the Sky-Leviathan Raid spawn and what does it drop?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A live countdown timer in the top-center HUD spawns the Sky-Leviathan every 15 minutes above the Sky-Sea Raid Ring. Click the live banner to warp directly to the arena and earn bonus Gold plus a Starlight Shard granting +15% all-damage."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does saving and cross-device transfer work in ShardBound 3D?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Progress saves automatically in your browser under localStorage (zeroframe_shardbound_save_v1). Open the Settings (gear) menu anytime to copy a portable SB3D1 Save Code or import a code onto another browser or device."
+      }
+    }
+  ]
+}
+    </script>
+  </head>
+  <body class="player-page" data-game-orientation="landscape">
+    <script>
+      (function () {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        var isPortrait = h > w;
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        var isTouch = coarse || (!fine && (navigator.maxTouchPoints || 0) > 0);
+        var isMobile = isTouch ? (w < 1024 || Math.min(w, h) <= 600 || isPortrait) : (isPortrait ? w <= 900 : Math.min(w, h) <= 500);
+        document.body.dataset.deviceMode = isMobile ? 'mobile' : 'desktop';
+        document.body.dataset.orientation = isPortrait ? 'portrait' : 'landscape';
+        document.body.dataset.gameOrientation = 'landscape';
+      })();
+    </script>
+
+    <div id="rotate-overlay" class="rotate-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="rotate-heading">
+      <div class="rotate-card">
+        <svg class="rotate-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="14" y="6" width="20" height="36" rx="3.5" />
+          <circle cx="24" cy="36" r="1.4" fill="currentColor" />
+        </svg>
+        <p class="rotate-kicker">16:9 WIDESCREEN ARENA</p>
+        <h2 id="rotate-heading" class="rotate-heading">Rotate Device to Landscape for 16:9 Combat</h2>
+        <p class="rotate-sub">ShardBound 3D is built for horizontal 16:9 play with dual-thumb controls.</p>
+        <button id="btn-landscape-fs" class="btn btn-primary rotate-cta" type="button">⛶ Play Fullscreen Landscape</button>
+        <a class="btn btn-ghost btn-sm rotate-back" href="../../">← Back to ZeroFrame</a>
+      </div>
+    </div>
+
+    <div class="mobile-floating-bar" aria-label="Mobile quick controls">
+      <a class="floating-pill" href="../../" aria-label="Back to Games">←</a>
+      <button
+        id="btn-mobile-fullscreen"
+        class="floating-pill"
+        type="button"
+        aria-label="Toggle Fullscreen"
+        title="Fullscreen"
+      >
+        ⛶
+      </button>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../../" aria-label="ZeroFrame Home">
+          <img class="brand-logo" src="../../assets/logo.svg" alt="" width="34" height="34" />
+          <span class="brand-text">ZEROFRAME</span>
+        </a>
+        <nav class="header-nav" aria-label="Primary Navigation">
+          <a class="header-nav-link" href="../../">Games</a>
+          <a class="header-nav-link" href="../../faq/">FAQ</a>
+          <a class="header-nav-link" href="../../about/">About</a>
+          <a class="header-nav-link" href="../../contact/">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="player-main">
+      <section class="cinema-shell" aria-label="Game Theater">
+        <div id="theater-stage" class="theater-stage">
+          <div id="stage-overlay" class="stage-overlay">
+            <div class="loading-bar" aria-hidden="true"></div>
+            <span id="stage-overlay-text">LOADING SHARDBOUND 3D...</span>
+          </div>
+          <iframe
+            id="game-frame"
+            class="game-iframe"
+            title="ShardBound 3D — Playable Build"
+            allow="fullscreen; autoplay; gamepad; pointer-lock"
+            allowfullscreen
+            loading="eager"
+          ></iframe>
+        </div>
+
+        <div class="theater-bar">
+          <div class="theater-bar-left">
+            <a class="btn btn-ghost btn-sm" href="../../" title="Back to catalog">← Back</a>
+            <h1 id="player-title" class="theater-title">ShardBound 3D</h1>
+            <span id="player-genre" class="genre-pill">RPG</span>
+          </div>
+
+          <div class="theater-bar-right" role="toolbar" aria-label="Player Controls">
+            <button
+              id="btn-controls"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              aria-expanded="false"
+              aria-controls="controls-drawer"
+            >
+              Controls
+            </button>
+            <button
+              id="btn-reload"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              title="Reload game"
+            >
+              ↻ Reload
+            </button>
+            <button
+              id="btn-fullscreen"
+              type="button"
+              class="btn btn-primary btn-sm"
+              title="Toggle fullscreen (F)"
+            >
+              ⛶ Fullscreen
+            </button>
+          </div>
+        </div>
+
+        <div id="controls-drawer" class="controls-drawer" hidden>
+          <div class="drawer-grid">
+            <div class="drawer-card">
+              <p class="drawer-label">About</p>
+              <p id="dossier-desc" class="drawer-text">Master Blade &amp; Blaster hybrid combat, 5 Elemental Cores, and Elemental Resonance combos across 4 floating sky islands. Battle Lv. 1–100 bosses, join 15-minute Sky-Leviathan raids, and claim Daily Supply Chests directly in 16:9 WebGL.</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Desktop Controls</p>
+              <p id="controls-desktop" class="drawer-text">WASD / Arrows move, Space jump/double-jump, Left Click attack/shoot (hold for Blaster), Right Click parry/aim zoom, 1/2/3 switch Blade/Blaster/Core, Q quick-swap Core, Z/X/C skills, F dash/flight, E interact, M mute.</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Mobile Controls</p>
+              <p id="controls-mobile" class="drawer-text">Rotate to landscape 16:9: left-thumb virtual joystick moves, right-side drag rotates camera, bottom-right action arc triggers ATK, PARRY, Z, X, C, DASH, and JUMP, and top-center pills switch 1/2/3 loadouts.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="switcher-section" aria-label="More Games">
+        <div class="switcher-head">
+          <h2 class="switcher-heading">More Games</h2>
+          <a class="btn btn-ghost btn-sm" href="../../">View All</a>
+        </div>
+        <div id="switcher-strip" class="switcher-strip"></div>
+      </section>
+
+      <article class="game-article" aria-label="ShardBound 3D Guide and FAQ">
+        <section class="article-panel">
+          <p class="article-kicker">Game Overview // RPG</p>
+          <h2 class="article-heading">About ShardBound 3D</h2>
+          <div class="article-copy">
+            <p>ShardBound 3D is an original 16:9 third-person 3D Action RPG built from the ground up in procedural Three.js WebGL with zero external asset bloat, loading swiftly on desktop and mobile browsers alike. You enter the clouds immediately on Haven Spire with the Steel Katana, Aether Revolver, and starter Pyro Core already equipped, facing three nearby Sky-Bandits marked by a pulsing golden waypoint so combat ignites within your first three seconds.</p>
+            <p>Swap instantaneously between three active combat slots during every skirmish. Slot [1] unleashes fast four-hit Blade combos, crescent slash arcs, ranged Crescent Waves [Z], Blink Lunge [X], and a timed Right-Click Parry stance that deflects incoming enemy projectiles back at amplified power while stunning melee attackers. Slot [2] switches to over-the-shoulder Blaster precision with rapid-fire tracers, crisp crosshair hit-markers, 1.5x Headshot Crits, Scatter Blast knockback [Z], and Piercing Rail-Shots [X]. Slot [3] channels one of five Bound Aether Cores—Pyro, Cryo, Volt, Gale, or Mythic 2% Void—rolled at the Shard Altar with earned Gold. Chaining Cryo freeze skills into Volt attacks triggers devastating Overload Shatter explosions, while pulling foes into a Gale Cyclone Vortex and igniting them with Pyro unleashes a burning Firestorm Resonance.</p>
+            <p>Progress from Level 1 to Level 100 across four interconnected floating sky islands: Haven Spire (Lv. 1–20, featuring Quest Board, Shard Altar, Armory Blacksmith, Stat Reset Sage, and Captain Vane), Frostpeak Atoll (Lv. 20–45 and The Frost Warden), Cinder Crag (Lv. 45–75 and Ignis Colossus), and Eclipse Citadel (Lv. 75–100 and Archon Malakor). Defeating each island boss unlocks new signature Blades and Blasters in the Armory, while every hit builds separate Blade Mastery and Blaster Mastery gauges that unlock [X] skills at Mastery Lv. 15 and golden weapon trails at Lv. 50.</p>
+            <p>Every 15 minutes, a live HUD raid timer summons the colossal Sky-Leviathan into the central cloud sea, rewarding challengers with bonus Gold and a Starlight Shard (+15% all-damage buff). Paired with a 7-day escalating Daily Supply Chest (awarding free Shard Altar rolls on Day 3 and Day 7), Core Awakening prestige at Lv. 100, manual stat allocation with Gold-paid resets, automatic local saving, and portable Copy/Import Save Codes, ShardBound 3D delivers a complete sky-fantasy Action RPG directly in your browser.</p>
+          </div>
+          <div class="article-controls-row">
+            <div class="drawer-card">
+              <p class="drawer-label">Desktop Controls</p>
+              <p class="drawer-text">WASD / Arrows move, Space jump/double-jump, Left Click attack/shoot (hold for Blaster), Right Click parry/aim zoom, 1/2/3 switch Blade/Blaster/Core, Q quick-swap Core, Z/X/C skills, F dash/flight, E interact, M mute.</p>
+            </div>
+            <div class="drawer-card">
+              <p class="drawer-label">Mobile Controls</p>
+              <p class="drawer-text">Rotate to landscape 16:9: left-thumb virtual joystick moves, right-side drag rotates camera, bottom-right action arc triggers ATK, PARRY, Z, X, C, DASH, and JUMP, and top-center pills switch 1/2/3 loadouts.</p>
+            </div>
+          </div>
+        </section>
+        <section class="article-panel" aria-label="ShardBound 3D Pro Tips">
+          <p class="article-kicker">Strategy &amp; Mastery</p>
+          <h2 class="article-heading">ShardBound 3D Pro Tips</h2>
+          <ol class="tips-grid">
+            <li class="tip-card">
+              <span class="tip-num">01</span>
+              <p class="tip-text">Watch for melee windups and incoming energy orbs to trigger a timed Right-Click Parry—deflected projectiles deal 2.4x counter damage and immediately advance Parry bounties.</p>
+            </li>
+            <li class="tip-card">
+              <span class="tip-num">02</span>
+              <p class="tip-text">Quick-swap unlocked Elemental Cores with Q in mid-combat: freeze clusters with Cryo Glacial Nova and follow up with Volt Thunder Surge to detonate Overload Shatter AOE bursts.</p>
+            </li>
+            <li class="tip-card">
+              <span class="tip-num">03</span>
+              <p class="tip-text">Level both Blade Mastery and Blaster Mastery through consistent hits to unlock Blink Lunge and Piercing Rail-Shot at Mastery Lv. 15 and permanent golden trails at Lv. 50.</p>
+            </li>
+            <li class="tip-card">
+              <span class="tip-num">04</span>
+              <p class="tip-text">Check the Daily Supply Chest on Day 3 and Day 7 for free Shard Altar rolls, and click the live Sky-Leviathan Raid banner every 15 minutes to earn your +15% Starlight Shard damage buff.</p>
+            </li>
+          </ol>
+        </section>
+        <section class="article-panel" aria-label="ShardBound 3D FAQ">
+          <p class="article-kicker">Common Questions</p>
+          <h2 class="article-heading">ShardBound 3D FAQ</h2>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary class="faq-question">How do Blade, Blaster, and Elemental Core combat &amp; Resonance work?</summary>
+              <div class="faq-answer">
+                <p>Press 1 for Blade melee combos, Z/X skills, and timed Right-Click Parry deflects; press 2 for rapid-fire Blaster precision with 1.5x headshot crits; and press 3 (or Z/X/C/F) to unleash your equipped Aether Core. Hitting a Cryo-frozen foe with Volt triggers Overload Shatter, while hitting a Gale-vortexed foe with Pyro triggers Firestorm.</p>
+              </div>
+            </details>
+            <details class="faq-item" open>
+              <summary class="faq-question">How do I unlock Frostpeak Atoll, Cinder Crag, Eclipse Citadel, and Core Awakening?</summary>
+              <div class="faq-answer">
+                <p>Level up by defeating enemies, bosses, and Quest Board bounties to unlock each Sky-Gate bridge at Lv. 20 (Frostpeak Atoll), Lv. 45 (Cinder Crag), and Lv. 75 (Eclipse Citadel). Reaching Lv. 100 lets you unlock Core Awakening at the Shard Altar for +35% Elemental Core power and an orbital halo.</p>
+              </div>
+            </details>
+            <details class="faq-item" open>
+              <summary class="faq-question">When does the Sky-Leviathan Raid spawn and what does it drop?</summary>
+              <div class="faq-answer">
+                <p>A live countdown timer in the top-center HUD spawns the Sky-Leviathan every 15 minutes above the Sky-Sea Raid Ring. Click the live banner to warp directly to the arena and earn bonus Gold plus a Starlight Shard granting +15% all-damage.</p>
+              </div>
+            </details>
+            <details class="faq-item" open>
+              <summary class="faq-question">How does saving and cross-device transfer work in ShardBound 3D?</summary>
+              <div class="faq-answer">
+                <p>Progress saves automatically in your browser under localStorage (zeroframe_shardbound_save_v1). Open the Settings (gear) menu anytime to copy a portable SB3D1 Save Code or import a code onto another browser or device.</p>
+              </div>
+            </details>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="footer-title">ZEROFRAME</span>
+          <span class="footer-note">Original instant-play browser games · 100% ad-free</span>
+        </div>
+        <nav class="footer-nav" aria-label="Footer Links">
+          <a href="../../about/">About</a>
+          <a href="../../faq/">FAQ</a>
+          <a href="../../updates/">Updates</a>
+          <a href="../../privacy-policy/">Privacy Policy</a>
+          <a href="../../terms/">Terms</a>
+          <a href="../../contact/">Contact</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="../../assets/js/player.js"></script>
+  </body>
+</html>

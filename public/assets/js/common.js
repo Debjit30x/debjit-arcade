@@ -2,7 +2,7 @@
  * Shared portal helpers for ZeroFrame
  */
 
-export const GENRES = ['All', 'Arcade', 'Strategy', 'Runner', 'Rhythm', 'Puzzle'];
+export const GENRES = ['All', 'RPG', 'Arcade', 'Strategy', 'Runner', 'Rhythm', 'Puzzle'];
 
 export function getSiteBase() {
   const meta = document.querySelector('meta[name="site-base"]');

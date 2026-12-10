@@ -17,7 +17,7 @@
       content="Play original, instant-loading, 100% ad-free 3D and arcade browser games optimized for desktop and mobile."
     />
     <meta property="og:url" content="https://zeroframeplay.pages.dev/" />
-    <meta property="og:image" content="https://zeroframeplay.pages.dev/assets/covers/bus-rush-3d.png" />
+    <meta property="og:image" content="https://zeroframeplay.pages.dev/games/shardbound-3d/thumb.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://zeroframeplay.pages.dev/" />
     <title>ZeroFrame — Instant Browser Games</title>
@@ -71,7 +71,15 @@
 
         <section id="catalog" aria-label="All Games">
           <div class="catalog-toolbar">
-            <div id="filter-bar" class="filter-pills" role="toolbar" aria-label="Filter by genre"></div>
+            <div id="filter-bar" class="filter-pills" role="toolbar" aria-label="Filter by genre">
+              <button type="button" class="filter-pill" data-genre="All" aria-pressed="true">All</button>
+              <button type="button" class="filter-pill" data-genre="RPG" aria-pressed="false">RPG</button>
+              <button type="button" class="filter-pill" data-genre="Arcade" aria-pressed="false">Arcade</button>
+              <button type="button" class="filter-pill" data-genre="Strategy" aria-pressed="false">Strategy</button>
+              <button type="button" class="filter-pill" data-genre="Runner" aria-pressed="false">Runner</button>
+              <button type="button" class="filter-pill" data-genre="Rhythm" aria-pressed="false">Rhythm</button>
+              <button type="button" class="filter-pill" data-genre="Puzzle" aria-pressed="false">Puzzle</button>
+            </div>
             <span id="catalog-count" class="catalog-meta"></span>
           </div>
           <div id="games-grid" class="games-grid" aria-live="polite"></div>

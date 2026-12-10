@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#09090B" />
+    <title>ShardBound 3D — Action Sky RPG</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="game-canvas" aria-label="ShardBound 3D Game Canvas"></canvas>
+
+    <!-- HUD OVERLAY -->
+    <div id="hud-root" class="hud-root">
+      <!-- TOP-LEFT PLAYER STATUS -->
+      <div class="hud-top-left">
+        <div class="status-panel">
+          <div class="status-row-top">
+            <span id="hud-level" class="lvl-badge">LV. 1</span>
+            <span id="hud-awakened" class="awakened-pill" hidden>★ AWAKENED</span>
+            <span id="hud-gold" class="gold-pill">◆ <span id="hud-gold-val">0</span>G</span>
+            <span id="hud-starlight" class="buff-pill" hidden>✦ +15% DMG (<span id="hud-starlight-timer">10:00</span>)</span>
+          </div>
+
+          <div class="bar-group">
+            <div class="bar-track hp-track">
+              <div id="hud-hp-fill" class="bar-fill hp-fill" style="width: 100%"></div>
+              <span id="hud-hp-text" class="bar-label">HP 120 / 120</span>
+            </div>
+            <div class="bar-track xp-track">
+              <div id="hud-xp-fill" class="bar-fill xp-fill" style="width: 0%"></div>
+              <span id="hud-xp-text" class="bar-label">XP 0 / 100</span>
+            </div>
+          </div>
+
+          <div class="mastery-row">
+            <span class="mastery-chip" title="Blade Mastery levels up on melee hits">
+              ⚔ <span id="hud-blade-mast">Lv. 1</span>
+            </span>
+            <span class="mastery-chip" title="Blaster Mastery levels up on shots">
+              ⌖ <span id="hud-blaster-mast">Lv. 1</span>
+            </span>
+            <span id="hud-free-rolls" class="roll-chip" hidden>✦ <span id="hud-free-rolls-val">0</span> Free Roll</span>
+          </div>
+        </div>
+
+        <div class="hud-icon-bar">
+          <button id="btn-mute" class="hud-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-quests" class="hud-btn" type="button" title="Quest Board (!)">📜</button>
+          <button id="btn-altar" class="hud-btn" type="button" title="Shard Altar (Core Gacha)">✦</button>
+          <button id="btn-daily" class="hud-btn" type="button" title="Daily Supply Chest">
+            🎁
+            <span id="daily-dot" class="notif-dot" hidden></span>
+          </button>
+          <button id="btn-stats" class="hud-btn" type="button" title="Stats & Reset">
+            ⚡
+            <span id="stat-pts-badge" class="count-badge" hidden>0</span>
+          </button>
+          <button id="btn-travel" class="hud-btn" type="button" title="Sky Islands Map & Fast Travel">🗺</button>
+          <button id="btn-settings" class="hud-btn" type="button" title="Settings & Save Code">⚙</button>
+        </div>
+      </div>
+
+      <!-- TOP-CENTER: RAID TIMER + BOSS BAR + MOBILE LOADOUT PILLS -->
+      <div class="hud-top-center">
+        <button id="raid-banner" class="raid-banner" type="button" title="Sky-Leviathan World Raid">
+          <span class="raid-dot"></span>
+          <span id="raid-banner-text">SKY-LEVIATHAN RAID: 15:00</span>
+        </button>
+
+        <div id="mobile-loadout-bar" class="mobile-loadout-bar" aria-label="Weapon Loadout Switch">
+          <button type="button" class="loadout-pill is-active" data-slot="1">1 BLADE</button>
+          <button type="button" class="loadout-pill" data-slot="2">2 BLASTER</button>
+          <button type="button" class="loadout-pill" data-slot="3">3 CORE</button>
+        </div>
+
+        <div id="boss-bar" class="boss-bar" hidden>
+          <div class="boss-meta">
+            <span id="boss-name" class="boss-name">CAPTAIN VANE</span>
+            <span id="boss-hp-text" class="boss-hp-num">1500 / 1500</span>
+          </div>
+          <div class="boss-track">
+            <div id="boss-hp-fill" class="boss-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP-RIGHT: ISLAND + QUEST TRACKER + INTERACT -->
+      <div class="hud-top-right">
+        <div class="island-badge">
+          <span id="hud-island-name" class="island-name">HAVEN SPIRE</span>
+          <span id="hud-island-range" class="island-range">LV. 1–20</span>
+        </div>
+
+        <div id="quest-card" class="quest-card">
+          <div class="quest-kicker">ACTIVE QUEST</div>
+          <div id="quest-title" class="quest-title">Clear the Sky-Bandits</div>
+          <div id="quest-prog" class="quest-prog">0 / 3 Defeated</div>
+        </div>
+
+        <button id="btn-core-swap" class="core-swap-pill" type="button" title="Cycle Unlocked Cores (Q)">
+          <span id="core-swap-dot" class="core-dot"></span>
+          <span id="core-swap-name">Pyro Core</span>
+          <span class="key-hint">Q</span>
+        </button>
+      </div>
+
+      <!-- CENTER RETICLE + WAYPOINT + CALLOUTS + DAMAGE POOL -->
+      <div id="damage-layer" class="damage-layer" aria-hidden="true"></div>
+
+      <div id="waypoint-marker" class="waypoint-marker" hidden>
+        <span class="waypoint-pulse"></span>
+        <span id="waypoint-label" class="waypoint-label">SKY-BANDITS · 18m</span>
+      </div>
+
+      <div id="crosshair" class="crosshair" aria-hidden="true">
+        <span class="ch-dot"></span>
+        <span class="ch-ring"></span>
+        <span id="hit-marker" class="hit-marker"></span>
+      </div>
+
+      <div id="callout-banner" class="callout-banner" hidden>
+        <div id="callout-title" class="callout-title">OVERLOAD SHATTER!</div>
+        <div id="callout-sub" class="callout-sub">Cryo + Volt Resonance</div>
+      </div>
+
+      <button id="interact-prompt" class="interact-prompt" type="button" hidden>
+        <span class="key-badge">E</span>
+        <span id="interact-label">Open Quest Board</span>
+      </button>
+
+      <div id="pointer-hint" class="pointer-hint">
+        Click arena to aim · WASD Move · 1/2/3 Loadout · Z/X/C Skills · F Dash/Flight
+      </div>
+
+      <!-- BOTTOM DESKTOP LOADOUT + SKILL BAR -->
+      <div id="desktop-bottom-bar" class="desktop-bottom-bar">
+        <div class="loadout-slots">
+          <button type="button" class="slot-card is-active" data-slot="1">
+            <span class="slot-key">1</span>
+            <div class="slot-info">
+              <span class="slot-type">BLADE</span>
+              <span id="slot-blade-name" class="slot-name">Steel Katana</span>
+            </div>
+          </button>
+          <button type="button" class="slot-card" data-slot="2">
+            <span class="slot-key">2</span>
+            <div class="slot-info">
+              <span class="slot-type">BLASTER</span>
+              <span id="slot-blaster-name" class="slot-name">Aether Revolver</span>
+            </div>
+          </button>
+          <button type="button" class="slot-card" data-slot="3">
+            <span class="slot-key">3</span>
+            <div class="slot-info">
+              <span class="slot-type">AETHER CORE</span>
+              <span id="slot-core-name" class="slot-name">Pyro Core</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="skill-bar" id="skill-bar">
+          <div class="skill-box" data-skill="lmb">
+            <span class="skill-key">LMB</span>
+            <span id="sk-lmb-name" class="skill-name">Slash</span>
+          </div>
+          <div class="skill-box" data-skill="rmb">
+            <span class="skill-key">RMB</span>
+            <span id="sk-rmb-name" class="skill-name">Parry</span>
+            <div class="skill-cd" id="cd-rmb"></div>
+          </div>
+          <div class="skill-box" data-skill="z">
+            <span class="skill-key">Z</span>
+            <span id="sk-z-name" class="skill-name">Crescent</span>
+            <div class="skill-cd" id="cd-z"></div>
+          </div>
+          <div class="skill-box" data-skill="x" id="skill-box-x">
+            <span class="skill-key">X</span>
+            <span id="sk-x-name" class="skill-name">Blink Lunge</span>
+            <span id="sk-x-lock" class="skill-lock" hidden>M15</span>
+            <div class="skill-cd" id="cd-x"></div>
+          </div>
+          <div class="skill-box" data-skill="c">
+            <span class="skill-key">C</span>
+            <span id="sk-c-name" class="skill-name">Solar Collapse</span>
+            <div class="skill-cd" id="cd-c"></div>
+          </div>
+          <div class="skill-box" data-skill="f">
+            <span class="skill-key">F</span>
+            <span id="sk-f-name" class="skill-name">Flame Jet</span>
+            <div class="skill-cd" id="cd-f"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE LANDSCAPE TOUCH CONTROLS -->
+      <div id="mobile-touch-ui" class="mobile-touch-ui" hidden>
+        <div id="joy-zone" class="joy-zone" aria-label="Movement Joystick">
+          <div id="joy-base" class="joy-base" hidden>
+            <div id="joy-knob" class="joy-knob"></div>
+          </div>
+        </div>
+        <div id="cam-drag-zone" class="cam-drag-zone" aria-label="Camera Look Area"></div>
+
+        <div class="action-arc">
+          <button type="button" class="touch-btn touch-atk" data-action="atk">ATK</button>
+          <button type="button" class="touch-btn touch-parry" data-action="parry">PARRY</button>
+          <button type="button" class="touch-btn touch-z" data-action="z">Z<span class="t-cd" id="tcd-z"></span></button>
+          <button type="button" class="touch-btn touch-x" data-action="x" id="touch-btn-x">X<span class="t-cd" id="tcd-x"></span></button>
+          <button type="button" class="touch-btn touch-c" data-action="c">C<span class="t-cd" id="tcd-c"></span></button>
+          <button type="button" class="touch-btn touch-dash" data-action="f">DASH<span class="t-cd" id="tcd-f"></span></button>
+          <button type="button" class="touch-btn touch-jump" data-action="jump">JUMP</button>
+        </div>
+      </div>
+
+      <!-- MODAL OVERLAY -->
+      <div id="modal-backdrop" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-panel">
+          <div class="modal-head">
+            <div>
+              <p id="modal-kicker" class="modal-kicker">HAVEN SPIRE</p>
+              <h2 id="modal-title" class="modal-title">Modal</h2>
+            </div>
+            <button id="modal-close" class="modal-close" type="button" aria-label="Close modal">✕</button>
+          </div>
+          <div id="modal-body" class="modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

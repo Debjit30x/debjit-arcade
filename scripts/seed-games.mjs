@@ -32,12 +32,59 @@ const SITE_URL = (process.env.SITE_URL || 'https://zeroframeplay.pages.dev').rep
 
 const GAME_SOURCES = [
   {
-    folder: 'Bus 3d',
-    slug: 'bus-rush-3d',
-    genre: 'Arcade',
+    standalone: true,
+    slug: 'shardbound-3d',
+    genre: 'RPG',
+    category: 'RPG',
+    orientation: 'landscape',
     featured: true,
     aspect: '16:9',
     order: 1,
+    cover: 'games/shardbound-3d/thumb.png',
+    fallbackTitle: 'ShardBound 3D',
+    fallbackDescription:
+      'Master Blade & Blaster hybrid combat, 5 Elemental Cores, and Elemental Resonance combos across 4 floating sky islands. Battle Lv. 1–100 bosses, join 15-minute Sky-Leviathan raids, and claim Daily Supply Chests directly in 16:9 WebGL.',
+    longDescription:
+      'ShardBound 3D is an original 16:9 third-person 3D Action RPG built from the ground up in procedural Three.js WebGL with zero external asset bloat, loading swiftly on desktop and mobile browsers alike. You enter the clouds immediately on Haven Spire with the Steel Katana, Aether Revolver, and starter Pyro Core already equipped, facing three nearby Sky-Bandits marked by a pulsing golden waypoint so combat ignites within your first three seconds.\n\nSwap instantaneously between three active combat slots during every skirmish. Slot [1] unleashes fast four-hit Blade combos, crescent slash arcs, ranged Crescent Waves [Z], Blink Lunge [X], and a timed Right-Click Parry stance that deflects incoming enemy projectiles back at amplified power while stunning melee attackers. Slot [2] switches to over-the-shoulder Blaster precision with rapid-fire tracers, crisp crosshair hit-markers, 1.5x Headshot Crits, Scatter Blast knockback [Z], and Piercing Rail-Shots [X]. Slot [3] channels one of five Bound Aether Cores—Pyro, Cryo, Volt, Gale, or Mythic 2% Void—rolled at the Shard Altar with earned Gold. Chaining Cryo freeze skills into Volt attacks triggers devastating Overload Shatter explosions, while pulling foes into a Gale Cyclone Vortex and igniting them with Pyro unleashes a burning Firestorm Resonance.\n\nProgress from Level 1 to Level 100 across four interconnected floating sky islands: Haven Spire (Lv. 1–20, featuring Quest Board, Shard Altar, Armory Blacksmith, Stat Reset Sage, and Captain Vane), Frostpeak Atoll (Lv. 20–45 and The Frost Warden), Cinder Crag (Lv. 45–75 and Ignis Colossus), and Eclipse Citadel (Lv. 75–100 and Archon Malakor). Defeating each island boss unlocks new signature Blades and Blasters in the Armory, while every hit builds separate Blade Mastery and Blaster Mastery gauges that unlock [X] skills at Mastery Lv. 15 and golden weapon trails at Lv. 50.\n\nEvery 15 minutes, a live HUD raid timer summons the colossal Sky-Leviathan into the central cloud sea, rewarding challengers with bonus Gold and a Starlight Shard (+15% all-damage buff). Paired with a 7-day escalating Daily Supply Chest (awarding free Shard Altar rolls on Day 3 and Day 7), Core Awakening prestige at Lv. 100, manual stat allocation with Gold-paid resets, automatic local saving, and portable Copy/Import Save Codes, ShardBound 3D delivers a complete sky-fantasy Action RPG directly in your browser.',
+    proTips: [
+      'Watch for melee windups and incoming energy orbs to trigger a timed Right-Click Parry—deflected projectiles deal 2.4x counter damage and immediately advance Parry bounties.',
+      'Quick-swap unlocked Elemental Cores with Q in mid-combat: freeze clusters with Cryo Glacial Nova and follow up with Volt Thunder Surge to detonate Overload Shatter AOE bursts.',
+      'Level both Blade Mastery and Blaster Mastery through consistent hits to unlock Blink Lunge and Piercing Rail-Shot at Mastery Lv. 15 and permanent golden trails at Lv. 50.',
+      'Check the Daily Supply Chest on Day 3 and Day 7 for free Shard Altar rolls, and click the live Sky-Leviathan Raid banner every 15 minutes to earn your +15% Starlight Shard damage buff.'
+    ],
+    faqs: [
+      {
+        question: 'How do Blade, Blaster, and Elemental Core combat & Resonance work?',
+        answer: 'Press 1 for Blade melee combos, Z/X skills, and timed Right-Click Parry deflects; press 2 for rapid-fire Blaster precision with 1.5x headshot crits; and press 3 (or Z/X/C/F) to unleash your equipped Aether Core. Hitting a Cryo-frozen foe with Volt triggers Overload Shatter, while hitting a Gale-vortexed foe with Pyro triggers Firestorm.'
+      },
+      {
+        question: 'How do I unlock Frostpeak Atoll, Cinder Crag, Eclipse Citadel, and Core Awakening?',
+        answer: 'Level up by defeating enemies, bosses, and Quest Board bounties to unlock each Sky-Gate bridge at Lv. 20 (Frostpeak Atoll), Lv. 45 (Cinder Crag), and Lv. 75 (Eclipse Citadel). Reaching Lv. 100 lets you unlock Core Awakening at the Shard Altar for +35% Elemental Core power and an orbital halo.'
+      },
+      {
+        question: 'When does the Sky-Leviathan Raid spawn and what does it drop?',
+        answer: 'A live countdown timer in the top-center HUD spawns the Sky-Leviathan every 15 minutes above the Sky-Sea Raid Ring. Click the live banner to warp directly to the arena and earn bonus Gold plus a Starlight Shard granting +15% all-damage.'
+      },
+      {
+        question: 'How does saving and cross-device transfer work in ShardBound 3D?',
+        answer: 'Progress saves automatically in your browser under localStorage (zeroframe_shardbound_save_v1). Open the Settings (gear) menu anytime to copy a portable SB3D1 Save Code or import a code onto another browser or device.'
+      }
+    ],
+    tags: ['RPG', 'Action', '3D', 'WebGL', 'Open World', 'Boss Rush'],
+    fallbackControls: {
+      desktop: 'WASD / Arrows move, Space jump/double-jump, Left Click attack/shoot (hold for Blaster), Right Click parry/aim zoom, 1/2/3 switch Blade/Blaster/Core, Q quick-swap Core, Z/X/C skills, F dash/flight, E interact, M mute.',
+      mobile: 'Rotate to landscape 16:9: left-thumb virtual joystick moves, right-side drag rotates camera, bottom-right action arc triggers ATK, PARRY, Z, X, C, DASH, and JUMP, and top-center pills switch 1/2/3 loadouts.'
+    }
+  },
+  {
+    folder: 'Bus 3d',
+    slug: 'bus-rush-3d',
+    genre: 'Arcade',
+    category: 'Arcade',
+    orientation: 'adaptive',
+    featured: false,
+    aspect: '16:9',
+    order: 2,
     fallbackTitle: 'Bus Rush 3D',
     fallbackDescription:
       'Drive an open-top passenger bus across elevated sky highways, board commuters, dodge cross-traffic, and reach the arrival plaza.',
@@ -76,9 +123,11 @@ const GAME_SOURCES = [
     folder: 'CrownHold',
     slug: 'crownhold',
     genre: 'Strategy',
+    category: 'Strategy',
+    orientation: 'adaptive',
     featured: false,
     aspect: '16:9',
-    order: 2,
+    order: 3,
     fallbackTitle: 'Crownhold',
     fallbackDescription:
       'Command royal legions in a tactical 3D territory enclosure game. Link castle towers, close triangular loops, and seize rival strongholds.',
@@ -117,9 +166,11 @@ const GAME_SOURCES = [
     folder: 'Glacier rush 3d',
     slug: 'glacier-rush-3d',
     genre: 'Runner',
+    category: 'Runner',
+    orientation: 'adaptive',
     featured: false,
     aspect: '16:9',
-    order: 3,
+    order: 4,
     fallbackTitle: 'Glacier Rush 3D',
     fallbackDescription:
       'Carve down alpine peaks at full speed, dodge pines and boulders, launch off snow ramps, and hold mid-air spins for landing boosts.',
@@ -158,9 +209,11 @@ const GAME_SOURCES = [
     folder: 'mochi-cat-dance',
     slug: 'mochi-cat-dance',
     genre: 'Rhythm',
+    category: 'Rhythm',
+    orientation: 'adaptive',
     featured: false,
     aspect: '16:9',
-    order: 4,
+    order: 5,
     fallbackTitle: 'Mochi Cat Dance',
     fallbackDescription:
       'Tap four rhythm lanes on the beat with an expressive 3D chibi cat, stack Fever multipliers, and unlock playful wardrobe accessories.',
@@ -199,9 +252,11 @@ const GAME_SOURCES = [
     folder: 'Magnetic nut and bolt',
     slug: 'magnetic-nut-bolt-trail',
     genre: 'Puzzle',
+    category: 'Puzzle',
+    orientation: 'adaptive',
     featured: false,
     aspect: '16:9',
-    order: 5,
+    order: 6,
     fallbackTitle: 'Magnetic Nut & Bolt Trail',
     fallbackDescription:
       'Steer a magnetic chain of metallic nuts through multiplier and polarity gates, dodge workshop hazards, and thread giant bolts for torque bonuses.',
@@ -316,6 +371,7 @@ function generatePlayerPageHtml(game) {
   const safeDesc = escapeHtml(game.description);
   const safeDesktop = escapeHtml(game.controls?.desktop || 'Keyboard and mouse controls.');
   const safeMobile = escapeHtml(game.controls?.mobile || 'Touch and drag controls.');
+  const safeOrientation = escapeHtml(game.orientation || 'adaptive');
 
   const longParagraphs = String(game.longDescription || game.description || '')
     .split(/\n{2,}/)
@@ -385,6 +441,7 @@ ${faqs
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="site-base" content="../../" />
     <meta name="game-slug" content="${escapeHtml(game.slug)}" />
+    <meta name="game-orientation" content="${safeOrientation}" />
     <meta name="description" content="${safeDesc}" />
     <meta name="theme-color" content="#09090B" />
     <meta property="og:type" content="website" />
@@ -402,18 +459,35 @@ ${faqs
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
     <link rel="stylesheet" href="../../assets/css/style.css" />${faqJsonLd}
   </head>
-  <body class="player-page">
+  <body class="player-page" data-game-orientation="${safeOrientation}">
     <script>
       (function () {
         var w = window.innerWidth;
         var h = window.innerHeight;
-        var isPortrait = h > w || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
-        var isTouch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-        var isMobile = isPortrait || (isTouch && w < 900);
+        var isPortrait = h > w;
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        var isTouch = coarse || (!fine && (navigator.maxTouchPoints || 0) > 0);
+        var isMobile = isTouch ? (w < 1024 || Math.min(w, h) <= 600 || isPortrait) : (isPortrait ? w <= 900 : Math.min(w, h) <= 500);
         document.body.dataset.deviceMode = isMobile ? 'mobile' : 'desktop';
         document.body.dataset.orientation = isPortrait ? 'portrait' : 'landscape';
+        document.body.dataset.gameOrientation = '${safeOrientation}';
       })();
     </script>
+
+    <div id="rotate-overlay" class="rotate-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="rotate-heading">
+      <div class="rotate-card">
+        <svg class="rotate-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="14" y="6" width="20" height="36" rx="3.5" />
+          <circle cx="24" cy="36" r="1.4" fill="currentColor" />
+        </svg>
+        <p class="rotate-kicker">16:9 WIDESCREEN ARENA</p>
+        <h2 id="rotate-heading" class="rotate-heading">Rotate Device to Landscape for 16:9 Combat</h2>
+        <p class="rotate-sub">${safeTitle} is built for horizontal 16:9 play with dual-thumb controls.</p>
+        <button id="btn-landscape-fs" class="btn btn-primary rotate-cta" type="button">⛶ Play Fullscreen Landscape</button>
+        <a class="btn btn-ghost btn-sm rotate-back" href="../../">← Back to ZeroFrame</a>
+      </div>
+    </div>
 
     <div class="mobile-floating-bar" aria-label="Mobile quick controls">
       <a class="floating-pill" href="../../" aria-label="Back to Games">←</a>
@@ -672,66 +746,102 @@ function main() {
   const gamesCatalog = [];
 
   for (const spec of GAME_SOURCES) {
-    const gameDir = path.join(PARENT_DIR, spec.folder);
-    if (!fs.existsSync(gameDir)) {
-      throw new Error(`Missing sibling game folder: ${gameDir}`);
-    }
-
-    buildGame(gameDir, spec.slug);
-
-    const distDir = path.join(gameDir, 'dist');
-    const distIndex = path.join(distDir, 'index.html');
-    if (!fs.existsSync(distIndex)) {
-      throw new Error(`Build did not produce ${distIndex}`);
-    }
-
-    const outGameDir = path.join(GAMES_OUT_DIR, spec.slug);
-    emptyDir(outGameDir);
-    copyDirRecursive(distDir, outGameDir);
-
-    const outIndexPath = path.join(outGameDir, 'index.html');
-    const originalHtml = fs.readFileSync(outIndexPath, 'utf8');
-    const cleanHtml = stripExternalSdkTags(originalHtml);
-    if (/crazygames\.com/i.test(cleanHtml)) {
-      throw new Error(`CrazyGames script reference still present in ${outIndexPath}`);
-    }
-    fs.writeFileSync(outIndexPath, cleanHtml, 'utf8');
-
-    const meta = readMetadata(gameDir, spec);
-
-    const srcCoverPng = path.join(gameDir, 'store-assets', 'cover-16x9.png');
-    let coverRelPath;
-    if (fs.existsSync(srcCoverPng)) {
-      const destCoverPng = path.join(COVERS_OUT_DIR, `${spec.slug}.png`);
-      fs.copyFileSync(srcCoverPng, destCoverPng);
-      coverRelPath = `assets/covers/${spec.slug}.png`;
-      console.log(`[COVER] Copied ${spec.folder}/store-assets/cover-16x9.png -> public/${coverRelPath}`);
+    let record;
+    if (spec.standalone) {
+      const standaloneIndex = path.join(GAMES_OUT_DIR, spec.slug, 'index.html');
+      const standaloneCover = path.join(PUBLIC_DIR, spec.cover);
+      if (!fs.existsSync(standaloneIndex)) {
+        throw new Error(`Missing standalone game entry: ${standaloneIndex}`);
+      }
+      if (!fs.existsSync(standaloneCover)) {
+        throw new Error(`Missing standalone game cover: ${standaloneCover}`);
+      }
+      console.log(`\n[STANDALONE] Verified ${spec.slug} (${standaloneIndex})`);
+      record = {
+        id: spec.slug,
+        slug: spec.slug,
+        title: spec.fallbackTitle,
+        genre: spec.genre,
+        category: spec.category || spec.genre,
+        orientation: spec.orientation || 'adaptive',
+        tags: spec.tags || [spec.genre, '3D', 'WebGL'],
+        description: spec.fallbackDescription,
+        longDescription: spec.longDescription,
+        proTips: spec.proTips || [],
+        faqs: spec.faqs || [],
+        controls: spec.fallbackControls,
+        cover: spec.cover,
+        path: `games/${spec.slug}/index.html`,
+        aspect: spec.aspect,
+        featured: spec.featured,
+        hidden: false,
+        addedAt: today,
+        order: spec.order
+      };
     } else {
-      const destCoverSvg = path.join(COVERS_OUT_DIR, `${spec.slug}.svg`);
-      fs.writeFileSync(destCoverSvg, generateMonochromeSvgCover(meta.title, spec.genre, spec.order), 'utf8');
-      coverRelPath = `assets/covers/${spec.slug}.svg`;
-      console.log(`[COVER] Generated SVG fallback -> public/${coverRelPath}`);
-    }
+      const gameDir = path.join(PARENT_DIR, spec.folder);
+      if (!fs.existsSync(gameDir)) {
+        throw new Error(`Missing sibling game folder: ${gameDir}`);
+      }
 
-    const record = {
-      id: spec.slug,
-      slug: spec.slug,
-      title: meta.title,
-      genre: spec.genre,
-      tags: meta.tags,
-      description: meta.description,
-      longDescription: meta.longDescription,
-      proTips: meta.proTips,
-      faqs: meta.faqs,
-      controls: meta.controls,
-      cover: coverRelPath,
-      path: `games/${spec.slug}/index.html`,
-      aspect: spec.aspect,
-      featured: spec.featured,
-      hidden: false,
-      addedAt: today,
-      order: spec.order
-    };
+      buildGame(gameDir, spec.slug);
+
+      const distDir = path.join(gameDir, 'dist');
+      const distIndex = path.join(distDir, 'index.html');
+      if (!fs.existsSync(distIndex)) {
+        throw new Error(`Build did not produce ${distIndex}`);
+      }
+
+      const outGameDir = path.join(GAMES_OUT_DIR, spec.slug);
+      emptyDir(outGameDir);
+      copyDirRecursive(distDir, outGameDir);
+
+      const outIndexPath = path.join(outGameDir, 'index.html');
+      const originalHtml = fs.readFileSync(outIndexPath, 'utf8');
+      const cleanHtml = stripExternalSdkTags(originalHtml);
+      if (/crazygames\.com/i.test(cleanHtml)) {
+        throw new Error(`CrazyGames script reference still present in ${outIndexPath}`);
+      }
+      fs.writeFileSync(outIndexPath, cleanHtml, 'utf8');
+
+      const meta = readMetadata(gameDir, spec);
+
+      const srcCoverPng = path.join(gameDir, 'store-assets', 'cover-16x9.png');
+      let coverRelPath;
+      if (fs.existsSync(srcCoverPng)) {
+        const destCoverPng = path.join(COVERS_OUT_DIR, `${spec.slug}.png`);
+        fs.copyFileSync(srcCoverPng, destCoverPng);
+        coverRelPath = `assets/covers/${spec.slug}.png`;
+        console.log(`[COVER] Copied ${spec.folder}/store-assets/cover-16x9.png -> public/${coverRelPath}`);
+      } else {
+        const destCoverSvg = path.join(COVERS_OUT_DIR, `${spec.slug}.svg`);
+        fs.writeFileSync(destCoverSvg, generateMonochromeSvgCover(meta.title, spec.genre, spec.order), 'utf8');
+        coverRelPath = `assets/covers/${spec.slug}.svg`;
+        console.log(`[COVER] Generated SVG fallback -> public/${coverRelPath}`);
+      }
+
+      record = {
+        id: spec.slug,
+        slug: spec.slug,
+        title: meta.title,
+        genre: spec.genre,
+        category: spec.category || spec.genre,
+        orientation: spec.orientation || 'adaptive',
+        tags: meta.tags,
+        description: meta.description,
+        longDescription: meta.longDescription,
+        proTips: meta.proTips,
+        faqs: meta.faqs,
+        controls: meta.controls,
+        cover: coverRelPath,
+        path: `games/${spec.slug}/index.html`,
+        aspect: spec.aspect,
+        featured: spec.featured,
+        hidden: false,
+        addedAt: today,
+        order: spec.order
+      };
+    }
 
     const playSlugDir = path.join(PLAY_OUT_DIR, spec.slug);
     ensureDir(playSlugDir);
@@ -748,7 +858,7 @@ function main() {
       url: SITE_URL,
       updatedAt: new Date().toISOString()
     },
-    genres: ['All', 'Arcade', 'Strategy', 'Runner', 'Rhythm', 'Puzzle'],
+    genres: ['All', 'RPG', 'Arcade', 'Strategy', 'Runner', 'Rhythm', 'Puzzle'],
     games: gamesCatalog
   };
   const gamesJsonPath = path.join(DATA_OUT_DIR, 'games.json');
@@ -765,7 +875,7 @@ function main() {
 
   vendorJsZip();
 
-  console.log('\n=== ZeroFrame seed complete: all 5 games, SEO guides & FAQs ready ===');
+  console.log(`\n=== ZeroFrame seed complete: all ${gamesCatalog.length} games, SEO guides & FAQs ready ===`);
 }
 
 main();

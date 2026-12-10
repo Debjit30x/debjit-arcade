@@ -11,7 +11,7 @@ const LEGACY_STORAGE_KEY = 'debjit_arcade_cms_config_v1';
 const SITE_URL = 'https://zeroframeplay.pages.dev';
 const GAMES_JSON_PATH = 'public/data/games.json';
 const SITEMAP_PATH = 'public/sitemap.xml';
-const GENRES = ['All', 'Arcade', 'Strategy', 'Runner', 'Rhythm', 'Puzzle'];
+const GENRES = ['All', 'RPG', 'Arcade', 'Strategy', 'Runner', 'Rhythm', 'Puzzle'];
 
 const state = {
   token: '',
@@ -155,6 +155,7 @@ function generatePlayerPageHtml(game, siteUrl = SITE_URL) {
   const safeDesc = escapeHtml(game.description || `Play ${game.title} instantly in your browser on ZeroFrame — 100% ad-free.`);
   const safeDesktop = escapeHtml(game.controls?.desktop || 'Keyboard and mouse controls.');
   const safeMobile = escapeHtml(game.controls?.mobile || 'Touch and drag controls.');
+  const safeOrientation = escapeHtml(game.orientation || 'adaptive');
 
   const longParagraphs = String(game.longDescription || game.description || '')
     .split(/\n{2,}/)
@@ -224,6 +225,7 @@ ${faqs
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="site-base" content="../../" />
     <meta name="game-slug" content="${escapeHtml(slug)}" />
+    <meta name="game-orientation" content="${safeOrientation}" />
     <meta name="description" content="${safeDesc}" />
     <meta name="theme-color" content="#09090B" />
     <meta property="og:type" content="website" />
@@ -241,18 +243,35 @@ ${faqs
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
     <link rel="stylesheet" href="../../assets/css/style.css" />${faqJsonLd}
   </head>
-  <body class="player-page">
+  <body class="player-page" data-game-orientation="${safeOrientation}">
     <script>
       (function () {
         var w = window.innerWidth;
         var h = window.innerHeight;
-        var isPortrait = h > w || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
-        var isTouch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-        var isMobile = isPortrait || (isTouch && w < 900);
+        var isPortrait = h > w;
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        var isTouch = coarse || (!fine && (navigator.maxTouchPoints || 0) > 0);
+        var isMobile = isTouch ? (w < 1024 || Math.min(w, h) <= 600 || isPortrait) : (isPortrait ? w <= 900 : Math.min(w, h) <= 500);
         document.body.dataset.deviceMode = isMobile ? 'mobile' : 'desktop';
         document.body.dataset.orientation = isPortrait ? 'portrait' : 'landscape';
+        document.body.dataset.gameOrientation = '${safeOrientation}';
       })();
     </script>
+
+    <div id="rotate-overlay" class="rotate-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="rotate-heading">
+      <div class="rotate-card">
+        <svg class="rotate-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="14" y="6" width="20" height="36" rx="3.5" />
+          <circle cx="24" cy="36" r="1.4" fill="currentColor" />
+        </svg>
+        <p class="rotate-kicker">16:9 WIDESCREEN ARENA</p>
+        <h2 id="rotate-heading" class="rotate-heading">Rotate Device to Landscape for 16:9 Combat</h2>
+        <p class="rotate-sub">${safeTitle} is built for horizontal 16:9 play with dual-thumb controls.</p>
+        <button id="btn-landscape-fs" class="btn btn-primary rotate-cta" type="button">⛶ Play Fullscreen Landscape</button>
+        <a class="btn btn-ghost btn-sm rotate-back" href="../../">← Back to ZeroFrame</a>
+      </div>
+    </div>
 
     <div class="mobile-floating-bar" aria-label="Mobile quick controls">
       <a class="floating-pill" href="../../" aria-label="Back to Games">←</a>
@@ -919,6 +938,8 @@ async function handlePublishSubmit(e) {
       slug,
       title,
       genre,
+      category: genre,
+      orientation: existingIdx >= 0 ? games[existingIdx].orientation || 'adaptive' : 'adaptive',
       tags,
       description,
       longDescription,
@@ -1370,6 +1391,8 @@ function init() {
             ...g,
             title: $('ed-title').value.trim() || g.title,
             genre: $('ed-genre').value || g.genre,
+            category: $('ed-genre').value || g.category || g.genre,
+            orientation: g.orientation || 'adaptive',
             tags,
             order: Number($('ed-order').value) || g.order || 1,
             description: $('ed-desc').value.trim(),
