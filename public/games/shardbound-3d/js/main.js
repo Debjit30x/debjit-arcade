@@ -137,7 +137,19 @@ class ShardBoundGame {
     this.mouseDrag = { active: false, button: -1, movedDist: 0, lastX: 0, lastY: 0 };
     this.touchState = { moveX: 0, moveZ: 0, atkHeld: false };
 
-    this.cooldowns = { rmb: 0, dodge: 0, z: 0, x: 0, c: 0, f: 0 };
+    this.cooldowns = {
+      rmb: 0,
+      dodge: 0,
+      f: 0,
+      s1_z: 0,
+      s1_x: 0,
+      s1_c: 0,
+      s2_z: 0,
+      s2_x: 0,
+      s3_z: 0,
+      s3_x: 0,
+      s3_c: 0
+    };
     this.flaskCharges = 3;
     this.maxFlaskCharges = 3;
     this.flaskKillCounter = 0;
@@ -212,7 +224,9 @@ class ShardBoundGame {
         this.persist();
       },
       importSaveCode: (c) => this.importSaveCode(c),
-      onModalToggle: (isOpen) => {
+      onModalToggle: (isOpen, modalName) => {
+        document.body.classList.toggle('has-modal', Boolean(isOpen));
+        document.body.classList.toggle('has-customize-modal', Boolean(isOpen && modalName === 'customize'));
         if (isOpen && document.pointerLockElement) {
           document.exitPointerLock?.();
         } else if (!isOpen) {
@@ -410,6 +424,7 @@ class ShardBoundGame {
     this.tutorial.movedDist = 0;
     this.tutorial.camDelta = 0;
     this.tutorial.swordHits = 0;
+    if (this.save.equippedSlot !== 1) this.selectSlot(1);
     this.ui.showTutorialWelcome(false);
     this.ui.updateTutorialTracker(0);
     this.audio.unlock();
@@ -550,7 +565,7 @@ class ShardBoundGame {
       this.player.hp = Math.min(this.getMaxHp(), this.player.hp + healAmt);
       this.ui.spawnDamageNumber(this.player.pos.clone().add(new THREE.Vector3(0, 2.0, 0)), `+${healAmt} HP`, 'heal');
     } else if (drop.kind === 'cooldown') {
-      for (const k of ['z', 'x', 'c', 'f']) {
+      for (const k of ['s1_z', 's1_x', 's1_c', 's2_z', 's2_x', 's3_z', 's3_x', 's3_c', 'f']) {
         this.cooldowns[k] = Math.max(0, (this.cooldowns[k] || 0) - drop.value);
       }
       this.ui.spawnDamageNumber(this.player.pos.clone().add(new THREE.Vector3(0, 2.0, 0)), `-2s COOLDOWN`, 'resonance');
@@ -867,18 +882,25 @@ class ShardBoundGame {
     }
   }
 
+  _getSkillCooldownKey(slot, key) {
+    if (key === 'f') return 'f';
+    if (key === 'c') return slot === 1 ? 's1_c' : 's3_c';
+    return `s${slot}_${key}`;
+  }
+
   useSkill(key) {
     if (this.ui.activeModal || this.tutorial.welcomeOpen) return;
-    if ((this.cooldowns[key] || 0) > 0) return;
+    const slot = this.save.equippedSlot;
+    const cdKey = this._getSkillCooldownKey(slot, key);
+    if ((this.cooldowns[cdKey] || 0) > 0) return;
 
     this.player.yaw = this._getCameraForwardYaw();
-    const slot = this.save.equippedSlot;
     const core = CORES[this.save.equippedCore] || CORES.pyro;
 
     if (key === 'f' || slot === 3) {
       const ok = this.combat.performCoreSkill(key, this.player, this.camera, this.save);
       if (ok) {
-        this.cooldowns[key] = core.skills[key].cd;
+        this.cooldowns[cdKey] = core.skills[key].cd;
         if (this.tutorial.active && this.tutorial.step === 3) this._advanceTutorialStep();
       }
       return;
@@ -889,7 +911,7 @@ class ShardBoundGame {
         this.combat.performBladeSkillZ(this.player, this.save);
         this.player.swingAnim = 0.26;
         this.player.swingStage = 1;
-        this.cooldowns.z = 3.8;
+        this.cooldowns.s1_z = 3.8;
         if (this.tutorial.active && this.tutorial.step === 3) this._advanceTutorialStep();
       } else if (key === 'x') {
         if (this.save.bladeMasteryLv < 10) {
@@ -899,7 +921,7 @@ class ShardBoundGame {
         this.combat.performBladeSkillX(this.player, this.save);
         this.player.swingAnim = 0.3;
         this.player.swingStage = 2;
-        this.cooldowns.x = 7.0;
+        this.cooldowns.s1_x = 7.0;
         if (this.tutorial.active && this.tutorial.step === 3) this._advanceTutorialStep();
       } else if (key === 'c') {
         if (this.save.bladeMasteryLv < 25) {
@@ -907,13 +929,13 @@ class ShardBoundGame {
           return;
         }
         this.combat.performBladeSkillC(this.player, this.save);
-        this.cooldowns.c = 13.5;
+        this.cooldowns.s1_c = 13.5;
         if (this.tutorial.active && this.tutorial.step === 3) this._advanceTutorialStep();
       }
     } else if (slot === 2) {
       if (key === 'z') {
         this.combat.performBlasterSkillZ(this.player, this.camera, this.save);
-        this.cooldowns.z = 4.5;
+        this.cooldowns.s2_z = 4.5;
         if (this.tutorial.active && this.tutorial.step === 3) this._advanceTutorialStep();
       } else if (key === 'x') {
         if (this.save.blasterMasteryLv < 15) {
@@ -921,10 +943,10 @@ class ShardBoundGame {
           return;
         }
         this.combat.performBlasterSkillX(this.player, this.camera, this.save);
-        this.cooldowns.x = 8.0;
+        this.cooldowns.s2_x = 8.0;
       } else if (key === 'c') {
         const ok = this.combat.performCoreSkill('c', this.player, this.camera, this.save);
-        if (ok) this.cooldowns.c = core.skills.c.cd;
+        if (ok) this.cooldowns.s3_c = core.skills.c.cd;
       }
     }
   }
@@ -947,6 +969,10 @@ class ShardBoundGame {
       this.player.pos.set(RAID_PLATFORM.spawn.x, RAID_PLATFORM.spawn.y, RAID_PLATFORM.spawn.z);
       this.player.vel.set(0, 0, 0);
       this.player.isFlying = false;
+      const dx = RAID_PLATFORM.center.x - RAID_PLATFORM.spawn.x;
+      const dz = RAID_PLATFORM.center.z - RAID_PLATFORM.spawn.z;
+      this.camYaw = Math.atan2(-dx, -dz);
+      this.player.yaw = Math.atan2(dx, dz);
       return;
     }
     const isl = ISLANDS.find((i) => i.id === id);
@@ -955,8 +981,10 @@ class ShardBoundGame {
     this.player.pos.set(isl.spawn.x, y, isl.spawn.z);
     this.player.vel.set(0, 0, 0);
     this.player.isFlying = false;
-    this.camYaw = 0;
-    this.player.yaw = Math.PI;
+    const dx = isl.center.x - isl.spawn.x;
+    const dz = isl.center.z - isl.spawn.z;
+    this.camYaw = Math.atan2(-dx, -dz);
+    this.player.yaw = Math.atan2(dx, dz);
   }
 
   grantXp(amount) {
@@ -1542,7 +1570,7 @@ class ShardBoundGame {
       this.renderer.render(this.scene, this.camera);
     }
 
-    const activeIsland = this.world.getIslandById(this.currentIslandId);
+    const activeIsland = gCur.islandId === 'raid_ring' ? RAID_PLATFORM : this.world.getIslandById(this.currentIslandId);
     const nearestNpc = this.world.getNearestNpc(this.player.pos.x, this.player.pos.y, this.player.pos.z);
     this.ui.updateHud({
       save: this.save,

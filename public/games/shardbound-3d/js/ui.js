@@ -398,8 +398,14 @@ export class GameUI {
         sx = w - sx;
         sy = h - 44;
       }
-      sx = Math.max(64, Math.min(w - 64, sx));
-      sy = Math.max(82, Math.min(h - 90, sy));
+      sx = Math.max(76, Math.min(w - 76, sx));
+      sy = Math.max(84, Math.min(h - 96, sy));
+      // Keep floating waypoint cleanly clear of top-left status/icon HUD and top-right quest/minimap HUD
+      const sidePad = w < 900 ? 225 : 290;
+      const topClearY = w < 900 ? 228 : 252;
+      if ((sx < sidePad || sx > w - sidePad) && sy < topClearY) {
+        sy = Math.min(h - 96, topClearY);
+      }
       wpEl.hidden = false;
       wpEl.style.left = `${sx}px`;
       wpEl.style.top = `${sy}px`;
@@ -703,7 +709,12 @@ export class GameUI {
     this._el('sk-f-name').textContent = core.skills.f.name;
 
     for (const k of ['rmb', 'dodge', 'z', 'x', 'c', 'f']) {
-      const rem = cooldowns[k] || 0;
+      let rem = cooldowns[k] || 0;
+      if (k === 'z' || k === 'x') {
+        rem = cooldowns[`s${slot}_${k}`] || 0;
+      } else if (k === 'c') {
+        rem = slot === 1 ? (cooldowns.s1_c || 0) : (cooldowns.s3_c || 0);
+      }
       const el = this._el(`cd-${k}`);
       if (el) {
         el.classList.toggle('is-cooling', rem > 0.05);
@@ -1310,11 +1321,19 @@ export class GameUI {
         const box = body.querySelector('#save-code-box');
         try {
           this.actions.importSaveCode(box.value);
-          body.querySelector('#save-msg').textContent = 'Save Imported ✓';
           this.renderActiveModal();
+          const msgEl = body.querySelector('#save-msg');
+          if (msgEl) {
+            msgEl.textContent = 'Save Imported ✓';
+            msgEl.style.color = '#34d399';
+          }
+          this.showCallout('SAVE IMPORTED', 'Progress, Blades, Cores & Wardrobe restored!', '#34d399');
         } catch (err) {
-          body.querySelector('#save-msg').textContent = err.message;
-          body.querySelector('#save-msg').style.color = '#ef4444';
+          const msgEl = body.querySelector('#save-msg');
+          if (msgEl) {
+            msgEl.textContent = err.message;
+            msgEl.style.color = '#ef4444';
+          }
         }
       });
     }

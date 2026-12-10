@@ -902,6 +902,10 @@ export class CombatSystem {
       if (enemy.windupTimer > 0 && enemy.windupTimer <= 0.44 && enemy.mesh.position.distanceTo(player.pos) <= 6.2) {
         enemy.windupTimer = 0;
         enemy.stunTimer = 2.8;
+        enemy.mesh.userData.weapon.rotation.x = Math.PI * 0.34;
+        if (enemy.mesh.userData.offhand && enemy.archetype === 'assassin') {
+          enemy.mesh.userData.offhand.rotation.x = Math.PI * 0.34;
+        }
         this._clearSniperLaser(enemy);
         deflected = true;
         this.cb.onDamageNumber(enemy.mesh.position.clone().add(new THREE.Vector3(0, 2.5, 0)), 'DEFLECT!', 'parry');

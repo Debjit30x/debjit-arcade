@@ -171,6 +171,7 @@ body.is-portrait .hud-root {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
   left: max(10px, env(safe-area-inset-left));
+  z-index: 12;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -412,6 +413,7 @@ body.is-embedded.is-mobile-viewport .hud-top-left {
   top: max(10px, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
+  z-index: 12;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -550,6 +552,7 @@ body.is-touch-landscape .mobile-loadout-bar {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
   right: max(10px, env(safe-area-inset-right));
+  z-index: 12;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -654,6 +657,7 @@ body.is-touch-landscape .mobile-loadout-bar {
 .damage-layer {
   position: fixed;
   inset: 0;
+  z-index: 5;
   pointer-events: none;
   overflow: hidden;
 }
@@ -676,6 +680,7 @@ body.is-touch-landscape .mobile-loadout-bar {
 
 .waypoint-marker {
   position: absolute;
+  z-index: 3;
   transform: translate(-50%, -100%);
   display: flex;
   flex-direction: column;
@@ -781,6 +786,7 @@ body.is-touch-landscape .mobile-loadout-bar {
   top: 23%;
   left: 50%;
   transform: translateX(-50%);
+  z-index: 25;
   padding: 9px 24px;
   clip-path: var(--chamfer-md);
   background: linear-gradient(180deg, rgba(22, 31, 48, 0.94), rgba(10, 15, 24, 0.96));
@@ -864,6 +870,7 @@ body.is-touch-landscape .pointer-hint {
   bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
+  z-index: 12;
   display: flex;
   align-items: flex-end;
   gap: clamp(6px, 0.85vw, 10px);
@@ -1569,9 +1576,11 @@ body.is-touch-landscape .desktop-bottom-bar {
 .enemy-plate {
   position: absolute;
   transform: translate(-50%, -100%);
-  width: 112px;
-  padding: 3px 6px 4px;
-  background: rgba(10, 15, 25, 0.86);
+  min-width: 132px;
+  width: max-content;
+  max-width: 184px;
+  padding: 3px 7px 4px;
+  background: rgba(10, 15, 25, 0.88);
   border: 1px solid rgba(100, 126, 162, 0.52);
   border-radius: 5px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
@@ -1582,7 +1591,7 @@ body.is-touch-landscape .desktop-bottom-bar {
 }
 
 .enemy-plate.is-boss {
-  width: 136px;
+  min-width: 154px;
   border-color: rgba(248, 113, 113, 0.72);
 }
 
@@ -1716,11 +1725,43 @@ body.is-touch-landscape .desktop-bottom-bar {
   pointer-events: none;
 }
 
-@media (max-height: 440px) {
+@media (max-height: 460px) {
   .minimap-wrap {
-    width: 68px;
-    height: 68px;
+    width: 60px;
+    height: 60px;
   }
+  .quest-card {
+    padding: 4px 8px;
+  }
+  .hud-icon-bar {
+    gap: 3px;
+  }
+  .tutorial-tracker {
+    padding: 6px 8px;
+    max-width: 196px;
+  }
+  .style-rank-box {
+    top: auto;
+    bottom: 12px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 10px;
+  }
+  .style-rank-letter {
+    font-size: 1.35rem;
+  }
+}
+
+/* Keep live 3D Sky-Hunter showcase completely clean while Customize Wardrobe is docked */
+body.has-customize-modal .desktop-bottom-bar,
+body.has-customize-modal .pointer-hint,
+body.has-customize-modal .hud-top-right,
+body.has-customize-modal .waypoint-marker,
+body.has-customize-modal .enemy-bars-layer,
+body.has-customize-modal .crosshair {
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 /* Stylish Combat Combo Rank Meter (D → SSS) */
