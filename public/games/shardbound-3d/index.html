@@ -34,11 +34,15 @@
 
     <!-- HUD OVERLAY -->
     <div id="hud-root" class="hud-root">
+      <!-- POOLED OVERHEAD ENEMY HP & ARCHETYPE NAMEPLATES -->
+      <div id="enemy-bars-layer" class="enemy-bars-layer" aria-hidden="true"></div>
+
       <!-- TOP-LEFT PLAYER STATUS -->
       <div class="hud-top-left">
         <div class="status-panel">
           <div class="status-row-top">
             <span id="hud-level" class="lvl-badge">LV. 1</span>
+            <span id="hud-title-badge" class="title-pill" hidden>INITIATE</span>
             <span id="hud-awakened" class="awakened-pill" hidden>★ AWAKENED</span>
             <span id="hud-counter" class="counter-pill" hidden>✦ 2x COUNTER</span>
             <span id="hud-gold" class="gold-pill">◆ <span id="hud-gold-val">160</span>G</span>
@@ -63,6 +67,7 @@
             <span class="mastery-chip" title="Blaster Mastery">
               ⌖ <span id="hud-blaster-mast">Lv. 1</span>
             </span>
+            <span id="hud-threat-tier" class="threat-chip" title="Enemy Difficulty Tier scales dynamically with your Level">THREAT I</span>
             <span id="hud-free-rolls" class="roll-chip" hidden>✦ <span id="hud-free-rolls-val">0</span> Roll</span>
           </div>
         </div>
@@ -72,6 +77,11 @@
           <button id="btn-forge" class="hud-btn" type="button" title="Haven Spire Forge (5 Blades)">⚒</button>
           <button id="btn-quests" class="hud-btn" type="button" title="Quest Board (!)">📜</button>
           <button id="btn-altar" class="hud-btn" type="button" title="Shard Altar (Core Gacha)">✦</button>
+          <button id="btn-customize" class="hud-btn" type="button" title="Customize Sky-Hunter (Wardrobe)">🎭</button>
+          <button id="btn-trophies" class="hud-btn" type="button" title="Achievements & Hunter Titles">
+            🏆
+            <span id="trophy-dot" class="notif-dot" hidden></span>
+          </button>
           <button id="btn-daily" class="hud-btn" type="button" title="Daily Supply Chest">
             🎁
             <span id="daily-dot" class="notif-dot" hidden></span>
@@ -82,6 +92,19 @@
           </button>
           <button id="btn-travel" class="hud-btn" type="button" title="Sky Islands Map & Fast Travel">🗺</button>
           <button id="btn-settings" class="hud-btn" type="button" title="Settings & Save Code">⚙</button>
+        </div>
+
+        <!-- LIVE 5-STEP INTERACTIVE TUTORIAL TRACKER -->
+        <div id="tutorial-tracker" class="tutorial-tracker" hidden>
+          <div class="tut-head">
+            <span class="tut-kicker">GUIDED TRAINING</span>
+            <button id="btn-tut-skip" class="tut-skip-btn" type="button">Skip</button>
+          </div>
+          <div id="tut-step-title" class="tut-title">Step 1/5 — Move Across Haven Spire</div>
+          <div id="tut-step-hint" class="tut-hint">Hold W / A / S / D to run toward the Crimson Torii Gate.</div>
+          <div class="tut-progress-track">
+            <div id="tut-progress-fill" class="tut-progress-fill" style="width: 20%"></div>
+          </div>
         </div>
       </div>
 
@@ -101,7 +124,7 @@
         <div id="boss-bar" class="boss-bar" hidden>
           <div class="boss-meta">
             <span id="boss-name" class="boss-name">CAPTAIN VANE</span>
-            <span id="boss-hp-text" class="boss-hp-num">1550 / 1550</span>
+            <span id="boss-hp-text" class="boss-hp-num">1750 / 1750</span>
           </div>
           <div class="boss-track">
             <div id="boss-hp-fill" class="boss-fill" style="width: 100%"></div>
@@ -109,7 +132,7 @@
         </div>
       </div>
 
-      <!-- TOP-RIGHT: ISLAND + QUEST TRACKER + CORE SWAP -->
+      <!-- TOP-RIGHT: ISLAND + QUEST TRACKER + CORE SWAP + FLASK + TACTICAL MINIMAP -->
       <div class="hud-top-right">
         <div class="island-badge">
           <span id="hud-island-name" class="island-name">HAVEN SPIRE</span>
@@ -122,11 +145,36 @@
           <div id="quest-prog" class="quest-prog">0 / 3 Defeated</div>
         </div>
 
-        <button id="btn-core-swap" class="core-swap-pill" type="button" title="Cycle Unlocked Cores (Q)">
-          <span id="core-swap-dot" class="core-dot"></span>
-          <span id="core-swap-name">Pyro Core</span>
-          <span class="key-hint">Q</span>
-        </button>
+        <div class="quick-pills-row">
+          <button id="btn-flask" class="flask-pill" type="button" title="Drink Aether Healing Flask [R] (+45% HP · Refills every 3 kills or on Plaza)">
+            <span id="flask-icon" class="flask-icon"></span>
+            <span id="flask-count">3/3</span>
+            <span class="key-hint">R</span>
+          </button>
+
+          <button id="btn-core-swap" class="core-swap-pill" type="button" title="Cycle Unlocked Cores (Q)">
+            <span id="core-swap-dot" class="core-dot"></span>
+            <span id="core-swap-name">Pyro Core</span>
+            <span class="key-hint">Q</span>
+          </button>
+        </div>
+
+        <div id="minimap-wrap" class="minimap-wrap" title="Tactical Sky Radar (Gold: NPCs · Red: Foes · Skull: Boss)">
+          <canvas id="minimap-canvas" width="96" height="96"></canvas>
+          <span class="minimap-n">N</span>
+        </div>
+      </div>
+
+      <!-- STYLISH COMBAT COMBO RANK METER (D → SSS) -->
+      <div id="style-rank-box" class="style-rank-box" hidden>
+        <div id="style-rank-letter" class="style-rank-letter">S</div>
+        <div class="style-rank-meta">
+          <div id="style-rank-hits" class="style-rank-hits">12 HITS</div>
+          <div id="style-rank-bonus" class="style-rank-bonus">+25% GOLD/XP</div>
+          <div class="style-timer-track">
+            <div id="style-timer-fill" class="style-timer-fill" style="width: 100%"></div>
+          </div>
+        </div>
       </div>
 
       <!-- CENTER RETICLE + WAYPOINT + CALLOUTS + DAMAGE POOL -->
@@ -154,7 +202,7 @@
       </button>
 
       <div id="pointer-hint" class="pointer-hint">
-        WASD Move · Click/Drag Orbit · LMB Combo · RMB 0.35s Deflect · Z/X/C Sword Skills · F Sky-Dash
+        WASD Move · Tap Shift Dodge · LMB Combo · RMB Deflect · R Heal Flask · Z/X/C Skills · F Sky-Dash
       </div>
 
       <!-- BOTTOM DESKTOP LOADOUT + SKILL BAR -->
@@ -193,6 +241,11 @@
             <span id="sk-rmb-name" class="skill-name">Deflect</span>
             <div class="skill-cd" id="cd-rmb"></div>
           </div>
+          <div class="skill-box" data-skill="dodge">
+            <span class="skill-key">SHF</span>
+            <span class="skill-name">Dodge Roll</span>
+            <div class="skill-cd" id="cd-dodge"></div>
+          </div>
           <div class="skill-box" data-skill="z">
             <span class="skill-key">Z</span>
             <span id="sk-z-name" class="skill-name">Crescent Gale</span>
@@ -230,11 +283,33 @@
         <div class="action-arc">
           <button type="button" class="touch-btn touch-atk" data-action="atk">ATK</button>
           <button type="button" class="touch-btn touch-parry" data-action="parry">PARRY</button>
+          <button type="button" class="touch-btn touch-dodge" data-action="dodge">DODGE<span class="t-cd" id="tcd-dodge"></span></button>
           <button type="button" class="touch-btn touch-z" data-action="z">Z<span class="t-cd" id="tcd-z"></span></button>
           <button type="button" class="touch-btn touch-x" data-action="x" id="touch-btn-x">X<span class="t-cd" id="tcd-x"></span></button>
           <button type="button" class="touch-btn touch-c" data-action="c" id="touch-btn-c">C<span class="t-cd" id="tcd-c"></span></button>
           <button type="button" class="touch-btn touch-dash" data-action="f">DASH<span class="t-cd" id="tcd-f"></span></button>
           <button type="button" class="touch-btn touch-jump" data-action="jump">JUMP</button>
+        </div>
+      </div>
+
+      <!-- FIRST-TIME ENTER TUTORIAL WELCOME OVERLAY -->
+      <div id="tutorial-welcome" class="tutorial-welcome" hidden role="dialog" aria-modal="true" aria-labelledby="tut-welcome-title">
+        <div class="tut-welcome-card">
+          <div class="tut-welcome-kicker">HAVEN SPIRE // SKY-HUNTER BRIEFING</div>
+          <h2 id="tut-welcome-title" class="tut-welcome-title">Welcome to ShardBound 3D</h2>
+          <p class="tut-welcome-sub">
+            Master hybrid Blade &amp; Blaster combat across 4 floating sky islands against <strong>8 distinct enemy classes</strong> — Snipers with laser sights, Shield Brutes you must flank or guard-break, Blinking Assassins, AOE Warlocks, and 2-Phase Enraged Bosses.
+          </p>
+          <div class="tut-welcome-grid">
+            <div class="tut-tip"><strong>WASD + Tap Shift</strong><span>Camera-relative run &amp; i-frame Dodge-Roll</span></div>
+            <div class="tut-tip"><strong>LMB / RMB</strong><span>4-Hit Sword Combo &amp; 0.35s Golden Deflect</span></div>
+            <div class="tut-tip"><strong>[1] [2] [3] + [R]</strong><span>Swap Sword / Blaster / Core &amp; Heal Flask</span></div>
+            <div class="tut-tip"><strong>Customize &amp; Ranks</strong><span>Style your armor &amp; build D→SSS Combo Bonus</span></div>
+          </div>
+          <div class="tut-welcome-actions">
+            <button id="btn-tut-start" type="button" class="ui-btn ui-btn-primary">▶ Begin 5-Step Training (+150G &amp; Free Roll)</button>
+            <button id="btn-tut-dismiss" type="button" class="ui-btn">Skip to Free Play</button>
+          </div>
         </div>
       </div>
 

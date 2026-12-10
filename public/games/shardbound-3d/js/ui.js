@@ -9,6 +9,14 @@ import {
   ISLANDS,
   RAID_PLATFORM,
   DAILY_REWARDS,
+  ARMOR_PALETTES,
+  HELM_STYLES,
+  SCARF_COLORS,
+  VISOR_COLORS,
+  BACK_STYLES,
+  ACHIEVEMENTS,
+  TUTORIAL_STEPS,
+  getDifficultyProfile,
   xpForLevel,
   masteryXpForLevel,
   encodeSaveCode
@@ -31,7 +39,11 @@ export class GameUI {
     this.hitMarkerTimer = 0;
 
     this.dmgPool = [];
+    this.enemyPlatePool = [];
+    this.minimapCtx = this._el('minimap-canvas')?.getContext('2d') || null;
+
     this._initDamagePool();
+    this._initEnemyPlatePool();
     this._hydrateHudIcons();
     this._bindDom();
   }
@@ -45,10 +57,14 @@ export class GameUI {
     this._el('btn-forge').innerHTML = UI_ICONS.forge;
     this._el('btn-quests').innerHTML = UI_ICONS.quest;
     this._el('btn-altar').innerHTML = UI_ICONS.altar;
+    this._el('btn-customize').innerHTML = UI_ICONS.customize;
+    this._el('btn-trophies').innerHTML = `${UI_ICONS.trophy}<span id="trophy-dot" class="notif-dot" hidden></span>`;
     this._el('btn-daily').innerHTML = `${UI_ICONS.daily}<span id="daily-dot" class="notif-dot" hidden></span>`;
     this._el('btn-stats').innerHTML = `${UI_ICONS.stats}<span id="stat-pts-badge" class="count-badge" hidden>0</span>`;
     this._el('btn-travel').innerHTML = UI_ICONS.travel;
     this._el('btn-settings').innerHTML = UI_ICONS.settings;
+    const flaskIcon = this._el('flask-icon');
+    if (flaskIcon) flaskIcon.innerHTML = UI_ICONS.flask;
   }
 
   _initDamagePool() {
@@ -69,18 +85,49 @@ export class GameUI {
     }
   }
 
+  _initEnemyPlatePool() {
+    const layer = this._el('enemy-bars-layer');
+    if (!layer) return;
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('div');
+      el.className = 'enemy-plate';
+      el.hidden = true;
+      el.innerHTML = `
+        <div class="ep-top">
+          <span class="ep-name">FOE</span>
+          <span class="ep-tag">BLADE</span>
+        </div>
+        <div class="ep-track"><div class="ep-fill" style="width:100%"></div></div>
+      `;
+      layer.appendChild(el);
+      this.enemyPlatePool.push({
+        el,
+        nameEl: el.querySelector('.ep-name'),
+        tagEl: el.querySelector('.ep-tag'),
+        fillEl: el.querySelector('.ep-fill')
+      });
+    }
+  }
+
   _bindDom() {
     this._el('btn-mute').addEventListener('click', () => this.actions.toggleMute());
     this._el('btn-forge').addEventListener('click', () => this.openModal('armory'));
     this._el('btn-quests').addEventListener('click', () => this.openModal('quest'));
     this._el('btn-altar').addEventListener('click', () => this.openModal('altar'));
+    this._el('btn-customize').addEventListener('click', () => this.openModal('customize'));
+    this._el('btn-trophies').addEventListener('click', () => this.openModal('trophies'));
     this._el('btn-daily').addEventListener('click', () => this.openModal('daily'));
     this._el('btn-stats').addEventListener('click', () => this.openModal('stats'));
     this._el('btn-travel').addEventListener('click', () => this.openModal('travel'));
     this._el('btn-settings').addEventListener('click', () => this.openModal('settings'));
     this._el('btn-core-swap').addEventListener('click', () => this.actions.cycleCore());
+    this._el('btn-flask')?.addEventListener('click', () => this.actions.useFlask());
     this._el('raid-banner').addEventListener('click', () => this.actions.onRaidBannerClick());
     this._el('interact-prompt').addEventListener('click', () => this.actions.interact());
+
+    this._el('btn-tut-start')?.addEventListener('click', () => this.actions.startTutorial());
+    this._el('btn-tut-dismiss')?.addEventListener('click', () => this.actions.skipTutorial());
+    this._el('btn-tut-skip')?.addEventListener('click', () => this.actions.skipTutorial());
 
     this._el('btn-enter-landscape').addEventListener('click', async () => {
       try {
@@ -115,7 +162,9 @@ export class GameUI {
     document.querySelectorAll('.skill-box').forEach((box) => {
       box.addEventListener('click', () => {
         const sk = box.getAttribute('data-skill');
-        if (sk === 'z' || sk === 'x' || sk === 'c' || sk === 'f') {
+        if (sk === 'dodge') {
+          this.actions.dodgeRoll();
+        } else if (sk === 'z' || sk === 'x' || sk === 'c' || sk === 'f') {
           this.actions.useSkill(sk);
         }
       });
@@ -203,6 +252,8 @@ export class GameUI {
           this.actions.primaryAttack();
         } else if (act === 'parry') {
           this.actions.secondaryAction(true);
+        } else if (act === 'dodge') {
+          this.actions.dodgeRoll();
         } else if (act === 'jump') {
           this.actions.jump();
         } else {
@@ -228,6 +279,25 @@ export class GameUI {
     document.body.classList.toggle('is-mobile-viewport', Boolean(isMobileViewport));
     this._el('portrait-lock-overlay').hidden = !isPortrait;
     this._el('mobile-touch-ui').hidden = !showTouchControls;
+  }
+
+  showTutorialWelcome(visible) {
+    const el = this._el('tutorial-welcome');
+    if (el) el.hidden = !visible;
+  }
+
+  updateTutorialTracker(stepIndex) {
+    const el = this._el('tutorial-tracker');
+    if (!el) return;
+    if (stepIndex < 0 || stepIndex >= TUTORIAL_STEPS.length) {
+      el.hidden = true;
+      return;
+    }
+    const step = TUTORIAL_STEPS[stepIndex];
+    el.hidden = false;
+    this._el('tut-step-title').textContent = step.title;
+    this._el('tut-step-hint').textContent = step.hint;
+    this._el('tut-progress-fill').style.width = `${Math.round(((stepIndex + 1) / TUTORIAL_STEPS.length) * 100)}%`;
   }
 
   spawnDamageNumber(worldPos, text, kind = 'normal') {
@@ -256,7 +326,7 @@ export class GameUI {
     this.calloutTimer = 2.6;
   }
 
-  updateFloatingElements(dt, camera, w, h, waypointWorldPos, waypointLabel) {
+  updateFloatingElements(dt, camera, w, h, waypointWorldPos, waypointLabel, enemies = [], playerPos = null) {
     if (this.calloutTimer > 0) {
       this.calloutTimer -= dt;
       if (this.calloutTimer <= 0) this._el('callout-banner').hidden = true;
@@ -288,6 +358,35 @@ export class GameUI {
       d.el.style.opacity = String(Math.min(1, d.life / (d.maxLife * 0.45)));
     }
 
+    // Pooled Overhead Enemy HP & Archetype Nameplates
+    let plateIdx = 0;
+    if (playerPos && enemies.length) {
+      for (const e of enemies) {
+        if (plateIdx >= this.enemyPlatePool.length) break;
+        if (!e.alive || e.isLeviathan) continue;
+        const dist = e.mesh.position.distanceTo(playerPos);
+        if (dist > (e.aggro || e.isBoss ? 44 : 30)) continue;
+
+        const scale = e.mesh.userData.scale || 1;
+        proj.set(e.mesh.position.x, e.mesh.position.y + 2.55 * scale, e.mesh.position.z).project(camera);
+        if (proj.z > 1 || proj.x < -1.05 || proj.x > 1.05 || proj.y < -1.05 || proj.y > 1.05) continue;
+
+        const sx = (proj.x * 0.5 + 0.5) * w;
+        const sy = (-proj.y * 0.5 + 0.5) * h;
+        const plate = this.enemyPlatePool[plateIdx++];
+        plate.el.hidden = false;
+        plate.el.style.left = `${sx}px`;
+        plate.el.style.top = `${sy}px`;
+        plate.el.className = `enemy-plate is-${e.archetype || 'skirmisher'}${e.isBoss ? ' is-boss' : ''}${e.enraged ? ' is-enraged' : ''}`;
+        plate.nameEl.textContent = `${e.name} Lv.${e.level}`;
+        plate.tagEl.textContent = e.enraged ? 'ENRAGED' : e.isBoss ? 'BOSS' : e.archetypeTag || 'FOE';
+        plate.fillEl.style.width = `${Math.max(0, Math.min(100, (e.hp / e.maxHp) * 100))}%`;
+      }
+    }
+    for (let i = plateIdx; i < this.enemyPlatePool.length; i++) {
+      this.enemyPlatePool[i].el.hidden = true;
+    }
+
     const wpEl = this._el('waypoint-marker');
     if (!waypointWorldPos) {
       wpEl.hidden = true;
@@ -308,9 +407,122 @@ export class GameUI {
     }
   }
 
-  updateHud({ save, hp, maxHp, counterCritTimer, cooldowns, activeIsland, nearestNpc, activeBoss, raidState, isAiming }) {
+  updateMinimap(playerPos, camYaw, island, npcs, enemies, leviathan) {
+    const ctx = this.minimapCtx;
+    if (!ctx) return;
+    const size = 96;
+    const cx = 48;
+    const cy = 48;
+    const scale = 0.72; // ~60u radar radius
+
+    ctx.clearRect(0, 0, size, size);
+
+    // Concentric radar grid rings
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.lineWidth = 1;
+    for (const r of [16, 32, 44]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Island perimeter ring relative to player
+    if (island) {
+      const ix = cx + (island.center.x - playerPos.x) * scale;
+      const iz = cy + (island.center.z - playerPos.z) * scale;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(ix, iz, island.radius * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Camera Facing Vision Cone (forward = (-sin(camYaw), -cos(camYaw)))
+    const fx = -Math.sin(camYaw);
+    const fz = -Math.cos(camYaw);
+    const ang = Math.atan2(fz, fx);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, 34, ang - 0.42, ang + 0.42);
+    ctx.closePath();
+    ctx.fill();
+
+    // Haven NPCs (gold dots)
+    for (const npc of npcs) {
+      const dx = (npc.x - playerPos.x) * scale;
+      const dz = (npc.z - playerPos.z) * scale;
+      if (dx * dx + dz * dz > 43 * 43) continue;
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy + dz, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Alive Enemies & Bosses
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      const dx = (e.mesh.position.x - playerPos.x) * scale;
+      const dz = (e.mesh.position.z - playerPos.z) * scale;
+      if (dx * dx + dz * dz > 44 * 44) continue;
+      ctx.fillStyle = e.isBoss ? '#f43f5e' : e.archetype === 'sniper' || e.archetype === 'pyromancer' ? '#fb923c' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy + dz, e.isBoss ? 4.2 : 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      if (e.isBoss) {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
+
+    if (leviathan && leviathan.alive) {
+      const dx = (leviathan.mesh.position.x - playerPos.x) * scale;
+      const dz = (leviathan.mesh.position.z - playerPos.z) * scale;
+      const d = Math.hypot(dx, dz) || 1;
+      const clampD = Math.min(41, d);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(cx + (dx / d) * clampD, cy + (dz / d) * clampD, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Center Player Marker
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0c101a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  updateHud({
+    save,
+    hp,
+    maxHp,
+    counterCritTimer,
+    cooldowns,
+    activeIsland,
+    nearestNpc,
+    activeBoss,
+    raidState,
+    isAiming,
+    flaskCharges,
+    maxFlaskCharges,
+    styleInfo,
+    hasClaimableTrophy
+  }) {
     const reqXp = xpForLevel(save.level);
     this._el('hud-level').textContent = `LV. ${save.level}`;
+    const titleBadge = this._el('hud-title-badge');
+    if (titleBadge) {
+      titleBadge.hidden = !save.equippedTitle;
+      if (save.equippedTitle) titleBadge.textContent = save.equippedTitle;
+    }
+
     this._el('hud-awakened').hidden = !save.awakened;
     this._el('hud-counter').hidden = !(counterCritTimer > 0);
     this._el('hud-gold-val').textContent = save.gold.toLocaleString();
@@ -333,6 +545,14 @@ export class GameUI {
     this._el('hud-blade-mast').textContent = `Lv. ${save.bladeMasteryLv}${save.bladeMasteryLv >= 50 ? ' ★' : ''}`;
     this._el('hud-blaster-mast').textContent = `Lv. ${save.blasterMasteryLv}${save.blasterMasteryLv >= 50 ? ' ★' : ''}`;
 
+    const diff = getDifficultyProfile(save.level, activeIsland.unlockLv || 1);
+    const threatEl = this._el('hud-threat-tier');
+    if (threatEl) {
+      threatEl.textContent = `THREAT ${diff.tier.name}`;
+      threatEl.style.color = diff.tier.color;
+      threatEl.style.borderColor = `${diff.tier.color}66`;
+    }
+
     this._el('hud-free-rolls').hidden = save.freeRolls <= 0;
     this._el('hud-free-rolls-val').textContent = String(save.freeRolls);
 
@@ -340,10 +560,37 @@ export class GameUI {
     const dailyDot = this._el('daily-dot');
     if (dailyDot) dailyDot.hidden = save.lastDailyDate === todayStr;
 
+    const trophyDot = this._el('trophy-dot');
+    if (trophyDot) trophyDot.hidden = !hasClaimableTrophy;
+
     const ptsBadge = this._el('stat-pts-badge');
     if (ptsBadge) {
       ptsBadge.hidden = save.statPoints <= 0;
       ptsBadge.textContent = String(save.statPoints);
+    }
+
+    // Aether Healing Flask Pill
+    const flaskBtn = this._el('btn-flask');
+    if (flaskBtn) {
+      flaskBtn.classList.toggle('is-empty', flaskCharges <= 0);
+      this._el('flask-count').textContent = `${flaskCharges}/${maxFlaskCharges}`;
+    }
+
+    // Stylish Combo Rank Meter (D → SSS)
+    const styleBox = this._el('style-rank-box');
+    if (styleBox && styleInfo) {
+      if (styleInfo.hits >= 2 && styleInfo.timer > 0) {
+        styleBox.hidden = false;
+        const letterEl = this._el('style-rank-letter');
+        letterEl.textContent = styleInfo.rank;
+        letterEl.style.color = styleInfo.color;
+        styleBox.style.borderColor = `${styleInfo.color}99`;
+        this._el('style-rank-hits').textContent = `${styleInfo.hits} HITS`;
+        this._el('style-rank-bonus').textContent = `+${Math.round(styleInfo.bonus * 100)}% GOLD/XP`;
+        this._el('style-timer-fill').style.width = `${Math.max(0, Math.min(100, (styleInfo.timer / styleInfo.maxTime) * 100))}%`;
+      } else {
+        styleBox.hidden = true;
+      }
     }
 
     const muteBtn = this._el('btn-mute');
@@ -367,7 +614,7 @@ export class GameUI {
     const bossBar = this._el('boss-bar');
     if (activeBoss && activeBoss.alive) {
       bossBar.hidden = false;
-      this._el('boss-name').textContent = `${activeBoss.name.toUpperCase()} (LV. ${activeBoss.level})`;
+      this._el('boss-name').textContent = `${activeBoss.name.toUpperCase()} (LV. ${activeBoss.level})${activeBoss.enraged ? ' · ⚡ PHASE 2' : ''}`;
       this._el('boss-hp-text').textContent = `${Math.max(0, Math.ceil(activeBoss.hp))} / ${activeBoss.maxHp}`;
       this._el('boss-hp-fill').style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100)}%`;
     } else {
@@ -455,7 +702,7 @@ export class GameUI {
     }
     this._el('sk-f-name').textContent = core.skills.f.name;
 
-    for (const k of ['rmb', 'z', 'x', 'c', 'f']) {
+    for (const k of ['rmb', 'dodge', 'z', 'x', 'c', 'f']) {
       const rem = cooldowns[k] || 0;
       const el = this._el(`cd-${k}`);
       if (el) {
@@ -480,15 +727,19 @@ export class GameUI {
 
   openModal(name) {
     this.activeModal = name;
-    this.actions.onModalToggle(true);
-    this._el('modal-backdrop').hidden = false;
+    this.actions.onModalToggle(true, name);
+    const bd = this._el('modal-backdrop');
+    bd.classList.toggle('is-customize-dock', name === 'customize');
+    bd.hidden = false;
     this.renderActiveModal();
   }
 
   closeModal() {
     this.activeModal = null;
-    this._el('modal-backdrop').hidden = true;
-    this.actions.onModalToggle(false);
+    const bd = this._el('modal-backdrop');
+    bd.classList.remove('is-customize-dock');
+    bd.hidden = true;
+    this.actions.onModalToggle(false, null);
   }
 
   renderActiveModal() {
@@ -499,7 +750,135 @@ export class GameUI {
     const title = this._el('modal-title');
     const body = this._el('modal-body');
 
-    if (this.activeModal === 'quest') {
+    if (this.activeModal === 'customize') {
+      headIcon.innerHTML = UI_ICONS.customize;
+      kicker.textContent = 'SKY-TAILOR WARDROBE // LIVE 3D PREVIEW';
+      title.textContent = 'Customize Sky-Hunter';
+      const ap = save.appearance || {};
+      body.innerHTML = `
+        <div class="customize-tip-banner">
+          <span>Every change updates your 3D warrior in real time and saves automatically!</span>
+          <button id="btn-rand-look" type="button" class="ui-btn ui-btn-primary">🎲 Randomize</button>
+        </div>
+
+        <div class="section-heading"><span>Armor Plate Palette</span></div>
+        <div class="swatch-grid">
+          ${ARMOR_PALETTES.map((p) => `
+            <button type="button" class="swatch-btn ${ap.armorPalette === p.id ? 'is-selected' : ''}" data-ap-key="armorPalette" data-ap-val="${p.id}">
+              <span class="swatch-dot" style="background:${p.swatch}"></span>
+              <span>${p.name}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="section-heading"><span>3D Helmet Crest Style</span></div>
+        <div class="ui-grid-2">
+          ${HELM_STYLES.map((h) => `
+            <button type="button" class="swatch-btn ${ap.helmStyle === h.id ? 'is-selected' : ''}" style="flex-direction:column;align-items:flex-start;gap:3px" data-ap-key="helmStyle" data-ap-val="${h.id}">
+              <strong>${h.name}</strong>
+              <span style="font-size:0.66rem;color:#94a3b8;font-weight:500">${h.desc}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="section-heading"><span>Scarf / Cloak Color</span></div>
+        <div class="swatch-grid">
+          ${SCARF_COLORS.map((s) => `
+            <button type="button" class="swatch-btn ${ap.scarfColor === s.id ? 'is-selected' : ''}" data-ap-key="scarfColor" data-ap-val="${s.id}">
+              <span class="swatch-dot" style="background:${s.css}"></span>
+              <span>${s.name}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="section-heading"><span>Glowing Visor Eyes</span></div>
+        <div class="swatch-grid">
+          ${VISOR_COLORS.map((v) => `
+            <button type="button" class="swatch-btn ${ap.visorColor === v.id ? 'is-selected' : ''}" data-ap-key="visorColor" data-ap-val="${v.id}">
+              <span class="swatch-dot" style="background:${v.css};box-shadow:0 0 8px ${v.css}"></span>
+              <span>${v.name}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="section-heading"><span>Back Accessory</span></div>
+        <div class="ui-grid-2">
+          ${BACK_STYLES.map((b) => `
+            <button type="button" class="swatch-btn ${ap.backStyle === b.id ? 'is-selected' : ''}" style="flex-direction:column;align-items:flex-start;gap:3px" data-ap-key="backStyle" data-ap-val="${b.id}">
+              <strong>${b.name}</strong>
+              <span style="font-size:0.66rem;color:#94a3b8;font-weight:500">${b.desc}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      body.querySelectorAll('[data-ap-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.actions.setAppearance(btn.getAttribute('data-ap-key'), btn.getAttribute('data-ap-val'));
+          this.renderActiveModal();
+        });
+      });
+      body.querySelector('#btn-rand-look')?.addEventListener('click', () => {
+        this.actions.randomizeAppearance();
+        this.renderActiveModal();
+      });
+    } else if (this.activeModal === 'trophies') {
+      headIcon.innerHTML = UI_ICONS.trophy;
+      kicker.textContent = 'SKY-HUNTER MILESTONES // EQUIPPABLE TITLES';
+      title.textContent = 'Achievements & Hunter Titles';
+      body.innerHTML = `
+        <div class="ui-card">
+          <div class="ui-row">
+            <div>
+              <strong>Equipped Hunter Title: <span style="color:#d8b4fe">${save.equippedTitle || 'None'}</span></strong>
+              <div style="font-size:0.74rem;color:#94a3b8">Claim milestones to unlock Gold, Free Shard Altar Rolls, and permanent HUD Title Badges.</div>
+            </div>
+            ${save.equippedTitle ? '<button id="btn-clear-title" type="button" class="ui-btn">Clear Title</button>' : ''}
+          </div>
+        </div>
+        <div class="ui-grid-2">
+          ${ACHIEVEMENTS.map((ach) => {
+            const cur = this.actions.getAchievementProgress(ach);
+            const pct = Math.min(100, Math.round((cur / ach.goal) * 100));
+            const done = cur >= ach.goal;
+            const claimed = save.claimedAchievements.includes(ach.id);
+            const isEquipped = save.equippedTitle === ach.badge;
+            return `
+              <div class="ui-card" style="border-color:${claimed ? '#34d399' : done ? '#fbbf24' : 'rgba(82,104,138,0.42)'}">
+                <div class="ui-row">
+                  <strong style="color:${claimed ? '#6ee7b7' : '#fde68a'}">${ach.title}</strong>
+                  <span class="pill-tag">${ach.badge}</span>
+                </div>
+                <p style="margin:0;font-size:0.73rem;color:#94a3b8">${ach.desc}</p>
+                <div class="trophy-prog-track"><div class="trophy-prog-fill" style="width:${pct}%"></div></div>
+                <div class="ui-row" style="margin-top:3px">
+                  <span class="reward-inline">${UI_ICONS.goldCoin} +${ach.gold}G${ach.rolls > 0 ? ` · +${ach.rolls} Roll` : ''} (${Math.min(cur, ach.goal)}/${ach.goal})</span>
+                  ${
+                    claimed
+                      ? isEquipped
+                        ? '<span class="pill-tag">Title Active ✓</span>'
+                        : `<button type="button" class="ui-btn" data-eq-title="${ach.badge}">Equip Title</button>`
+                      : done
+                      ? `<button type="button" class="ui-btn ui-btn-primary" data-claim-ach="${ach.id}">Claim</button>`
+                      : '<span class="pill-tag">In Progress</span>'
+                  }
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      body.querySelector('#btn-clear-title')?.addEventListener('click', () => {
+        this.actions.equipTitle('');
+        this.renderActiveModal();
+      });
+      body.querySelectorAll('[data-claim-ach]').forEach((b) =>
+        b.addEventListener('click', () => { this.actions.claimAchievement(b.getAttribute('data-claim-ach')); this.renderActiveModal(); })
+      );
+      body.querySelectorAll('[data-eq-title]').forEach((b) =>
+        b.addEventListener('click', () => { this.actions.equipTitle(b.getAttribute('data-eq-title')); this.renderActiveModal(); })
+      );
+    } else if (this.activeModal === 'quest') {
       headIcon.innerHTML = UI_ICONS.quest;
       kicker.textContent = 'HAVEN SPIRE // BOUNTY BOARD';
       title.textContent = 'Quest Board (!)';
@@ -519,7 +898,7 @@ export class GameUI {
                   <strong>${q.title}</strong>
                   <span class="pill-tag">${isDone ? 'Completed' : isActive ? `${Math.min(save.questProgress, q.targetCount)}/${q.targetCount}` : 'Available'}</span>
                 </div>
-                <p style="margin:0;font-size:0.78rem;color:#a1a1aa">${q.desc}</p>
+                <p style="margin:0;font-size:0.78rem;color:#94a3b8">${q.desc}</p>
               </div>
             </div>
             <div class="ui-row" style="margin-top:4px">
@@ -553,7 +932,7 @@ export class GameUI {
       const canAwaken = save.level >= 100 && !save.awakened && save.gold >= AWAKENING_COST;
       body.innerHTML = `
         <div class="gacha-stage">
-          <div style="font-size:0.78rem;color:#a1a1aa;margin-bottom:6px">
+          <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:6px">
             Drop Rates: Pyro 45% · Cryo 28% · Volt 17% · Gale 8% · <span style="color:#c084fc;font-weight:700">Void Mythic 2%</span>
           </div>
           <div id="gacha-result" style="font-size:1.1rem;font-weight:900;margin:8px 0;color:#ffffff">
@@ -579,10 +958,10 @@ export class GameUI {
                       <strong style="color:${c.color}">${c.name}</strong>
                       <span class="pill-tag">${c.rarity}</span>
                     </div>
-                    <p style="margin:0;font-size:0.73rem;color:#a1a1aa">${c.desc}</p>
+                    <p style="margin:0;font-size:0.73rem;color:#94a3b8">${c.desc}</p>
                   </div>
                 </div>
-                <div style="font-family:var(--font-mono);font-size:0.65rem;color:#d4d4d8">
+                <div style="font-family:var(--font-mono);font-size:0.65rem;color:#cbd5e1">
                   Z: ${c.skills.z.name} · X: ${c.skills.x.name} · C: ${c.skills.c.name} · F: ${c.skills.f.name}
                 </div>
                 <div style="margin-top:4px">
@@ -609,7 +988,7 @@ export class GameUI {
                 <strong style="color:#fbbf24">Core Awakening (Lv. 100 Prestige)</strong>
                 <span class="pill-tag">${save.awakened ? 'Awakened ✓' : `Lv. ${save.level}/100`}</span>
               </div>
-              <p style="margin:0;font-size:0.76rem;color:#a1a1aa">
+              <p style="margin:0;font-size:0.76rem;color:#94a3b8">
                 Unlocks at Lv. 100. Permanently grants +35% Aether Core damage &amp; a radiant orbital halo.
               </p>
             </div>
@@ -647,7 +1026,7 @@ export class GameUI {
             </div>
             <div class="item-card-meta">
               <strong style="color:#6ee7b7">Sword Mastery Lv. ${save.bladeMasteryLv} (${save.bladeMasteryXp}/${masteryXpForLevel(save.bladeMasteryLv)} XP)</strong>
-              <div style="font-family:var(--font-mono);font-size:0.67rem;color:#d4d4d8">
+              <div style="font-family:var(--font-mono);font-size:0.67rem;color:#cbd5e1">
                 Lv. 1: [Z] Crescent Gale ✓ · Lv. 10: [X] Iaido Flash-Step ${save.bladeMasteryLv >= 10 ? '✓' : '🔒'} · Lv. 25: [C] Thousand-Cut Domain ${save.bladeMasteryLv >= 25 ? '✓' : '🔒'} · Lv. 50+: Awakened Blade Aura ${save.bladeMasteryLv >= 50 ? '★' : '🔒'}
               </div>
             </div>
@@ -661,7 +1040,7 @@ export class GameUI {
             const eq = save.equippedBlade === w.id;
             const hex = `#${w.color.toString(16).padStart(6, '0')}`;
             return `
-              <div class="ui-card" style="border-color:${eq ? '#ffffff' : 'var(--border)'}">
+              <div class="ui-card" style="border-color:${eq ? '#fde047' : 'var(--border)'}">
                 <div class="item-card-top">
                   <div class="icon-tile" style="border-color:${hex}66;background:${hex}16">
                     ${BLADE_ICONS[w.id] || ''}
@@ -671,7 +1050,7 @@ export class GameUI {
                       <strong style="color:${hex}">${w.name}</strong>
                       <span class="pill-tag">${w.damage} DMG · ${w.comboHits}-Hit</span>
                     </div>
-                    <p style="margin:0;font-size:0.73rem;color:#a1a1aa">${w.desc}</p>
+                    <p style="margin:0;font-size:0.73rem;color:#94a3b8">${w.desc}</p>
                   </div>
                 </div>
                 <div style="margin-top:4px">
@@ -696,7 +1075,7 @@ export class GameUI {
             const bossDone = !w.reqBoss || save.defeatedBosses.includes(w.reqBoss);
             const hex = `#${w.color.toString(16).padStart(6, '0')}`;
             return `
-              <div class="ui-card" style="border-color:${eq ? '#ffffff' : 'var(--border)'}">
+              <div class="ui-card" style="border-color:${eq ? '#38bdf8' : 'var(--border)'}">
                 <div class="item-card-top">
                   <div class="icon-tile" style="border-color:${hex}66;background:${hex}16">
                     ${BLASTER_ICONS[w.id] || ''}
@@ -706,7 +1085,7 @@ export class GameUI {
                       <strong>${w.name}</strong>
                       <span class="pill-tag">${w.damage}${w.pellets > 1 ? `x${w.pellets}` : ''} DMG</span>
                     </div>
-                    <p style="margin:0;font-size:0.73rem;color:#a1a1aa">${w.desc}</p>
+                    <p style="margin:0;font-size:0.73rem;color:#94a3b8">${w.desc}</p>
                   </div>
                 </div>
                 <div style="margin-top:4px">
@@ -758,7 +1137,7 @@ export class GameUI {
                     <strong>${s.label}</strong>
                     <span class="pill-tag" style="color:${s.accent};border-color:${s.accent}66">${save.stats[s.key]}</span>
                   </div>
-                  <p style="margin:0;font-size:0.74rem;color:#a1a1aa">${s.desc}</p>
+                  <p style="margin:0;font-size:0.74rem;color:#94a3b8">${s.desc}</p>
                 </div>
               </div>
               <div class="stat-btn-row">
@@ -776,7 +1155,7 @@ export class GameUI {
               </div>
               <div>
                 <strong>Mastery Progress</strong>
-                <div style="font-size:0.75rem;color:#a1a1aa">
+                <div style="font-size:0.75rem;color:#94a3b8">
                   Sword: Lv. ${save.bladeMasteryLv} (${save.bladeMasteryXp}/${masteryXpForLevel(save.bladeMasteryLv)}) ·
                   Blaster: Lv. ${save.blasterMasteryLv} (${save.blasterMasteryXp}/${masteryXpForLevel(save.blasterMasteryLv)})
                 </div>
@@ -804,7 +1183,7 @@ export class GameUI {
       const claimedToday = save.lastDailyDate === todayStr;
       const nextDay = claimedToday ? save.dailyStreak : (save.dailyStreak % 7) + 1;
       body.innerHTML = `
-        <p style="margin:0;font-size:0.8rem;color:#a1a1aa">
+        <p style="margin:0;font-size:0.8rem;color:#94a3b8">
           Claim escalating Gold, XP, and Free Shard Altar Rolls (Day 3 &amp; Day 7) every day!
         </p>
         <div class="daily-grid">
@@ -844,7 +1223,7 @@ export class GameUI {
                       <strong>${isl.name}</strong>
                       <span class="pill-tag">${isl.levelRange}</span>
                     </div>
-                    <p style="margin:0;font-size:0.73rem;color:#a1a1aa">Boss: ${isl.boss.name} (Lv. ${isl.boss.level})</p>
+                    <p style="margin:0;font-size:0.73rem;color:#94a3b8">Boss: ${isl.boss.name} (Lv. ${isl.boss.level})</p>
                   </div>
                 </div>
                 <button type="button" class="ui-btn ${unlocked ? 'ui-btn-primary' : ''}" data-warp="${isl.id}" ${unlocked ? '' : 'disabled'}>
@@ -862,7 +1241,7 @@ export class GameUI {
                 <strong style="color:#38bdf8">${RAID_PLATFORM.name} (15-Min Raid)</strong>
                 <span class="pill-tag">${raidLive ? 'LEVIATHAN LIVE' : 'STANDBY'}</span>
               </div>
-              <p style="margin:0;font-size:0.75rem;color:#a1a1aa">
+              <p style="margin:0;font-size:0.75rem;color:#94a3b8">
                 Every 15 minutes the Sky-Leviathan emerges above the central sky-sea, dropping bonus Gold and a +15% Damage Starlight Shard!
               </p>
             </div>
@@ -881,20 +1260,24 @@ export class GameUI {
       body.innerHTML = `
         <div class="ui-card">
           <div class="ui-row">
-            <strong>Audio &amp; Camera</strong>
+            <strong>Audio, Camera &amp; Training</strong>
             <button id="set-mute-btn" type="button" class="ui-btn">${save.settings.muted ? 'Audio: Muted' : 'Audio: On'}</button>
           </div>
-          <label style="font-size:0.76rem;color:#a1a1aa;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <label style="font-size:0.76rem;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:12px">
             <span>Camera Sensitivity (${save.settings.sensitivity.toFixed(1)}x)</span>
             <input id="set-sens" type="range" min="0.4" max="2.2" step="0.1" value="${save.settings.sensitivity}" />
           </label>
           <div class="ui-row">
-            <span style="font-size:0.76rem;color:#a1a1aa">Mouse Look Mode</span>
+            <span style="font-size:0.76rem;color:#94a3b8">Mouse Look Mode</span>
             <button id="set-plock-btn" type="button" class="ui-btn">${save.settings.pointerLock ? 'Click-to-Lock + Drag' : 'Click-and-Drag Only'}</button>
           </div>
           <div class="ui-row">
-            <span style="font-size:0.76rem;color:#a1a1aa">Graphics Quality</span>
+            <span style="font-size:0.76rem;color:#94a3b8">Graphics Quality</span>
             <button id="set-quality-btn" type="button" class="ui-btn">${save.settings.quality === 'performance' ? 'Performance' : 'High (Cel Bloom + Shadows)'}</button>
+          </div>
+          <div class="ui-row">
+            <span style="font-size:0.76rem;color:#94a3b8">Guided Combat Training</span>
+            <button id="set-replay-tut" type="button" class="ui-btn ui-btn-primary">Replay Tutorial</button>
           </div>
         </div>
 
@@ -912,6 +1295,7 @@ export class GameUI {
       body.querySelector('#set-sens').addEventListener('input', (e) => this.actions.setSensitivity(Number(e.target.value)));
       body.querySelector('#set-plock-btn').addEventListener('click', () => { this.actions.togglePointerLock(); this.renderActiveModal(); });
       body.querySelector('#set-quality-btn').addEventListener('click', () => { this.actions.toggleQuality(); this.renderActiveModal(); });
+      body.querySelector('#set-replay-tut').addEventListener('click', () => { this.closeModal(); this.actions.replayTutorial(); });
       body.querySelector('#btn-copy-save').addEventListener('click', async () => {
         const box = body.querySelector('#save-code-box');
         box.select();
@@ -942,6 +1326,12 @@ class Vec3Project {
     this.x = 0;
     this.y = 0;
     this.z = 0;
+  }
+  set(x, y, z) {
+    this.x = x;
+    this.y = y;
+    this.z = z;
+    return this;
   }
   copy(v) {
     this.x = v.x;

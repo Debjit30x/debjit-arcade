@@ -1521,3 +1521,515 @@ body.is-touch-landscape .desktop-bottom-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   V2.0 EXPANSION: OVERHEAD ENEMY PLATES, MINIMAP, FLASK, STYLE RANK,
+   INTERACTIVE TUTORIAL, CUSTOMIZATION SWATCHES & TROPHIES
+   ========================================================================== */
+.title-pill {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  clip-path: var(--chamfer-sm);
+  background: linear-gradient(180deg, rgba(192, 132, 252, 0.35), rgba(109, 40, 217, 0.45));
+  border: 1px solid rgba(216, 180, 254, 0.65);
+  color: #f3e8ff;
+}
+
+.threat-chip {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(15, 23, 38, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #34d399;
+  font-weight: 800;
+}
+
+.dmg-num.is-blocked {
+  font-size: 0.88rem;
+  color: #7dd3fc;
+}
+
+.dmg-num.is-heal {
+  font-size: 1.04rem;
+  color: #4ade80;
+}
+
+/* World-Space Overhead Enemy Nameplates & HP Bars */
+.enemy-bars-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.enemy-plate {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  width: 112px;
+  padding: 3px 6px 4px;
+  background: rgba(10, 15, 25, 0.86);
+  border: 1px solid rgba(100, 126, 162, 0.52);
+  border-radius: 5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  will-change: left, top;
+}
+
+.enemy-plate.is-boss {
+  width: 136px;
+  border-color: rgba(248, 113, 113, 0.72);
+}
+
+.enemy-plate.is-enraged {
+  border-color: #ef4444;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+}
+
+.ep-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  font-weight: 800;
+  color: #f1f5f9;
+  white-space: nowrap;
+}
+
+.ep-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ep-tag {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde68a;
+  font-size: 0.48rem;
+  flex-shrink: 0;
+}
+
+.enemy-plate.is-sniper .ep-tag { background: rgba(244, 63, 94, 0.25); color: #fda4af; }
+.enemy-plate.is-shield_brute .ep-tag { background: rgba(56, 189, 248, 0.25); color: #bae6fd; }
+.enemy-plate.is-assassin .ep-tag { background: rgba(192, 132, 252, 0.28); color: #f3e8ff; }
+.enemy-plate.is-pyromancer .ep-tag { background: rgba(249, 115, 22, 0.28); color: #fed7aa; }
+
+.ep-track {
+  height: 5px;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.95);
+  overflow: hidden;
+}
+
+.ep-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #dc2626, #f97316, #fbbf24);
+  transition: width 0.1s ease-out;
+}
+
+/* Quick Pills Row: Aether Healing Flask + Core Swap */
+.quick-pills-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.flask-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  background: linear-gradient(180deg, rgba(16, 58, 46, 0.92), rgba(9, 28, 24, 0.95));
+  border: 1px solid rgba(52, 211, 153, 0.62);
+  clip-path: var(--chamfer-sm);
+  color: #a7f3d0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 1vw, 0.67rem);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(167, 243, 208, 0.25);
+  transition: border-color 0.14s ease, transform 0.12s ease, opacity 0.14s ease;
+}
+
+.flask-pill:hover {
+  border-color: #6ee7b7;
+  transform: translateY(-1px);
+}
+
+.flask-pill.is-empty {
+  opacity: 0.45;
+  border-color: rgba(100, 116, 139, 0.45);
+}
+
+.flask-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flask-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Circular Tactical Radar Minimap */
+.minimap-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  border: 2px solid rgba(100, 126, 162, 0.68);
+  background: radial-gradient(circle at center, rgba(16, 26, 44, 0.92), rgba(7, 11, 20, 0.96));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(56, 189, 248, 0.18);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+#minimap-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.minimap-n {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  font-weight: 900;
+  color: #fde68a;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+
+@media (max-height: 440px) {
+  .minimap-wrap {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+/* Stylish Combat Combo Rank Meter (D → SSS) */
+.style-rank-box {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  top: 52%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  clip-path: var(--chamfer-md);
+  background: linear-gradient(165deg, rgba(24, 34, 54, 0.94), rgba(11, 16, 27, 0.96));
+  border: 1px solid rgba(251, 191, 36, 0.62);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 18px rgba(245, 158, 11, 0.25);
+  pointer-events: none;
+  animation: calloutPop 0.16s ease-out;
+}
+
+.style-rank-letter {
+  font-family: var(--font-mono);
+  font-size: 1.85rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #fde047;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.75);
+}
+
+.style-rank-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 78px;
+}
+
+.style-rank-hits {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.style-rank-bonus {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+
+.style-timer-track {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.95);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.style-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+}
+
+/* Mobile Touch DODGE button */
+.touch-dodge {
+  right: 76%;
+  bottom: 2%;
+  width: clamp(38px, 10.8vh, 48px);
+  height: clamp(38px, 10.8vh, 48px);
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #bae6fd;
+}
+
+/* Interactive 5-Step Tutorial Tracker Card */
+.tutorial-tracker {
+  margin-top: 4px;
+  background: linear-gradient(165deg, rgba(16, 36, 56, 0.94), rgba(10, 17, 29, 0.96));
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  clip-path: var(--chamfer-md);
+  padding: 9px 11px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(56, 189, 248, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.tut-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tut-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #7dd3fc;
+}
+
+.tut-skip-btn {
+  padding: 2px 7px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tut-skip-btn:hover {
+  border-color: #fde68a;
+  color: #fde68a;
+}
+
+.tut-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.tut-hint {
+  font-size: 0.68rem;
+  line-height: 1.38;
+  color: #e2e8f0;
+}
+
+.tut-progress-track {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(9, 13, 22, 0.95);
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.tut-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+  transition: width 0.25s ease;
+}
+
+/* First-Time Welcome Briefing Splash */
+.tutorial-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(7, 11, 20, 0.76);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  pointer-events: auto;
+}
+
+.tut-welcome-card {
+  width: min(580px, 94vw);
+  background: linear-gradient(168deg, rgba(22, 33, 52, 0.97), rgba(10, 15, 26, 0.99));
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  clip-path: var(--chamfer-md);
+  padding: 22px 24px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 28px rgba(56, 189, 248, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tut-welcome-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #38bdf8;
+}
+
+.tut-welcome-title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #fde68a;
+}
+
+.tut-welcome-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.tut-welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tut-tip {
+  background: rgba(12, 18, 31, 0.92);
+  border: 1px solid rgba(100, 126, 162, 0.36);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tut-tip strong {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #fde68a;
+}
+
+.tut-tip span {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.tut-welcome-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.tut-welcome-actions .ui-btn-primary {
+  flex: 1 1 240px;
+}
+
+/* Customization Wardrobe Swatch Grid */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 7px;
+}
+
+.swatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  clip-path: var(--chamfer-sm);
+  border: 1px solid rgba(100, 126, 162, 0.45);
+  background: linear-gradient(180deg, rgba(25, 35, 54, 0.92), rgba(13, 19, 32, 0.95));
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+
+.swatch-btn:hover {
+  border-color: var(--aether);
+  transform: translateY(-1px);
+}
+
+.swatch-btn.is-selected {
+  border-color: #fde047;
+  background: linear-gradient(180deg, rgba(66, 44, 18, 0.94), rgba(28, 19, 12, 0.96));
+  color: #fef08a;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+}
+
+.swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.customize-tip-banner {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  font-size: 0.76rem;
+  color: #bae6fd;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modal-backdrop.is-customize-dock {
+  justify-content: flex-end;
+  background: linear-gradient(90deg, rgba(7, 11, 20, 0.08) 0%, rgba(7, 11, 20, 0.45) 55%, rgba(7, 11, 20, 0.72) 100%);
+  backdrop-filter: none;
+  padding: 16px 18px;
+}
+
+.modal-backdrop.is-customize-dock .modal-panel {
+  width: min(460px, 54vw);
+  max-height: 90vh;
+}
+
+.trophy-prog-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(9, 13, 22, 0.95);
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.trophy-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+}

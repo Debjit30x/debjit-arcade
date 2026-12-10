@@ -578,6 +578,7 @@ export class SkyWorld {
     const defs = [
       { id: 'armory', label: 'Haven Spire Forge (5 Blades)', type: 'armory', x: -10.5, z: -1.5 },
       { id: 'quest', label: 'Quest Board (!)', type: 'quest_board', x: -8.5, z: 5.5 },
+      { id: 'customize', label: 'Sky-Tailor Mirror (Customize)', type: 'wardrobe', x: -6.8, z: 11.0 },
       { id: 'altar', label: 'Shard Altar (Core Gacha)', type: 'shard_altar', x: 10.5, z: -1.5 },
       { id: 'daily', label: 'Daily Supply Chest', type: 'daily_chest', x: 8.5, z: 5.5 },
       { id: 'stats', label: 'Stat Reset Sage', type: 'stat_npc', x: 0, z: 12.2 }

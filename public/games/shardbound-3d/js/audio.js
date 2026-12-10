@@ -178,4 +178,45 @@ export class SoundEngine {
     this._tone(130, 92, 0.85, 'sawtooth', 0.32);
     this._tone(196, 146, 0.75, 'triangle', 0.26, 0.08);
   }
+
+  playShieldBlock() {
+    this._tone(310, 175, 0.14, 'square', 0.26);
+    this._tone(620, 440, 0.12, 'triangle', 0.2, 0.01);
+    this._noise(0.08, 2200, 0.22, 'bandpass');
+  }
+
+  playSniperCharge() {
+    this._tone(420, 1380, 0.36, 'sine', 0.16);
+  }
+
+  playBossEnrage() {
+    this._tone(160, 72, 0.65, 'sawtooth', 0.34);
+    this._tone(240, 110, 0.55, 'square', 0.24, 0.08);
+    this._noise(0.45, 780, 0.3, 'lowpass');
+  }
+
+  playHealFlask() {
+    this._tone(523.25, 783.99, 0.18, 'sine', 0.24);
+    this._tone(783.99, 1046.5, 0.24, 'triangle', 0.22, 0.08);
+  }
+
+  playDodgeRoll() {
+    this._noise(0.14, 1500, 0.24, 'bandpass');
+    this._tone(340, 190, 0.12, 'sine', 0.16);
+  }
+
+  playLootPickup(kind = 'gold') {
+    if (kind === 'heal') {
+      this._tone(660, 990, 0.14, 'sine', 0.22);
+    } else if (kind === 'cooldown') {
+      this._tone(880, 1320, 0.14, 'triangle', 0.22);
+    } else {
+      this._tone(1280, 1760, 0.08, 'sine', 0.16);
+    }
+  }
+
+  playAchievement() {
+    const notes = [587.33, 739.99, 880, 1174.66];
+    notes.forEach((n, i) => this._tone(n, n * 1.01, 0.26, 'triangle', 0.26, i * 0.075));
+  }
 }

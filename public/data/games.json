@@ -3,7 +3,7 @@
     "name": "ZEROFRAME",
     "tagline": "INSTANT BROWSER GAMES // ZERO ADS",
     "url": "https://zeroframeplay.pages.dev",
-    "updatedAt": "2026-12-10T13:29:46.893Z"
+    "updatedAt": "2026-12-10T14:15:53.943Z"
   },
   "genres": [
     "All",
@@ -30,35 +30,35 @@
         "3D",
         "WebGL"
       ],
-      "description": "Cel-shaded anime-fantasy 3D Sword Mastery Action RPG across 4 floating sky islands. Forge 5 blades, master 0.35s Parry deflects, Iaido Flash-Step & Thousand-Cut Domain, channel 5 Elemental Cores, and battle the 15-minute Sky-Leviathan.",
-      "longDescription": "ShardBound 3D is a stylized cel-shaded anime-fantasy 3D Sword Mastery Action RPG built procedurally in Three.js WebGL with custom canvas textures, 3-tone toon shading, ink outlines, and selective bloom lighting. You arrive on Haven Spire equipped with the Wind-Fang Katana, Aether Revolver, and starter Pyro Core, standing beneath a crimson Torii arch facing three Sky-Bandits marked by a pulsing waypoint so combat starts immediately.\n\nSword Mastery sits at the center of every encounter. Forge five distinct Damascus-steel blades at the Haven Spire Forge—Wind-Fang Katana, Frostbite Nodachi (long reach with chill slow), Crimson Cleaver (heavy stagger and sweeping arcs), Tempest Twin-Blades (ultra-fast 6-hit flurry with lightning sparks), and the endgame Eclipse Greatsword (piercing dark-energy waves). Every melee strike levels Sword Mastery from Lv. 1 to Lv. 100, powering a directional 4-hit combo (horizontal slash, rising cut, spinning cleave, and leaping ground slam with shockwave decal) alongside glowing 3D ribbon slash trails. Raise your blade within 0.35 seconds of an incoming strike with Right Click to trigger a metallic Deflect Parry with golden sparks, hit-stop slow-mo, projectile reflection, and a 2x counter-crit window. Unlock Crescent Gale [Z] at Mastery Lv. 1, Iaido Flash-Step [X] leaving glowing afterimages at Lv. 10, Thousand-Cut Domain [C] orbiting spectral blades at Lv. 25, and permanent Awakened Blade Aura at Lv. 50+.\n\nSwap cleanly to Slot [2] Aether Blaster for over-the-shoulder rapid shots, 1.5x headshot crits, Scatter Blast, and Piercing Rail-Shot, or Slot [3] Bound Aether Cores—Pyro, Cryo, Volt, Gale, and Mythic 2% Void—rolled at the Shard Altar to trigger Overload Shatter and Firestorm Elemental Resonance combos and [F] Sky-Dash or True Sky-Flight.\n\nAscend from Level 1 to Level 100 across Haven Spire, Frostpeak Atoll, Cinder Crag, and Eclipse Citadel—each populated with swaying instanced grass, ancient arches, glowing runes, lanterns, and Lv. 20–100 bosses. Join the 15-minute Sky-Leviathan World Raid for bonus Gold and a +15% damage Starlight Shard buff, claim 7-day Daily Supply Chest rewards, allocate stat points, and back up progress anytime via portable Save Codes.",
+      "description": "Cel-shaded anime-fantasy 3D Sword Mastery Action RPG across 4 floating sky islands. Battle 8 distinct enemy classes & 2-phase bosses with dynamic difficulty scaling, customize your 3D warrior, chain D→SSS combos, and raid the 15-minute Sky-Leviathan.",
+      "longDescription": "ShardBound 3D is a stylized cel-shaded anime-fantasy 3D Sword Mastery Action RPG built procedurally in Three.js WebGL with custom canvas textures, 3-tone toon shading, ink outlines, and selective bloom lighting. New players are welcomed by an interactive 5-step Guided Training walkthrough on Haven Spire (+150G & 1 Free Shard Altar Roll) before stepping through the crimson Torii arch into fast, responsive Blade & Blaster combat.\n\nFace 8 distinct enemy classes—each carrying unique 3D weapons and tactical combat AI—plus multi-phase Island Bosses that enrage at 50% HP: Sky-Bandit Skirmishers, laser-telegraphed Snipers, frontal-blocking Tower Shield Brutes (flank, parry-stun, or shatter with heavy finishers), smoke-blinking Twin-Dagger Assassins, long-reach Halberdiers, ground-AOE Pyromancers, leap-slamming Berserkers, and multi-orb Void Reavers. Enemy Threat Tiers (I · SCOUT through V · APEX) scale dynamically as your player level rises so battles stay rewarding all the way to Lv. 100.\n\nSword Mastery sits at the center of combat. Forge five Damascus-steel blades at the Haven Spire Forge—Wind-Fang Katana, Frostbite Nodachi, Crimson Cleaver, Tempest Twin-Blades, and Eclipse Greatsword—and level Mastery from Lv. 1 to Lv. 100 to unlock Crescent Gale [Z], Iaido Flash-Step [X] at Lv. 10, Thousand-Cut Domain [C] at Lv. 25, and Awakened Blade Aura at Lv. 50+. Combine 0.35s Right-Click Deflect Parries (granting a 2x counter-crit), i-frame Shift Dodge-Rolls, rechargeable [R] Aether Healing Flasks, physical 3D bouncing Loot Drops, and Stylish D→SSS Combo Ranks (up to +55% Gold & XP) with Slot [2] Aether Blasters and Slot [3] Elemental Cores (Pyro, Cryo, Volt, Gale, Mythic 2% Void).\n\nPersonalize your Sky-Hunter in real time via the live 3D Wardrobe (6 Armor Palettes, 4 Sculpted 3D Helmet Crests, 7 Scarf/Cape Colors, 6 Visor Eye Glows, and 4 Back Accessories), track threats on your circular tactical radar minimap, unlock Achievements & equippable Hunter Titles, raid the 15-minute Sky-Leviathan World Boss, and back up saves anytime with portable Save Codes.",
       "proTips": [
-        "Time Right Click within 0.35s of an enemy melee swing or incoming orb to trigger a Deflect Parry—enjoy brief hit-stop slow-mo, deflected damage, and a guaranteed 2x counter-crit on your next slash.",
-        "Push Sword Mastery to Lv. 10 for Iaido Flash-Step [X], Lv. 25 for Thousand-Cut Domain [C], and Lv. 50+ to ignite permanent Awakened Blade Aura with extended 3D ribbon slash trails.",
-        "Pair Frostbite Nodachi or Cryo Core freezes with Tempest Twin-Blades lightning sparks or Volt Core skills to detonate Overload Shatter AOE bursts across grouped raiders.",
-        "Claim your 7-day Daily Supply Chest for free Shard Altar rolls on Day 3 and Day 7, and join the 15-minute Sky-Leviathan raid to maintain your +15% Starlight Shard damage buff."
+        "Watch each enemy class nameplate and telegraph: flank or use heavy finishers/[Z]/[X] skills to shatter Shield Brutes, tap Shift to Dodge-Roll out of Pyromancer ground AOE rings, and Right-Click Deflect Sniper laser bolts back for massive damage.",
+        "Keep your Stylish Combo Rank climbing from D to SSS without getting hit to earn up to +55% bonus Gold and XP on every kill, and press [R] to drink your Aether Healing Flask (refills every 3 kills or on Haven Plaza).",
+        "Open the Sky-Hunter Wardrobe (top-left mask icon or Sky-Tailor Mirror on Haven Plaza) to customize your 3D armor palette, Shogun/Valkyrie/Ronin helmet crest, glowing visor, and cape/wings live in real time.",
+        "Push Sword Mastery to Lv. 10 for Iaido Flash-Step [X], Lv. 25 for Thousand-Cut Domain [C], and claim Achievements in the Trophies menu for Gold, Free Shard Altar Rolls, and equippable Hunter Title badges."
       ],
       "faqs": [
         {
-          "question": "How does Sword Mastery progression and blade forging work in ShardBound 3D?",
-          "answer": "Visit the Haven Spire Forge to unlock 5 unique blades with earned Gold: Wind-Fang Katana, Frostbite Nodachi, Crimson Cleaver, Tempest Twin-Blades, and Eclipse Greatsword. Dealing melee damage raises Sword Mastery from Lv. 1 to Lv. 100, unlocking Crescent Gale [Z] at Lv. 1, Iaido Flash-Step [X] at Lv. 10, Thousand-Cut Domain [C] at Lv. 25, and permanent Awakened Blade Aura at Lv. 50+."
+          "question": "What enemy types and difficulty scaling exist in ShardBound 3D?",
+          "answer": "ShardBound 3D features 8 distinct enemy archetypes with unique weapons and AI—Skirmishers, laser-aiming Snipers, frontal-blocking Shield Brutes, blinking Assassins, Halberdiers, AOE Pyromancers, leap-slamming Berserkers, and Void Reavers—plus 2-Phase Enraged Bosses. Dynamic Threat Tiers (I–V) scale enemy HP, damage, speed, and rewards as your player level climbs."
         },
         {
-          "question": "How does the 0.35s Deflect Parry and counter-crit window work?",
-          "answer": "Press Right Click (or PARRY on mobile landscape) within 0.35 seconds before an enemy attack or projectile hits. A timed deflect sparks a metallic clang, triggers brief hit-stop slow-mo, stuns melee foes or reflects projectiles back, and empowers your next strike with a 2x counter-crit."
+          "question": "Can I customize my character and replay the tutorial?",
+          "answer": "Yes! Click the Wardrobe mask button on the HUD (or visit the Sky-Tailor Mirror on Haven Plaza) for a live 3D preview of 6 Armor Palettes, 4 3D Helmet Crests (Wing-Fin, Shogun Kabuto, Valkyrie Diadem, Ronin Kasa), 7 Scarf/Cape Colors, 6 glowing Visor Colors, and 4 Back Accessories. You can also replay the 5-step Guided Training anytime from Settings."
         },
         {
-          "question": "How do Elemental Cores, Resonance combos, and the Sky-Leviathan Raid work?",
-          "answer": "Roll Pyro, Cryo, Volt, Gale, or Mythic 2% Void Cores at the Shard Altar using Gold or free Daily Chest rolls. Hitting Cryo-frozen enemies with Volt triggers Overload Shatter, while hitting Gale-vortexed enemies with Pyro unleashes Firestorm. Every 15 minutes, the Sky-Leviathan spawns above the Sky-Sea Raid Ring dropping bonus Gold and a +15% Starlight Shard buff."
+          "question": "How do Deflect Parries, Dodge-Rolls, Aether Flasks, and Style Ranks work?",
+          "answer": "Press Right Click within 0.35s of a strike or projectile to trigger a golden Deflect Parry (2x counter-crit). Tap Shift (or DODGE on mobile) for an i-frame Dodge-Roll, press R to drink your 3-charge Aether Healing Flask, and chain hits to climb from D to SSS Style Rank for up to +55% Gold and XP."
         },
         {
-          "question": "How do I move, orbit the camera, and save progress?",
-          "answer": "Use W/A/S/D or Arrow keys to move relative to your camera angle, Space to jump/double-jump, and click the arena for Pointer Lock camera (or click-and-drag to orbit anytime). Progress auto-saves in localStorage (zeroframe_shardbound_save_v1), and Settings includes 1-click Copy/Import Save Codes."
+          "question": "How do Elemental Cores, Resonance combos, and Save Codes work?",
+          "answer": "Roll Pyro, Cryo, Volt, Gale, or Mythic 2% Void Cores at the Shard Altar to trigger Overload Shatter (Cryo + Volt) and Firestorm (Gale + Pyro) Resonance explosions. All progress, customizations, and titles auto-save in localStorage and can be exported or imported anytime via Settings."
         }
       ],
       "controls": {
-        "desktop": "W/A/S/D or Arrows move relative to camera, Space jump/double-jump, Click-to-Lock or Click-and-Drag to orbit camera, Left Click 4-hit sword combo / Blaster fire, Right Click 0.35s Deflect Parry / Aim zoom, 1/2/3 switch Blade/Blaster/Core, Z/X/C mastery & core skills, F Sky-Dash/Flight, Q swap Core, E interact, M mute.",
-        "mobile": "Rotate device to 16:9 landscape: left-thumb joystick moves, right-side drag orbits camera, bottom-right buttons trigger ATK, PARRY, Z, X, C, DASH, and JUMP, and top-center pills switch 1/2/3 loadouts."
+        "desktop": "W/A/S/D or Arrows move relative to camera, Tap Shift i-frame Dodge-Roll (hold Sprint), Space jump/double-jump, Click-to-Lock or Click-and-Drag orbit camera, Left Click combo / Blaster fire, Right Click 0.35s Deflect Parry / Aim zoom, R Aether Heal Flask, 1/2/3 switch Blade/Blaster/Core, Z/X/C skills, F Sky-Dash/Flight, Q swap Core, E interact, M mute.",
+        "mobile": "Rotate device to 16:9 landscape: left-thumb joystick moves, right-side drag orbits camera, bottom-right buttons trigger ATK, PARRY, DODGE, Z, X, C, DASH, and JUMP, top-right Flask pill heals, and top-center pills switch 1/2/3 loadouts."
       },
       "cover": "games/shardbound-3d/thumb.png",
       "path": "games/shardbound-3d/index.html",
