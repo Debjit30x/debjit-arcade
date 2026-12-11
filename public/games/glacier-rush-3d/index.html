@@ -6,21 +6,27 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#7bc8f6" />
-    <title>Glacier Rush 3D — Endless Downhill Sledding</title>
-    <script type="module" crossorigin src="./assets/index-AsVLz3uE.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/style-ZVuT1jQF.css">
+    <meta name="theme-color" content="#73c4f8" />
+    <title>Glacier Rush 3D</title>
+    <link rel="stylesheet" href="./assets/style.css" />
   </head>
   <body>
     <div id="game-root">
       <canvas id="game-canvas"></canvas>
       <div id="speed-lines" aria-hidden="true"></div>
+      <div id="portal-flash" aria-hidden="true"></div>
+
+      <!-- Gameplay HUD -->
       <div id="hud" class="hud hidden">
         <div class="hud-top">
           <div class="hud-left">
-            <div class="pill coin-pill" aria-label="Coins">
-              <span class="coin-icon" aria-hidden="true"></span>
-              <span id="hud-coins">0</span>
+            <div class="hud-stat-row">
+              <div class="pill shard-pill" aria-label="Frost Shards">
+                <span class="shard-icon" aria-hidden="true"></span>
+                <span id="hud-shards">0</span>
+              </div>
+              <div id="hud-mult-badge" class="pill mult-pill hidden">2X</div>
+              <div id="hud-shield-pips" class="pill shield-pill hidden"></div>
             </div>
             <div id="powerup-stack" class="powerup-stack">
               <div id="pu-magnet" class="powerup-pill pu-magnet hidden">
@@ -38,11 +44,11 @@
             <div class="distance-readout">
               <span id="hud-distance">0</span><span class="unit">m</span>
             </div>
-            <div class="best-sub" id="hud-best-sub">BEST 0m</div>
+            <div class="best-sub" id="hud-score-sub">SCORE 0 • BEST 0m</div>
           </div>
 
           <div class="hud-right">
-            <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+            <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle Sound" title="Mute / Unmute (M)">
               <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -54,7 +60,7 @@
                 <line x1="17" y1="9" x2="23" y2="15"></line>
               </svg>
             </button>
-            <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause" title="Pause">
+            <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause" title="Pause (P)">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                 <rect x="6" y="4" width="4.5" height="16" rx="1.5"></rect>
                 <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"></rect>
@@ -87,18 +93,26 @@
               <div id="hud-speed-bar" class="speed-bar-fill"></div>
             </div>
           </div>
+          <div id="hud-realm-pill" class="realm-hud-pill" aria-label="Active Realm and Next Portal">
+            <div class="realm-hud-top">
+              <span id="hud-realm-dot" class="realm-dot"></span>
+              <span id="hud-realm-name">ALPINE GLACIER</span>
+            </div>
+            <div id="hud-portal-next" class="realm-hud-sub">PORTAL IN 5,000m • SAHARA DUNES</div>
+          </div>
         </div>
       </div>
 
-      <!-- Title Overlay -->
+      <!-- Start Overlay (1-Click Play + Compact Garage & Upgrades Dock + Non-clickable ZeroFrame studio text) -->
       <div id="overlay-title" class="overlay title-overlay">
         <div class="title-top-bar">
-          <div class="pill coin-pill">
-            <span class="coin-icon" aria-hidden="true"></span>
-            <span id="title-total-coins">0</span>
+          <div class="pill shard-pill" title="Frost Shards">
+            <span class="shard-icon" aria-hidden="true"></span>
+            <span id="title-total-shards">0</span>
+            <span class="shard-unit">SHARDS</span>
           </div>
           <div class="pill best-pill">BEST <strong id="title-best">0m</strong></div>
-          <button id="btn-title-mute" class="icon-btn" type="button" aria-label="Toggle Sound">
+          <button id="btn-title-mute" class="icon-btn" type="button" aria-label="Toggle Sound" title="Mute / Unmute">
             <svg class="mute-svg-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -112,18 +126,35 @@
         </div>
 
         <div class="title-hero">
-          <div class="title-badge">ENDLESS ALPINE DESCENT</div>
-          <h1 class="game-title">GLACIER<span>RUSH</span></h1>
-          <p class="title-tip">Move mouse, drag, or A/D to carve • Hold Click/Space mid-air to 360° spin • Release for boost</p>
+          <div class="studio-credit" aria-label="Studio">ZEROFRAME</div>
+          <h1 class="game-title">GLACIER<span>RUSH 3D</span></h1>
+          <p class="title-tip">Carve with Mouse, Drag, or A/D • Hold Space/Click mid-air to 360° spin • Warp through 24 Realms every 5,000m!</p>
         </div>
 
-        <div class="title-actions">
-          <button id="btn-play" class="cta-btn primary-cta" type="button">
-            <span>TAP TO LAUNCH</span>
+        <div class="title-bottom-stack">
+          <button id="btn-play" class="cta-btn primary-cta play-instant-btn" type="button">
+            <span>PLAY NOW</span>
           </button>
-          <button id="btn-title-garage" class="cta-btn secondary-cta" type="button">
-            <span>SLED GARAGE</span>
-          </button>
+
+          <div class="garage-dock" aria-label="Garage and Upgrades">
+            <div class="dock-header">
+              <div class="dock-tabs" role="tablist">
+                <button id="tab-sleds" class="dock-tab active" type="button" role="tab">SLEDS (4)</button>
+                <button id="tab-upgrades" class="dock-tab" type="button" role="tab">UPGRADES</button>
+                <button id="tab-realms" class="dock-tab" type="button" role="tab">REALMS (24)</button>
+              </div>
+              <div id="dock-status-text" class="dock-status">Alpine Classic • Balanced</div>
+            </div>
+            <div id="panel-sleds" class="dock-panel">
+              <div id="start-sled-grid" class="sled-grid"></div>
+            </div>
+            <div id="panel-upgrades" class="dock-panel hidden">
+              <div id="start-upgrade-grid" class="upgrade-grid"></div>
+            </div>
+            <div id="panel-realms" class="dock-panel hidden">
+              <div id="start-realm-strip" class="realm-strip"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -132,8 +163,9 @@
         <div class="card">
           <h2 class="card-title">PAUSED</h2>
           <div class="card-actions">
-            <button id="btn-resume" class="cta-btn primary-cta" type="button">RESUME</button>
-            <button id="btn-pause-restart" class="cta-btn secondary-cta" type="button">RESTART RUN</button>
+            <button id="btn-resume" class="cta-btn primary-cta" type="button"><span>RESUME</span></button>
+            <button id="btn-pause-restart" class="cta-btn secondary-cta" type="button"><span>RESTART RUN</span></button>
+            <button id="btn-pause-menu" class="cta-btn ghost-cta" type="button"><span>GARAGE &amp; UPGRADES</span></button>
           </div>
         </div>
       </div>
@@ -141,8 +173,10 @@
       <!-- Crash Overlay -->
       <div id="overlay-crash" class="overlay crash-overlay hidden">
         <div class="crash-card">
-          <div id="crash-reason" class="crash-kicker">WIPEOUT!</div>
-          <div id="crash-new-best" class="new-best-badge hidden">NEW BEST DISTANCE!</div>
+          <div class="crash-top-row">
+            <div id="crash-reason" class="crash-kicker">WIPEOUT!</div>
+            <div id="crash-new-best" class="new-best-badge hidden">NEW BEST!</div>
+          </div>
 
           <div class="stats-grid">
             <div class="stat-box highlight">
@@ -150,60 +184,38 @@
               <div class="stat-num"><span id="crash-distance">0</span><small>m</small></div>
             </div>
             <div class="stat-box">
+              <div class="stat-label">SCORE</div>
+              <div class="stat-num" id="crash-score">0</div>
+            </div>
+            <div class="stat-box">
               <div class="stat-label">BEST</div>
-              <div class="stat-num"><span id="crash-best">0</span><small>m</small></div>
+              <div class="stat-num" id="crash-best">0m</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">RUN COINS</div>
-              <div class="stat-num coin-num">+<span id="crash-coins">0</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">TOTAL COINS</div>
-              <div class="stat-num coin-num"><span id="crash-total-coins">0</span></div>
+              <div class="stat-label">SHARDS</div>
+              <div class="stat-num shard-num">+<span id="crash-run-shards">0</span> <small>(<span id="crash-total-shards">0</span>)</small></div>
             </div>
           </div>
 
           <div class="garage-inline">
             <div class="garage-header">
-              <span>SLED GARAGE</span>
+              <span>QUICK SLED SWITCH</span>
               <span id="crash-sled-name" class="garage-selected-name">Alpine Classic</span>
             </div>
             <div id="crash-sled-grid" class="sled-grid"></div>
           </div>
 
           <div class="crash-actions">
-            <button id="btn-reward-coins" class="cta-btn secondary-cta" type="button">
-              🎬 +75 BONUS COINS
+            <button id="btn-crash-garage" class="cta-btn secondary-cta" type="button">
+              <span>UPGRADES</span>
             </button>
             <button id="btn-retry" class="cta-btn primary-cta pulse-cta" type="button">
-              TAP TO RACE AGAIN
+              <span>PLAY AGAIN</span>
             </button>
           </div>
-        </div>
-      </div>
-
-      <!-- Dedicated Garage Overlay (from Title) -->
-      <div id="overlay-garage" class="overlay garage-overlay hidden">
-        <div class="garage-panel">
-          <div class="garage-top">
-            <div>
-              <div class="garage-kicker">CHOOSE YOUR RIDE</div>
-              <h2 id="garage-sled-title" class="garage-title">Alpine Classic</h2>
-              <p id="garage-sled-desc" class="garage-desc">Hand-bent cedar slats & twin steel runners.</p>
-            </div>
-            <button id="btn-garage-close" class="icon-btn" type="button" aria-label="Close Garage">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-              </svg>
-            </button>
-          </div>
-          <div id="modal-sled-grid" class="sled-grid"></div>
-          <button id="btn-garage-ride" class="cta-btn primary-cta" type="button">
-            LAUNCH WITH THIS SLED
-          </button>
         </div>
       </div>
     </div>
+    <script type="module" src="./assets/game.js"></script>
   </body>
 </html>
